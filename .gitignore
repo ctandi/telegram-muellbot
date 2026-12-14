@@ -17,3 +17,6 @@ dist/
 .vscode/
 .idea/
 .DS_Store
+
+# Local test stack: contains the TEST bot token
+docker-compose.test.yml

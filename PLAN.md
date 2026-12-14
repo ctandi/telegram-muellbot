@@ -19,7 +19,7 @@ Status: **planning complete, ready for M0**. Last updated 2026-12-14.
 | First city | **Hannover** (aha). It's the owner's own city, so it gets tested in real use from day one |
 | Done button | **One button per message.** One person takes out all bins for a date |
 | Rotation | Moves on **every pickup date**, whether or not someone pressed Done |
-| Deployment | Portainer stack **from the Git repo**. GitHub Actions builds the image, and Portainer re-pulls it automatically (see §7) |
+| Deployment | Portainer stack from the **Web editor** (a pasted copy of `docker-compose.yml`, all values written out, because Portainer doesn't read `.env` files; the token is typed into Portainer only). GitHub Actions builds the image, and the owner clicks "Update the stack" with "Re-pull image" (see §7). *Changed on 2026-12-14 from "stack from the Git repo", see §7.1.* |
 | Host | TrueNAS SCALE **24.10.2.4 (Electric Eel)**, native Docker, Portainer as a TrueNAS app |
 | Owner | Not a professional programmer. Code must be well commented, and every manual step needs a step-by-step guide (see §10) |
 | Bot name | Display name **Tonnen-Ticker**, already registered with BotFather. The username is presumably `@TonnenTickerBot`; confirm it with the owner. The live token is only ever set in Portainer |
@@ -994,18 +994,16 @@ That works against our goal that updates are easy, so the build runs elsewhere:
 ```
 git push ──▶ GitHub Actions: test + build image ──▶ ghcr.io/ctandi/telegram-muellbot:latest
                                                          │
-Portainer stack (from Git repo, GitOps polling every 5 min, "Re-pull image" on) ◀──┘
+Portainer stack (Web editor, owner clicks "Update the stack" + "Re-pull image") ◀──┘
 ```
 
-- **The stack still comes from the Git repo**, as wanted. Portainer reads `docker-compose.yml` straight from GitHub.
-- **Update flow:** push to `main`. Actions runs the tests and builds the image, and within a few minutes Portainer redeploys with the new image. There's nothing to click.
-  - If the tests fail, no image is published, so a broken build never reaches the NAS.
-- GitOps polling is the part to verify on the installed Portainer CE version. The fallback is clicking "Pull and redeploy", which is one button.
-- **Access to the private repo and image:** Portainer needs two read-only GitHub tokens. Keep them separate, so neither one has broad rights:
-  1. **For Git:** a *fine-grained* personal access token. Repository access: only `ctandi/telegram-muellbot`. Permission: **Contents: Read-only**. Enter it in the stack's Git authentication (username `ctandi`).
-  2. **For the registry:** a *classic* personal access token with only the **`read:packages`** scope, because GHCR doesn't support fine-grained tokens. Add it in Portainer under Registries as a custom registry `ghcr.io` (username `ctandi`).
-  - The guide `docs/03-portainer-stack.md` must walk through both tokens click by click, including when they expire and how to renew them.
-  - If the repo is made public later, both steps go away.
+- **Change of 2026-12-14:** the stack is **no longer read from the Git repo**. Portainer doesn't read `.env` files, so all values must be written into the compose file, including the bot token. A secret can't live in a file that is read from Git, so the owner pastes `docker-compose.yml` into Portainer's **Web editor** and types the token there. The repo copy keeps a placeholder.
+  - Cost: no GitOps polling, so an update is one manual click (Stacks → muellbot → Editor → "Re-pull image" → "Update the stack"). If `docker-compose.yml` changes, the owner has to copy the new lines over by hand. **Whenever a milestone changes the compose file, say so in the hand-over and update `docs/03-portainer-stack.md`.**
+  - A possible later improvement that would bring back Git stacks: read the token from a file on the dataset (`TELEGRAM_TOKEN_FILE`). Not built; propose it if the manual update becomes annoying.
+- **Update flow:** push to `main`. Actions runs the tests and builds the image. If the tests fail, no image is published, so a broken build never reaches the NAS.
+- **Access to the private image:** Portainer needs one read-only GitHub token: a *classic* personal access token with only the **`read:packages`** scope, because GHCR doesn't support fine-grained tokens. Add it in Portainer under Registries as a custom registry `ghcr.io` (username `ctandi`).
+  - The guide `docs/03-portainer-stack.md` walks through it click by click, including when it expires and how to renew it.
+  - If the image is made public later, this step goes away.
 
 ### 7.2 Image
 - **Dockerfile:** multi-stage. `golang:<ver>-alpine` builds with `CGO_ENABLED=0`, and the result runs on `gcr.io/distroless/static-debian13`, at roughly 15–20 MB.
@@ -1019,30 +1017,13 @@ Portainer stack (from Git repo, GitOps polling every 5 min, "Re-pull image" on) 
 - The host path must be a dataset inside a pool. Mounting `/mnt` itself is rejected.
 
 ### 7.4 docker-compose.yml (in the repo root)
-```yaml
-services:
-  muellbot:
-    image: ghcr.io/ctandi/telegram-muellbot:latest
-    container_name: muellbot
-    restart: unless-stopped
-    user: "568:568"
-    environment:
-      TELEGRAM_TOKEN: ${TELEGRAM_TOKEN}        # set in Portainer, never in Git
-      ADMIN_CHAT_IDS: ${ADMIN_CHAT_IDS}
-      DB_PATH: /data/muellbot.db
-      LOG_LEVEL: info
-      DEFAULT_TZ: Europe/Berlin               # default time zone for new chats
-      WEB_ADDR: ":8080"
-    ports:
-      - "${WEB_PORT:-8095}:8080"              # status page: http://<truenas-ip>:8095 (LAN only!)
-    volumes:
-      - ${DATA_DIR:-/mnt/tank/apps/muellbot}:/data
-```
+The file has **no `${...}` variables** (Portainer doesn't read `.env` files). Every value is written out; the three values the owner may have to change are the token placeholder, the data path (left of `:/data`) and the web port (left of `:8080`). See the file itself for the exact content and comments.
 - Pick a host port that isn't in use yet. Ports 80 and 443 belong to the TrueNAS UI, and Portainer uses its own port.
 - Don't forward this port on your router.
+- **The real token must never be in the repo copy.** The file in Git keeps the placeholder `PASTE-YOUR-BOT-TOKEN-HERE`. The owner pastes the file into Portainer's Web editor and enters the token there. (A stack that is read from the Git repo can't keep a secret, since the file would have to contain it.)
 
 ### 7.5 Operations
-- **Secrets:** set the bot token as a Portainer stack environment variable. It never goes in the repo.
+- **Secrets:** the bot token lives only in the stack's Web editor in Portainer. It never goes in the repo.
 - **Backups:** periodic ZFS snapshots of the dataset. SQLite runs in WAL mode.
 - **Logs:** in Portainer under Containers → muellbot → Logs.
 
@@ -1155,7 +1136,7 @@ services:
 
 | # | Status | Milestone | Content |
 |---|---|---|---|
-| M0 | ⬜ open | Skeleton | Go module, config, slog + ring buffer, SQLite + migrations, **minimal web server** (`/healthz` and a bare status page: version, uptime, health checks, number of chats), Dockerfile, compose, CI (test, vet, GHCR push) |
+| M0 | ✅ done | Skeleton | Go module, config, slog + ring buffer, SQLite + migrations, **minimal web server** (`/healthz` and a bare status page: version, uptime, health checks, number of chats), Dockerfile, compose, CI (test, vet, GHCR push) |
 | M1 | ⬜ open | First provider + menu + setup | UI basics (callback router, screens, wizard sessions, paging, ForceReply), ICS parser, **coverage registry** with the Region Hannover areas and PLZ (§3.6), **street index + fuzzy matching + "Meintest du" screen** with the `make coverage-data` tool (§3.9), `chat_sources`, **Hannover (aha)** adapter with fixtures and street cache, including the HTML table for the year change, PLZ-first setup wizard (§4.2), home menu, Termine, `/next`, `/week`, **city requests** (bot flow + list on the status page), i18n de/en, bot descriptions and command menus |
 | M2 | ⬜ open | Reminders | Scheduler, several reminders with **time windows and fixed slots**, bin selection, catch-up, sender queue with priorities and jitter, pause, settings screen, **refresh planner** (spreading, probe, budget, circuit breaker, §3.5), nightly housekeeping and backup (§5.6), `seed` command plus benchmarks and query-plan tests (§5.7) |
 | M3 | ⬜ open | Done, snooze, follow-ups | Reminder message with buttons, message edit, snooze, follow-ups, only the newest message active, skip-after-done |
@@ -1176,7 +1157,7 @@ The owner isn't a professional programmer, so each manual step gets a guide in `
 |---|---|
 | `docs/01-botfather.md` | Create the bot, get the token, set the commands, description and profile picture |
 | `docs/02-truenas-dataset.md` | Create the dataset with the Apps preset |
-| `docs/03-portainer-stack.md` | Create the stack from the Git repo, set the environment variables (including `WEB_PORT`), turn on GitOps polling, open and bookmark the status page |
+| `docs/03-portainer-stack.md` | Create the GitHub image token, create the stack in the Web editor (token, data path and port are typed into the pasted compose file), update it, open and bookmark the status page |
 | `docs/04-local-development.md` | Install Docker and make (Go itself isn't needed: `make` runs it in Docker, §11.1), run the tests (`make test`), run the bot locally against a test bot |
 | `docs/05-troubleshooting.md` | Where the logs are, what typical errors mean, how to roll back to an older image |
 
@@ -1194,7 +1175,7 @@ The owner isn't a professional programmer, so each manual step gets a guide in `
   - If `go` is later found on `PATH`, the Makefile should use it directly.
 - Available tools: Docker 29.9, git 2.53, GNU make 4.4, `gh` 2.46 (logged in as `ctandi`, git over SSH).
 - Not installed: `golangci-lint` and `sqlite3`. Use `go vet` and `gofmt -l`, or run golangci-lint through its Docker image.
-- The project folder isn't a git repo yet. Run `git init -b main` and set the remote to `git@github.com:ctandi/telegram-muellbot.git`.
+- The project folder is a git repo (remote `git@github.com:ctandi/telegram-muellbot.git`, branch `main`); commit and push only when the owner asks.
 - **Commit and push only when the owner asks for it.**
 
 ### 11.2 Versions to use (latest releases as of 2026-12-14)
@@ -1265,6 +1246,35 @@ Go libraries: add them with `go get <module>@latest`, then **read the downloaded
     - `make docker` builds an image under 25 MB.
     - The container starts locally with a *test bot token*, answers `/start` in German and English, and reports itself healthy.
     - The status page at `http://localhost:8095` shows the health checks and the chat count. `/healthz` returns 200.
+
+### 11.4 M0 result and notes for the next milestones
+
+**Status:** ✅ done. On 2026-12-14 the owner ran the image with a **test bot** token (`docker-compose.test.yml`, git-ignored): the bot answered `/start` in German with the language button, as intended. Still unchecked on real systems: the GitHub Actions run (first push) and the Portainer/TrueNAS steps.
+
+**What was checked without a token:** all tests (`make test`: config, store, i18n, health, web, bot, screens, healthcheck); the Docker image (17.6 MB, runs as 568:568, creates its database on a volume, stops in < 1 s with exit code 0, restarts with the existing data); `make run` with a fake token (status page up, `/healthz` 503 with "unhealthy: Telegram" as it should be, Ctrl+C shuts down cleanly). `/start`, the language button, the command menu and `/start@BotName` are tested against a **fake Telegram server**.
+
+**Not run yet:** the GitHub Actions workflow (it runs on the first push), and the Portainer/TrueNAS guides (written from the plan and the research; the exact menu names in the TrueNAS and Portainer UIs were not verified on the real systems).
+
+**Small differences from the task list:**
+- M0 also has the **language button** on the welcome message (§4.2), so German and English can be tried without changing Telegram's language. It's offered in private chats only; in groups it becomes an admin setting in M4.
+- `make golden` (rewrites the screen reference files) and `make test TESTFLAGS=-count=1` (no cache) were added.
+- `docs/05-troubleshooting.md` was not written separately; the troubleshooting tables are in `docs/03-portainer-stack.md`.
+
+**Facts about the libraries (go-telegram/bot v1.32.0, modernc.org/sqlite v1.64.0), read from their source:**
+- Command handlers: `MatchTypeCommandStartOnly` accepts `/start` and `/start@BotName` (after a successful `getMe`), and rejects `/startfoo`.
+- **The library's default update handler prints every unknown update (message text and names) with `log.Printf`.** `bot.New` replaces it with an empty one. Never remove that, and never log updates.
+- `tg.New` calls `getMe` itself and fails if Telegram is down. M0 uses `WithSkipGetMe()` and does its own retrying `getMe` loop (`internal/bot`).
+- Requests are sent as `multipart/form-data`; nested values (`reply_markup`, `commands`) are JSON text fields. The fake server in `internal/bot/bot_test.go` shows how to read them. `Options.Synchronous` makes `ProcessUpdate` run handlers in the calling goroutine, for tests.
+- An editing a message with unchanged content gives the error "message is not modified". Ignore that one.
+- **ForceReply** can't be added by editing a message (§4.1). M1's text steps have to send a new prompt.
+- SQLite DSN: `path?_pragma=busy_timeout(5000)&_pragma=foreign_keys(1)&…&_txlock=immediate`. `RETURNING` works. Every pragma in §5.4 was verified in a test, for both pools.
+- **The bot token appears in every Telegram URL, and Go's network errors print URLs.** The logger (`internal/health/logging.go`) masks the token as `[geheim]` in messages and attributes. A test checks this, and was checked to fail when the masking is switched off. All logging has to go through this logger (never `fmt.Print` or the standard `log`).
+
+**Conventions that exist now:**
+- Screens: `internal/bot/screens`, pure functions plus golden files in `testdata/`. New screens follow the same pattern.
+- Texts: only through `i18n.T(lang, key, "name", value)`. The tests fail if a key exists in only one language.
+- Bot tests: build a rig like `newRig` in `internal/bot/bot_test.go` (fake Telegram + temporary database).
+- Migrations: add `internal/store/migrations/000N_name.sql`. Never edit 0001. Keep §5.3 in the plan in sync as long as it is the reference.
 
 ## 12. Open questions
 

@@ -1,0 +1,44 @@
+# Tonnen-Ticker
+
+A public Telegram bot that reminds people (and groups) to take out their trash. It looks up the official pickup dates for your address and messages you at a time you choose, in German or English.
+
+> **Status:** under construction. Milestone **M0** (the skeleton) is done: the bot starts, answers `/start` and `/help`, and has a status page. Addresses, reminders and pickup dates follow in the next milestones. The full plan is in [PLAN.md](PLAN.md).
+
+## What it will do
+
+- Reminders **in time windows** ("the day before, between 3 and 4 pm"), several per chat
+- A **"Rausgestellt ✅"** button, with follow-up reminders until somebody presses it
+- **Duty rotation** in groups
+- Pickup dates from the waste companies: **Hannover/Region Hannover (aha)** first, then **Braunschweig** and **Hamburg**
+- Spelling-tolerant street input ("Did you mean …?")
+- A **status page** for the home network: number of users, cities, and whether everything works
+
+## How it is built
+
+- **Go**, one static program, running as a Docker container on TrueNAS (deployed with Portainer)
+- **SQLite** database in a single file (plenty for tens of thousands of chats)
+- Receives Telegram messages by **long polling**: no open port, no certificate needed
+- Each city has its own **provider** (adapter) for its waste company
+- A GitHub Action tests every change and builds the image; Portainer pulls it
+
+Details, decisions and the database design are in [PLAN.md](PLAN.md).
+
+## Guides
+
+| | |
+|---|---|
+| [docs/01-botfather.md](docs/01-botfather.md) | Get the bot token, test bot, bot settings |
+| [docs/02-truenas-dataset.md](docs/02-truenas-dataset.md) | Create the dataset for the database on TrueNAS |
+| [docs/03-portainer-stack.md](docs/03-portainer-stack.md) | Run the bot with Portainer, GitHub image token, updating |
+| [docs/04-local-development.md](docs/04-local-development.md) | Work on the bot on your own computer |
+
+Quick start for development: `cp .env.example .env`, put your **test** bot token in it, then `make test` and `make run`.
+
+## Privacy
+
+Addresses are personal data. The bot stores only what it needs, never logs addresses, names or typed text, and will offer `/delete` to erase everything about a chat. The status page shows totals only. Street input is checked on the bot's own server and never sent to a third party.
+
+## Credits
+
+- The research on how the waste companies publish their dates builds on the MIT-licensed [hacs_waste_collection_schedule](https://github.com/mampfes/hacs_waste_collection_schedule). This project is an independent implementation.
+- Street data (from milestone M1 on): © OpenStreetMap contributors, [ODbL](https://opendatacommons.org/licenses/odbl/), via [OpenPLZ](https://github.com/openpotato/openplzapi.data).

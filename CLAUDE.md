@@ -9,6 +9,7 @@ A public Telegram bot that sends trash pickup reminders. It's written in Go, dep
   - In PLAN.md §9, set its status to "🔄 in progress" at the start and "✅ done" at the end.
   - Only M0 has a detailed task list (§11.3). **For M1 and later, first write the milestone's task list into PLAN.md §11** (same style as §11.3, with a "Done when" check), and get the owner's OK before coding.
   - If something in the plan turns out to be wrong or impossible, say so and propose a fix in PLAN.md. Don't quietly do something else.
+- The owner wants **few manual tests**. Build as much as possible, and run all automated tests yourself (fake Telegram server, offline fixtures, the Docker image). Ask the owner to try something live (real bot, real Portainer) only when it can't be checked any other way, and then batch everything into one test round, with exact steps. Don't stop after each milestone to wait for a manual test.
 - Go isn't installed locally. Run Go only through the Makefile, which uses the `golang:1.27-alpine` Docker image.
 - Before you use a library's API, read its source or godoc from the module cache. Don't write calls from memory.
 - The owner is not a professional programmer:

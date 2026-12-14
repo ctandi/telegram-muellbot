@@ -1,0 +1,32 @@
+# Portainer stack for Tonnen-Ticker (see docs/03-portainer-stack.md).
+#
+# Everything is written out in this file on purpose: Portainer doesn't read
+# .env files, so there are no ${...} variables here.
+#
+# !! SECRET !! The bot token is the only secret. Paste this file into Portainer's
+# "Web editor" and enter the real token THERE. NEVER put the real token into this
+# file inside the Git repository (not even in a private one): this file is
+# published to GitHub with every change.
+services:
+  muellbot:
+    image: ghcr.io/ctandi/telegram-muellbot:latest
+    container_name: muellbot
+    restart: unless-stopped
+    user: "568:568" # the "apps" user on TrueNAS, see docs/02-truenas-dataset.md
+    environment:
+      # From @BotFather (docs/01-botfather.md). Replace the placeholder in Portainer only.
+      TELEGRAM_TOKEN: "PASTE-YOUR-BOT-TOKEN-HERE"
+      # Your own Telegram chat ID, if you want alerts later. Empty is fine.
+      ADMIN_CHAT_IDS: ""
+      DB_PATH: /data/muellbot.db
+      LOG_LEVEL: info
+      DEFAULT_TZ: Europe/Berlin # default time zone for new chats
+      WEB_ADDR: ":8080"
+    ports:
+      # The status page: http://<truenas-ip>:8095 (home network only!).
+      # Left side = port on the NAS. Change it only if 8095 is already taken.
+      - "8095:8080"
+    volumes:
+      # Left side = the path of your dataset on TrueNAS (docs/02-truenas-dataset.md).
+      # Change it if your dataset is not /mnt/tank/apps/muellbot.
+      - /mnt/tank/apps/muellbot:/data

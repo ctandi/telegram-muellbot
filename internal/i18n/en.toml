@@ -1,0 +1,23 @@
+# English texts. Every key must also exist in de.toml (a test checks this).
+# Only simple  key = "text"  lines are allowed, no nested tables.
+# Placeholders go in curly braces, e.g. {name}.
+
+welcome_text = """👋 Hello! I'm Tonnen-Ticker. I remind you in good time which bin has to go out to the street.
+
+I'm still being built: soon you'll be able to set up your address and choose your reminders here. Until then you can already pick your language."""
+
+help_text = """🗑️ Tonnen-Ticker
+
+I remind you about your waste collection.
+
+Commands:
+/start – welcome and language
+/help – this help
+
+More features (address, reminders, pickup dates) are coming soon."""
+
+button_switch_lang = "🇩🇪 Deutsch"
+toast_lang_changed = "Language: English ✓"
+
+cmd_start = "Welcome and language"
+cmd_help = "Show help"

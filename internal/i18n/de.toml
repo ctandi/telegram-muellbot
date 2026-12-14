@@ -1,0 +1,23 @@
+# Deutsche Texte. Jeder Schlüssel muss auch in en.toml stehen (das prüft ein Test).
+# Nur einfache Zeilen der Form  schluessel = "Text"  verwenden, keine verschachtelten Tabellen.
+# Platzhalter stehen in geschweiften Klammern, z. B. {name}.
+
+welcome_text = """👋 Hallo! Ich bin Tonnen-Ticker. Ich erinnere dich rechtzeitig, wann welche Tonne an die Straße muss.
+
+Ich bin noch im Aufbau: Bald kannst du hier deine Adresse einrichten und deine Erinnerungen auswählen. Bis dahin kannst du schon einmal die Sprache wählen."""
+
+help_text = """🗑️ Tonnen-Ticker
+
+Ich erinnere dich an die Müllabfuhr.
+
+Befehle:
+/start – Begrüßung und Sprache
+/help – diese Hilfe
+
+Weitere Funktionen (Adresse, Erinnerungen, Termine) folgen bald."""
+
+button_switch_lang = "🇬🇧 English"
+toast_lang_changed = "Sprache: Deutsch ✓"
+
+cmd_start = "Begrüßung und Sprache"
+cmd_help = "Hilfe anzeigen"

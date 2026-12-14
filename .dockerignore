@@ -1,0 +1,17 @@
+# Keep secrets and local files out of the image build.
+.env
+.env.*
+!.env.example
+data/
+*.db
+*.db-wal
+*.db-shm
+bin/
+
+# Not needed to build the program.
+.git/
+.github/
+docs/
+*.md
+Makefile
+docker-compose.yml

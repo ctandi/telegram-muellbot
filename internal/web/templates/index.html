@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="60">
+  <title>Tonnen-Ticker – Status</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <h1>🗑️ Tonnen-Ticker
+    {{if .Healthy}}<span class="badge ok">Alles in Ordnung</span>{{else}}<span class="badge bad">Achtung: Problem</span>{{end}}
+  </h1>
+
+  <section>
+    <h2>Prüfungen</h2>
+    <ul class="checks">
+      {{range .Checks}}
+      <li>{{if .OK}}🟢{{else}}🔴{{end}} <strong>{{.Name}}</strong> <span class="muted">{{.Detail}}</span></li>
+      {{end}}
+    </ul>
+  </section>
+
+  <section>
+    <h2>Nutzer</h2>
+    {{if .ChatsOK}}
+    <table>
+      <tr><th>Chats aktiv</th><td>{{.Chats.Active}}</td></tr>
+      <tr><td class="indent">davon private Chats</td><td>{{.Chats.Private}}</td></tr>
+      <tr><td class="indent">davon Gruppen</td><td>{{.Chats.Groups}}</td></tr>
+      <tr><th>Nicht mehr erreichbar</th><td>{{.Chats.Deactivated}}</td></tr>
+      <tr><th>Chats insgesamt</th><td>{{.Chats.Total}}</td></tr>
+    </table>
+    <p class="muted">Weitere Statistiken (Städte, Aktivität, Anfragen) folgen in späteren Ausbaustufen.</p>
+    {{else}}
+    <p class="bad-text">Die Zahlen konnten nicht aus der Datenbank gelesen werden.</p>
+    {{end}}
+  </section>
+
+  <section>
+    <h2>Letzte Probleme</h2>
+    {{if .Problems}}
+    <ul class="problems">
+      {{range .Problems}}
+      <li><span class="muted">{{.Time}}</span> <span class="level {{.Level}}">{{.Level}}</span> {{.Message}}</li>
+      {{end}}
+    </ul>
+    {{else}}
+    <p class="muted">Keine Warnungen oder Fehler seit dem Start. 🎉</p>
+    {{end}}
+  </section>
+
+  <footer class="muted">Version {{.Version}} · läuft seit {{.Uptime}} · Stand {{.Now}} · aktualisiert sich selbst alle 60 Sekunden</footer>
+</main>
+</body>
+</html>
