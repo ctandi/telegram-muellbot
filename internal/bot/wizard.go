@@ -104,7 +104,7 @@ func (b *Bot) startSetup(ctx context.Context, s src, msgID int) {
 	if msgID == 0 {
 		return
 	}
-	st := &wizState{PromptMsg: b.sendPrompt(ctx, s.chatID, s.lang, "zip")}
+	st := &wizState{PromptMsg: b.sendPrompt(ctx, s, "zip")}
 	b.save(ctx, s, msgID, flowSetup, stepZip, st)
 }
 
@@ -236,7 +236,7 @@ func (b *Bot) askAddress(ctx context.Context, s src, msgID int, st *wizState) {
 	if !ok {
 		return
 	}
-	st.PromptMsg = b.sendPrompt(ctx, s.chatID, s.lang, "address")
+	st.PromptMsg = b.sendPrompt(ctx, s, "address")
 	b.save(ctx, s, msgID, flowSetup, stepAddr, st)
 	b.edit(ctx, s.chatID, msgID, screens.AskAddress(s.lang, area.Name, st.ZIP))
 }
@@ -290,7 +290,7 @@ func (b *Bot) confirmStreet(ctx context.Context, s src, msgID int, st *wizState,
 		st.StZIP = st.ZIP
 	}
 	if st.Number == "" {
-		st.PromptMsg = b.sendPrompt(ctx, s.chatID, s.lang, "number")
+		st.PromptMsg = b.sendPrompt(ctx, s, "number")
 		b.save(ctx, s, msgID, flowSetup, stepNumber, st)
 		b.edit(ctx, s.chatID, msgID, screens.AskNumber(s.lang, name))
 		return
@@ -536,7 +536,7 @@ func (b *Bot) finishSetup(ctx context.Context, s src, msgID int, st *wizState, o
 			return
 		}
 	}
-	b.edit(ctx, s.chatID, msgID, screens.SetupDone(s.lang, st.label()))
+	b.edit(ctx, s.chatID, msgID, screens.SetupDone(s.lang, st.label(), s.private))
 }
 
 // afterConfirm runs when the user confirmed the address: ask for reminder windows (step 7),
@@ -576,6 +576,10 @@ func (b *Bot) onWizardCallback(ctx context.Context, s src, data string) (toast s
 		}
 		b.edit(ctx, s.chatID, s.msgID, screens.Expired(s.lang))
 		return b.t("toast_expired", s.lang)
+	}
+	// In a group everybody sees the wizard's buttons, but only the person who started it may use them.
+	if !s.private && ss.UserID != s.userID {
+		return b.t("toast_not_your_setup", s.lang)
 	}
 	var st wizState
 	if err := loadState(ss, &st); err != nil {

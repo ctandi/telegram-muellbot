@@ -50,13 +50,14 @@ func allScreens() map[string]Screen {
 		add("pick_option_generic", PickOption(lang, "something", long[:2], 0))
 		add("confirm", Confirm(lang, "Trammplatz 2, 30159 Hannover", today, sampleDays))
 		add("confirm_empty", Confirm(lang, "Trammplatz 2, 30159 Hannover", today, nil))
-		add("setup_done", SetupDone(lang, "Trammplatz 2, Hannover"))
+		add("setup_done", SetupDone(lang, "Trammplatz 2, Hannover", true))
+		add("setup_done_group", SetupDone(lang, "Trammplatz 2, Hannover", false))
 		add("setup_error", SetupError(lang))
 		add("expired", Expired(lang))
-		add("home", Home(lang, "Trammplatz 2, Hannover", today, &sampleDays[0], ""))
-		add("home_paused", Home(lang, "Trammplatz 2, Hannover", today, &sampleDays[0], "28.12."))
-		add("home_paused_forever", Home(lang, "Trammplatz 2, Hannover", today, nil, "forever"))
-		add("home_nothing", Home(lang, "Trammplatz 2, Hannover", today, nil, ""))
+		add("home", Home(lang, "Trammplatz 2, Hannover", today, &sampleDays[0], "", false))
+		add("home_paused", Home(lang, "Trammplatz 2, Hannover", today, &sampleDays[0], "28.12.", false))
+		add("home_paused_forever", Home(lang, "Trammplatz 2, Hannover", today, nil, "forever", false))
+		add("home_nothing", Home(lang, "Trammplatz 2, Hannover", today, nil, "", false))
 		add("dates_by_date", Dates(lang, today, false, sampleDays, nil))
 		add("dates_by_bin", Dates(lang, today, true, nil, map[waste.Type][]string{
 			waste.Residual: {"2030-01-14", "2030-01-30"}, waste.Paper: {"2030-01-17"}}))
@@ -87,12 +88,30 @@ func allScreens() map[string]Screen {
 		add("pause", Pause(lang, ""))
 		add("pause_active", Pause(lang, "28.12."))
 		add("pause_forever", Pause(lang, "forever"))
-		add("settings", Settings(lang, SettingsView{NagIntervalMin: 60, NagUntilMin: 22 * 60, SkipAfterDone: true}))
+		add("settings", Settings(lang, SettingsView{NagIntervalMin: 60, NagUntilMin: 22 * 60, SkipAfterDone: true, Private: true}))
+		add("settings_group", Settings(lang, SettingsView{NagIntervalMin: 60, NagUntilMin: 22 * 60, SkipAfterDone: true}))
 		add("reminder_message_tomorrow", ReminderMessage(lang, "2030-01-15", "2030-01-14", sampleDays[0].Items))
 		add("reminder_message_today", ReminderMessage(lang, "2030-01-15", "2030-01-15", sampleDays[1].Items))
 		add("reminder_message_later", ReminderMessage(lang, "2030-01-17", "2030-01-14", sampleDays[2].Items))
 		add("followup_tomorrow", FollowUpMessage(lang, "2030-01-15", "2030-01-14", sampleDays[0].Items))
 		add("followup_today", FollowUpMessage(lang, "2030-01-15", "2030-01-15", sampleDays[1].Items))
+		add("home_group", Home(lang, "Trammplatz 2, Hannover", today, &sampleDays[0], "", true))
+		add("welcome_group", Welcome(lang, false))
+		members := []Member{{UserID: 11, Name: "Anna"}, {UserID: 22, Name: "Ben"}, {UserID: 33, Name: "Carla Müller"}}
+		add("rotation", Rotation(lang, members, 1, "2030-01-15"))
+		add("rotation_one", Rotation(lang, members[:1], 0, ""))
+		add("rotation_empty", Rotation(lang, nil, -1, ""))
+		add("rotation_order", RotationOrder(lang, members, 0))
+		add("rotation_order_selected", RotationOrder(lang, members, 22))
+		add("copy_to_group", CopyToGroup(lang, "https://t.me/TonnenTickerBot?startgroup=copy_abc"))
+		add("copy_done", CopyDone(lang, "Trammplatz 2, Hannover"))
+		add("help_group", HelpGroup(lang, true))
+		add("admin_only", AdminOnly(lang))
+		add("rotation_private", RotationPrivate(lang))
+		add("copy_not_set_up", CopyNotSetUp(lang))
+		add("copy_invalid", CopyInvalid(lang))
+		add("copy_failed", CopyFailed(lang))
+		add("reminder_with_duty", WithDuty(lang, ReminderMessage(lang, "2030-01-15", "2030-01-14", sampleDays[0].Items), Duty{UserID: 22, Name: "Ben <b>&"}))
 		add("done_private", Done(lang, "", "19:42"))
 		add("done_by_name", Done(lang, "Anna", "19:42"))
 	}
@@ -119,6 +138,9 @@ func TestAllCallbackDataIsValid(t *testing.T) {
 		}
 		for _, r := range s.Keyboard.InlineKeyboard {
 			for _, b := range r {
+				if b.URL != "" {
+					continue // a link button opens a URL and has no callback data
+				}
 				if b.CallbackData == "" || len(b.CallbackData) > 64 {
 					t.Errorf("%s: callback data %q is empty or longer than 64 bytes", name, b.CallbackData)
 				}

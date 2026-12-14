@@ -1,0 +1,13 @@
+{
+  "Text": "👋 Hello! I'm Tonnen-Ticker. I remind you in good time which bin has to go out to the street.\n\nA group admin sets up the address here. I can also take turns on who has to take the bins out.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "📍 Set up address",
+          "callback_data": "wiz:start"
+        }
+      ]
+    ]
+  }
+}

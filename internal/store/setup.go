@@ -142,13 +142,20 @@ type SetupResult struct {
 // follows. Old links are replaced, and schedules nobody follows any more get unused_since
 // so the nightly cleanup (M2) can delete them.
 func (s *Store) SaveSetup(ctx context.Context, r SetupResult) error {
-	now := time.Now().Unix()
 	tx, err := s.W.BeginTx(ctx, nil)
 	if err != nil {
 		return err
 	}
 	defer tx.Rollback()
+	if err := saveSetupTx(ctx, tx, r); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
 
+// saveSetupTx is SaveSetup inside a transaction the caller owns (CopySettings reuses it).
+func saveSetupTx(ctx context.Context, tx *sql.Tx, r SetupResult) error {
+	now := time.Now().Unix()
 	rows, err := tx.QueryContext(ctx, "SELECT address_key FROM chat_sources WHERE chat_id = ?", r.ChatID)
 	if err != nil {
 		return err
@@ -199,7 +206,7 @@ func (s *Store) SaveSetup(ctx context.Context, r SetupResult) error {
 		WHERE chat_id = ?`, r.ZIP, r.AreaID, r.AddressLabel, r.TypesMask, r.ChatID); err != nil {
 		return err
 	}
-	return tx.Commit()
+	return nil
 }
 
 // SetTypesMask changes which bins a chat wants to hear about.

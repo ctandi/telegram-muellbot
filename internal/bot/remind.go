@@ -218,6 +218,7 @@ func (b *Bot) onPauseCallback(ctx context.Context, s src, data string) (toast st
 func (b *Bot) settingsScreen(chat store.Chat) screens.Screen {
 	return screens.Settings(chat.Lang, screens.SettingsView{
 		NagIntervalMin: chat.NagIntervalMin, NagUntilMin: chat.NagUntilMin, SkipAfterDone: chat.SkipAfterDone,
+		Private: chat.Type == "private",
 	})
 }
 

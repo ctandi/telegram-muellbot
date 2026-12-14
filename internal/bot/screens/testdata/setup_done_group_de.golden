@@ -1,0 +1,19 @@
+{
+  "Text": "🎉 Fertig! Ich kenne jetzt die Termine für Trammplatz 2, Hannover und erinnere diese Gruppe zu den gewählten Zeitfenstern.\n\nWer abwechselnd die Tonnen rausstellt, wähle ich gern aus: Jede Person tippt auf „Ich bin dabei“.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "🙋 Ich bin dabei",
+          "callback_data": "rot:join"
+        }
+      ],
+      [
+        {
+          "text": "🏠 Menü",
+          "callback_data": "m:home"
+        }
+      ]
+    ]
+  }
+}

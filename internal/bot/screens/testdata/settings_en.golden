@@ -48,6 +48,12 @@
       ],
       [
         {
+          "text": "👥 Use in a group too",
+          "callback_data": "grp:copy"
+        }
+      ],
+      [
+        {
           "text": "« Back",
           "callback_data": "m:home"
         }

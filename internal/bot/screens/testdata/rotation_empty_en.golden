@@ -1,0 +1,23 @@
+{
+  "Text": "👥 Rotation – who puts the bins out?\n\nNobody is in yet.\n\nTap \"I'm in\". Then a different person is up at every pickup, and I put their name in the reminder.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "🙋 I'm in",
+          "callback_data": "rot:join"
+        },
+        {
+          "text": "🚪 I'm out",
+          "callback_data": "rot:leave"
+        }
+      ],
+      [
+        {
+          "text": "« Back",
+          "callback_data": "m:home"
+        }
+      ]
+    ]
+  }
+}

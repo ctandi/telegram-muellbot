@@ -13,6 +13,7 @@ import (
 	"time"
 
 	tg "github.com/go-telegram/bot"
+	"github.com/go-telegram/bot/models"
 
 	"github.com/ctandi/telegram-muellbot/internal/bot/screens"
 	"github.com/ctandi/telegram-muellbot/internal/sender"
@@ -199,8 +200,17 @@ func (s *Scheduler) queue(ctx context.Context, day time.Time, due []store.DueRem
 			continue
 		}
 		scr := screens.ReminderMessage(g.lang, g.pickupDay, today, g.items)
+		// In a group the person whose turn it is gets named (PLAN.md §4.7). The duty is fixed once per
+		// pickup day, so a second reminder for the same day names the same person.
+		if g.chatID < 0 {
+			if d, ok, err := s.d.Store.AssignDuty(ctx, g.chatID, g.pickupDay); err != nil {
+				s.d.Log.Warn("cannot assign the duty", "err", "database")
+			} else if ok && d.Name != "" {
+				scr = screens.WithDuty(g.lang, scr, screens.Duty{UserID: d.UserID, Name: d.Name})
+			}
+		}
 		msg := sender.Message{
-			Params:    &tg.SendMessageParams{ChatID: g.chatID, Text: scr.Text, ReplyMarkup: scr.Keyboard},
+			Params:    sendParams(g.chatID, scr),
 			Prio:      sender.Bulk,
 			PlannedAt: slot,
 			WindowEnd: windowEnd,
@@ -226,6 +236,16 @@ func (s *Scheduler) queue(ctx context.Context, day time.Time, due []store.DueRem
 		}
 	}
 	return nil
+}
+
+// sendParams makes the Telegram call for a screen. Reminders that mention the person on duty are
+// HTML, so they need the parse mode.
+func sendParams(chatID int64, scr screens.Screen) *tg.SendMessageParams {
+	p := &tg.SendMessageParams{ChatID: chatID, Text: scr.Text, ReplyMarkup: scr.Keyboard}
+	if scr.HTML {
+		p.ParseMode = models.ParseModeHTML
+	}
+	return p
 }
 
 func (s *Scheduler) stat(ctx context.Context, day, key string) {
@@ -339,9 +359,15 @@ func (s *Scheduler) nags(ctx context.Context, now time.Time) error {
 			items = append(items, screens.Item{Type: ty, Label: r.RawLabel, Shifted: r.Shifted})
 		}
 		scr := screens.FollowUpMessage(d.Lang, d.PickupDay, today, items)
+		// A follow-up names the same person as the first reminder, unless they left the rotation since.
+		if d.ChatID < 0 {
+			if duty, ok, err := s.d.Store.DutyFor(ctx, d.ChatID, d.PickupDay); err == nil && ok && duty.Name != "" {
+				scr = screens.WithDuty(d.Lang, scr, screens.Duty{UserID: duty.UserID, Name: duty.Name})
+			}
+		}
 		planned := time.Unix(d.NextNagAt, 0)
 		msg := sender.Message{
-			Params:    &tg.SendMessageParams{ChatID: d.ChatID, Text: scr.Text, ReplyMarkup: scr.Keyboard},
+			Params:    sendParams(d.ChatID, scr),
 			Prio:      sender.Bulk,
 			PlannedAt: planned,
 			OnDone: func(r sender.Result) {

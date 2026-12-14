@@ -1,0 +1,19 @@
+{
+  "Text": "✅ Fertig! Ich habe deine Einstellungen für Trammplatz 2, Hannover in diese Gruppe übernommen (Adresse, Tonnen, Erinnerungen und Nachfassen).\n\nWer abwechselnd die Tonnen rausstellt, wähle ich gern aus: Jede Person tippt auf „Ich bin dabei“.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "🙋 Ich bin dabei",
+          "callback_data": "rot:join"
+        }
+      ],
+      [
+        {
+          "text": "🏠 Menü",
+          "callback_data": "m:home"
+        }
+      ]
+    ]
+  }
+}

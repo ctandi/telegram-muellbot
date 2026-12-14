@@ -1,0 +1,33 @@
+{
+  "Text": "👥 Rotation – wer stellt die Tonnen raus?\n\n1. Anna\n2. Ben ← dran am Di, 15.01.\n3. Carla Müller\n\nDie Rotation geht bei jeder Abholung weiter, egal ob die Tonnen rausgestellt wurden.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "🙋 Ich bin dabei",
+          "callback_data": "rot:join"
+        },
+        {
+          "text": "🚪 Ich steige aus",
+          "callback_data": "rot:leave"
+        }
+      ],
+      [
+        {
+          "text": "⏭️ Weiterschieben",
+          "callback_data": "rot:skip"
+        },
+        {
+          "text": "↕️ Reihenfolge",
+          "callback_data": "rot:ord"
+        }
+      ],
+      [
+        {
+          "text": "« Zurück",
+          "callback_data": "m:home"
+        }
+      ]
+    ]
+  }
+}

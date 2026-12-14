@@ -182,8 +182,15 @@ func Confirm(lang, address, today string, days []Day) Screen {
 }
 
 // SetupDone is the last setup message.
-func SetupDone(lang, address string) Screen {
+func SetupDone(lang, address string, private bool) Screen {
+	if !private {
+		return Screen{Text: t(lang, "group_setup_done", "address", address), Keyboard: kb(
+			row(btn(t(lang, "btn_join"), CbRotJoin)),
+			row(btn(t(lang, "btn_menu"), CbHome)),
+		)}
+	}
 	return Screen{Text: t(lang, "setup_done", "address", address), Keyboard: kb(
+		row(btn(t(lang, "btn_copy_group"), CbGroupCopy)),
 		row(btn(t(lang, "btn_menu"), CbHome)),
 	)}
 }

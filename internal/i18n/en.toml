@@ -4,7 +4,7 @@
 
 # ---- Welcome, help, commands ----------------------------------------------
 welcome_text = """👋 Hello! I'm Tonnen-Ticker. I remind you in good time which bin has to go out to the street."""
-welcome_group_note = "Setting up groups is coming soon. For now, message me privately to set up your address."
+welcome_group_note = "A group admin sets up the address here. I can also take turns on who has to take the bins out."
 welcome_back = "👋 Nice to see you again! Here is your menu."
 
 help_text = """🗑️ Tonnen-Ticker
@@ -22,6 +22,9 @@ Commands:
 /resume – end the pause
 /settings – settings
 /address – change address
+/join – join the duty rotation in a group
+/leave – leave the duty rotation
+/rotation – whose turn is it?
 /help – this help
 
 The German names (e.g. /hilfe) work too.
@@ -156,7 +159,7 @@ Tap a bin to switch it on or off."""
 needs_setup = "Please set up your address first: /start"
 toast_saved = "Saved ✓"
 toast_one_bin = "At least one bin has to stay on"
-menu_group_hint = "Setting up groups is not possible yet."
+menu_group_hint = "This group is not set up yet. A group admin can do that with /start."
 
 # ---- Request a city -------------------------------------------------------
 city_ask_zip = """🏙️ What is the postcode of your place?
@@ -263,3 +266,53 @@ toast_snoozed = "Okay, I'll remind you at {time}"
 toast_already_done = "Already done ✅"
 toast_old_reminder = "That is an older reminder."
 toast_no_snooze = "Too late for that: the pickup is about to happen."
+
+# ---- M4: groups and rotation -------------------------------------------------
+cmd_join = "Join the duty rotation"
+cmd_leave = "Leave the duty rotation"
+cmd_rotation = "Whose turn is it?"
+cmdname_join = "join"
+cmdname_leave = "leave"
+cmdname_rotation = "rotation"
+btn_rotation = "👥 Rotation"
+btn_join = "🙋 I'm in"
+btn_leave = "🚪 I'm out"
+btn_rot_skip = "⏭️ Skip"
+btn_order = "↕️ Order"
+btn_copy_group = "👥 Use in a group too"
+btn_open_group = "👥 Choose a group"
+btn_up = "⬆️ Up"
+btn_down = "⬇️ Down"
+btn_ready = "✅ Done"
+toast_admin_only = "Only admins can change this"
+toast_not_your_setup = "That is not your setup"
+toast_private_only = "That only works in a private chat with me"
+toast_joined = "You're in ✓"
+toast_already_in = "You're already in"
+toast_left = "You're out ✓"
+toast_not_in = "You were not in"
+toast_skipped = "Skipped ✓"
+admin_only_text = "Only admins of this group can do that."
+rotation_private_only = "The rotation only exists in groups. Here I remind you directly. 🙂"
+rotation_title = "👥 Rotation – who puts the bins out?"
+rotation_empty = """Nobody is in yet.
+
+Tap "I'm in". Then a different person is up at every pickup, and I put their name in the reminder."""
+rotation_next_mark = "← up on {date}"
+rotation_hint = "The rotation moves on at every pickup, whether or not the bins were put out."
+rotation_order_title = """↕️ Change the order
+
+Tap a person, then move them up or down."""
+duty_line = "👤 Up next: {mention}"
+group_setup_done = """🎉 All set! I now know the pickup dates for {address} and will remind this group in the chosen time windows.
+
+I can also take turns on who puts the bins out: everybody who wants to take part taps "I'm in"."""
+group_copy_done = """✅ Done! I copied your settings for {address} into this group (address, bins, reminders and follow-ups).
+
+I can also take turns on who puts the bins out: everybody who wants to take part taps "I'm in"."""
+copy_title = """👥 Copy your settings into a group
+
+Tap the button and choose the group. I will copy your address, bins, reminders and follow-ups. You have to be an admin of that group. The link is valid for 1 hour and works once."""
+copy_not_set_up = "Your private chat is not set up yet. Set up your address first: /start"
+copy_invalid = "This link has expired or was already used. Create a new one in the private chat with me."
+copy_failed = "😕 Copying did not work just now. Please try again."

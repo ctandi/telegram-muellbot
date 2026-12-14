@@ -202,6 +202,7 @@ type SettingsView struct {
 	NagIntervalMin int // 0 = off
 	NagUntilMin    int
 	SkipAfterDone  bool
+	Private        bool // private chats also get "use in a group too"
 }
 
 // Settings is the settings screen (PLAN.md §4.4).
@@ -226,14 +227,18 @@ func Settings(lang string, s SettingsView) Screen {
 	if s.SkipAfterDone {
 		skip = t(lang, "settings_skip_on")
 	}
+	rows := [][]models.InlineKeyboardButton{
+		row(btn(t(lang, "btn_language"), CbSetLang)),
+		nag, until,
+		row(btn(skip, CbSetSkip)),
+	}
+	if s.Private {
+		rows = append(rows, row(btn(t(lang, "btn_copy_group"), CbGroupCopy)))
+	}
+	rows = append(rows, row(btn(t(lang, "btn_back"), CbHome)))
 	return Screen{
 		Text: t(lang, "settings_title") + "\n\n" + t(lang, "settings_lang") + "\n\n" + t(lang, "settings_nag") + "\n" +
 			t(lang, "settings_until") + "\n" + skip + "\n" + t(lang, "settings_skip_note"),
-		Keyboard: kb(
-			row(btn(t(lang, "btn_language"), CbSetLang)),
-			nag, until,
-			row(btn(skip, CbSetSkip)),
-			row(btn(t(lang, "btn_back"), CbHome)),
-		),
+		Keyboard: kb(rows...),
 	}
 }

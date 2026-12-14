@@ -172,6 +172,8 @@ func TestHotQueriesUseIndexes(t *testing.T) {
 		"city request cnt":  {"SELECT COUNT(*) FROM city_requests WHERE city_norm = ?", []any{"x"}},
 		"street cache":      {"SELECT data_json FROM street_cache WHERE provider = ? AND scope = ?", []any{"a", "b"}},
 		"due follow-ups":    {dueNagsSQL, []any{1, 100}},
+		"rotation members":  {"SELECT user_id, display_name, position FROM rotation_members WHERE chat_id = ? ORDER BY position, user_id", []any{1}},
+		"duty of a day":     {"SELECT n.duty_user_id, m.display_name FROM pickup_notices n LEFT JOIN rotation_members m ON m.chat_id = n.chat_id AND m.user_id = n.duty_user_id WHERE n.chat_id = ? AND n.pickup_day = ?", []any{1, "2030-01-01"}},
 	}
 	for name, c := range cases {
 		rows, err := s.R.Query("EXPLAIN QUERY PLAN "+c.sql, c.args...)

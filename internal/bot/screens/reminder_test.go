@@ -42,3 +42,27 @@ func TestReminderButtonsCarryThePickupDay(t *testing.T) {
 		t.Error("the done message must have no buttons")
 	}
 }
+
+// A name is user text: in the HTML reminder it must never become markup (PLAN.md §4.7).
+func TestDutyLineEscapesTheNameAndMentionsThePerson(t *testing.T) {
+	scr := WithDuty("de", ReminderMessage("de", "2030-01-15", "2030-01-14", sampleDays[0].Items), Duty{UserID: 42, Name: `Ben <script>&"x"`})
+	if !scr.HTML {
+		t.Fatal("the message must be sent as HTML")
+	}
+	if strings.Contains(scr.Text, "<script>") {
+		t.Errorf("the name was not escaped: %s", scr.Text)
+	}
+	if !strings.Contains(scr.Text, `<a href="tg://user?id=42">Ben &lt;script&gt;&amp;&#34;x&#34;</a>`) {
+		t.Errorf("mention missing: %s", scr.Text)
+	}
+	if scr.Keyboard == nil {
+		t.Error("the buttons must stay")
+	}
+}
+
+func TestPromptForMentionsTheAnswerer(t *testing.T) {
+	got := PromptFor("Bitte antworte 👇", 7, "<Anna>")
+	if !strings.Contains(got, `tg://user?id=7">&lt;Anna&gt;</a>`) {
+		t.Errorf("got %q", got)
+	}
+}

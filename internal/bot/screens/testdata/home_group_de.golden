@@ -1,0 +1,47 @@
+{
+  "Text": "🗑️ Tonnen-Ticker · Trammplatz 2, Hannover\nNächste Abholung: Heute (Mo, 14.01.) ⚫ Restmüll · 🟡 Gelbe Tonne / Gelber Sack (verschoben)",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "📅 Termine",
+          "callback_data": "m:dates:date"
+        },
+        {
+          "text": "⏰ Erinnerungen",
+          "callback_data": "m:rem"
+        }
+      ],
+      [
+        {
+          "text": "🗑️ Tonnen",
+          "callback_data": "m:bins"
+        },
+        {
+          "text": "📍 Adresse",
+          "callback_data": "m:addr"
+        }
+      ],
+      [
+        {
+          "text": "⏸️ Pause",
+          "callback_data": "m:pause"
+        },
+        {
+          "text": "⚙️ Einstellungen",
+          "callback_data": "m:settings"
+        }
+      ],
+      [
+        {
+          "text": "👥 Rotation",
+          "callback_data": "m:rot"
+        },
+        {
+          "text": "❓ Hilfe",
+          "callback_data": "m:help"
+        }
+      ]
+    ]
+  }
+}

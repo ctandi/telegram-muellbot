@@ -1,0 +1,19 @@
+{
+  "Text": "🎉 All set! I now know the pickup dates for Trammplatz 2, Hannover and will remind this group in the chosen time windows.\n\nI can also take turns on who puts the bins out: everybody who wants to take part taps \"I'm in\".",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "🙋 I'm in",
+          "callback_data": "rot:join"
+        }
+      ],
+      [
+        {
+          "text": "🏠 Menu",
+          "callback_data": "m:home"
+        }
+      ]
+    ]
+  }
+}

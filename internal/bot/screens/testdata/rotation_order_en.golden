@@ -1,0 +1,31 @@
+{
+  "Text": "↕️ Change the order\n\nTap a person, then move them up or down.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "1. Anna",
+          "callback_data": "rot:sel:11"
+        }
+      ],
+      [
+        {
+          "text": "2. Ben",
+          "callback_data": "rot:sel:22"
+        }
+      ],
+      [
+        {
+          "text": "3. Carla Müller",
+          "callback_data": "rot:sel:33"
+        }
+      ],
+      [
+        {
+          "text": "✅ Done",
+          "callback_data": "m:rot"
+        }
+      ]
+    ]
+  }
+}

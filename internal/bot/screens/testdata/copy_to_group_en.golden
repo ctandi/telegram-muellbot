@@ -1,0 +1,19 @@
+{
+  "Text": "👥 Copy your settings into a group\n\nTap the button and choose the group. I will copy your address, bins, reminders and follow-ups. You have to be an admin of that group. The link is valid for 1 hour and works once.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "👥 Choose a group",
+          "url": "https://t.me/TonnenTickerBot?startgroup=copy_abc"
+        }
+      ],
+      [
+        {
+          "text": "🏠 Menu",
+          "callback_data": "m:home"
+        }
+      ]
+    ]
+  }
+}

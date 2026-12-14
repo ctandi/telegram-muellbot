@@ -240,15 +240,6 @@ func TestNewCommandsNeedASetUpChat(t *testing.T) {
 	}
 }
 
-func TestGroupsIgnoreReminderCommandsUntilM4(t *testing.T) {
-	r, _ := newWizardRig(t)
-	before := len(r.tg.callsOf("sendMessage"))
-	r.say(t, -100, group, "de", "/reminders")
-	if len(r.tg.callsOf("sendMessage")) != before {
-		t.Error("group settings come with M4")
-	}
-}
-
 func TestNewScheduleIsReportedToThePlanner(t *testing.T) {
 	var keys []string
 	r, _ := newWizardRigOpts(t, func(o *Options) {

@@ -1,0 +1,19 @@
+{
+  "Text": "✅ Done! I copied your settings for Trammplatz 2, Hannover into this group (address, bins, reminders and follow-ups).\n\nI can also take turns on who puts the bins out: everybody who wants to take part taps \"I'm in\".",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "🙋 I'm in",
+          "callback_data": "rot:join"
+        }
+      ],
+      [
+        {
+          "text": "🏠 Menu",
+          "callback_data": "m:home"
+        }
+      ]
+    ]
+  }
+}

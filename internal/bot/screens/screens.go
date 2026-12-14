@@ -14,17 +14,20 @@ import (
 type Screen struct {
 	Text     string
 	Keyboard *models.InlineKeyboardMarkup // nil = no buttons
+	// HTML is true when Text is written for parse_mode=HTML (reminders that mention the person
+	// on duty). Then every piece of user text in it is already escaped.
+	HTML bool `json:",omitempty"`
 }
 
 // Welcome is the first message after /start for a chat that is not set up yet.
 //
-// private is true in private chats: only there the setup and the language button are
-// offered. In a group, changing the language affects everybody, so it will become an
-// admin-only setting once group administration exists (milestone M4), and the setup
-// in groups comes with M4 as well.
+// private is true in private chats: only there the language button is offered (in a group the
+// language belongs to everybody, so it is an admin setting in /settings). In a group the setup
+// button is shown to everybody, but only admins can use it: the bot answers others with a hint.
 func Welcome(lang string, private bool) Screen {
 	if !private {
-		return Screen{Text: t(lang, "welcome_text") + "\n\n" + t(lang, "welcome_group_note")}
+		return Screen{Text: t(lang, "welcome_text") + "\n\n" + t(lang, "welcome_group_note"),
+			Keyboard: kb(row(btn(t(lang, "btn_setup"), CbWizStart)))}
 	}
 	return Screen{Text: t(lang, "welcome_text"), Keyboard: kb(
 		row(btn(t(lang, "btn_setup"), CbWizStart)),

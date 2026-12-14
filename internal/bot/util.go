@@ -29,6 +29,7 @@ type src struct {
 	chatID  int64
 	userID  int64
 	name    string // first name of the person who pressed (shown in groups, never logged)
+	display string // first + last name, at most 40 characters (the rotation list; never logged)
 	msgID   int    // the message whose buttons were pressed (0 for typed text)
 	lang    string
 	private bool
@@ -86,6 +87,9 @@ func keyboardOrEmpty(s screens.Screen) *models.InlineKeyboardMarkup {
 // sendScreen posts a screen as a new message and returns its ID (0 on failure).
 func (b *Bot) sendScreen(ctx context.Context, chatID int64, s screens.Screen) int {
 	p := &tg.SendMessageParams{ChatID: chatID, Text: s.Text}
+	if s.HTML {
+		p.ParseMode = models.ParseModeHTML
+	}
 	if s.Keyboard != nil {
 		p.ReplyMarkup = s.Keyboard
 	}
@@ -118,15 +122,29 @@ func (b *Bot) sendParams(ctx context.Context, chatID int64, p *tg.SendMessagePar
 
 // sendPrompt posts the short "reply here" message with a ForceReply field (PLAN.md §4.1:
 // Telegram can't add a ForceReply by editing a message, so a text step gets a new message).
-func (b *Bot) sendPrompt(ctx context.Context, chatID int64, lang, kind string) int {
-	return b.sendParams(ctx, chatID, &tg.SendMessageParams{
-		ChatID: chatID,
-		Text:   screens.ReplyPrompt(lang, kind),
-		ReplyMarkup: &models.ForceReply{
-			ForceReply:            true,
-			InputFieldPlaceholder: screens.ReplyPlaceholder(lang, kind),
-		},
-	})
+//
+// In a group the ForceReply is selective: it only opens the reply field for the person who is
+// being set up, who is named by a mention in the text (a ForceReply for everybody would put a
+// reply field on every member's screen).
+func (b *Bot) sendPrompt(ctx context.Context, s src, kind string) int {
+	reply := &models.ForceReply{ForceReply: true, InputFieldPlaceholder: screens.ReplyPlaceholder(s.lang, kind)}
+	p := &tg.SendMessageParams{ChatID: s.chatID, Text: screens.ReplyPrompt(s.lang, kind), ReplyMarkup: reply}
+	if !s.private {
+		p.Text = screens.PromptFor(p.Text, s.userID, s.name)
+		p.ParseMode = models.ParseModeHTML
+		reply.Selective = true
+	}
+	return b.sendParams(ctx, s.chatID, p)
+}
+
+// displayName is how a person appears in the rotation list: first and last name, cut to 40
+// characters. It is stored in rotation_members and never logged.
+func displayName(u *models.User) string {
+	n := strings.TrimSpace(u.FirstName + " " + u.LastName)
+	if r := []rune(n); len(r) > 40 {
+		n = string(r[:40])
+	}
+	return n
 }
 
 // deleteMsg tidies the chat. Failures (message too old, no right to delete) don't matter.

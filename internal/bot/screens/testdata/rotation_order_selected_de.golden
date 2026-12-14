@@ -1,0 +1,41 @@
+{
+  "Text": "↕️ Reihenfolge ändern\n\nTippe auf eine Person und schiebe sie dann hoch oder runter.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "1. Anna",
+          "callback_data": "rot:sel:11"
+        }
+      ],
+      [
+        {
+          "text": "👉 2. Ben",
+          "callback_data": "rot:sel:22"
+        }
+      ],
+      [
+        {
+          "text": "3. Carla Müller",
+          "callback_data": "rot:sel:33"
+        }
+      ],
+      [
+        {
+          "text": "⬆️ Hoch",
+          "callback_data": "rot:up:22"
+        },
+        {
+          "text": "⬇️ Runter",
+          "callback_data": "rot:dn:22"
+        }
+      ],
+      [
+        {
+          "text": "✅ Fertig",
+          "callback_data": "m:rot"
+        }
+      ]
+    ]
+  }
+}

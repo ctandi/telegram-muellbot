@@ -41,11 +41,13 @@ type fakeTelegram struct {
 
 	nextID int // message IDs handed out for sent messages
 	kbMsg  int // ID of the last sent message that has an inline keyboard (the one a user would press)
+
+	admins map[string]bool // user IDs that getChatMember reports as administrators
 }
 
 func newFakeTelegram(t *testing.T) *fakeTelegram {
 	t.Helper()
-	f := &fakeTelegram{fail: map[string]bool{}, nextID: 100}
+	f := &fakeTelegram{fail: map[string]bool{}, nextID: 100, admins: map[string]bool{}}
 	f.srv = httptest.NewServer(http.HandlerFunc(f.serve))
 	t.Cleanup(f.srv.Close)
 	return f
@@ -84,6 +86,14 @@ func (f *fakeTelegram) serve(w http.ResponseWriter, r *http.Request) {
 	switch method {
 	case "getMe":
 		io.WriteString(w, `{"ok":true,"result":{"id":424242,"is_bot":true,"first_name":"Tonnen-Ticker","username":"TonnenTickerBot"}}`)
+	case "getChatMember":
+		f.mu.Lock()
+		status := "member"
+		if f.admins[c.form["user_id"]] {
+			status = "administrator"
+		}
+		f.mu.Unlock()
+		fmt.Fprintf(w, `{"ok":true,"result":{"status":"%s","user":{"id":%s,"is_bot":false,"first_name":"x"}}}`, status, c.form["user_id"])
 	case "sendMessage", "editMessageText":
 		fmt.Fprintf(w, `{"ok":true,"result":{"message_id":%d,"date":1,"chat":{"id":1,"type":"private"}}}`, newID)
 	default: // answerCallbackQuery, setMyCommands, ...
@@ -111,6 +121,20 @@ func (f *fakeTelegram) keyboardMsg() int {
 		return 7
 	}
 	return f.kbMsg
+}
+
+// makeAdmin lets getChatMember report the user as an administrator (in every chat).
+func (f *fakeTelegram) makeAdmin(userID int64) {
+	f.mu.Lock()
+	f.admins[fmt.Sprint(userID)] = true
+	f.mu.Unlock()
+}
+
+// lastID is the ID of the message the bot sent last.
+func (f *fakeTelegram) lastID() int {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.nextID
 }
 
 func (f *fakeTelegram) setFail(method string, fail bool) {
@@ -229,8 +253,12 @@ func TestStartSavesTheChat(t *testing.T) {
 func TestStartInGroupHasNoLanguageButton(t *testing.T) {
 	r := newRig(t)
 	r.say(t, -100, models.ChatTypeGroup, "de", "/start")
-	if m := r.lastSent(t); m.form["reply_markup"] != "" {
+	m := r.lastSent(t)
+	if strings.Contains(m.form["reply_markup"], "set:lang:") {
 		t.Errorf("a group must not get the language button, got %q", m.form["reply_markup"])
+	}
+	if !strings.Contains(m.form["reply_markup"], "wiz:start") {
+		t.Errorf("a group gets the setup button (only admins can use it), got %q", m.form["reply_markup"])
 	}
 }
 
@@ -343,47 +371,59 @@ func TestCommandMenuIsRegisteredOnceAfterTelegramWorks(t *testing.T) {
 	// Telegram comes back: the menu is registered for de, en and "everybody else".
 	r.tg.setFail("getMe", false)
 	r.bot.checkConnection(ctx)
-	// For each of de, en and "everybody else": one menu for private chats and one for groups.
+	// For each of de, en and "everybody else": a menu for private chats, one for groups and one for group admins.
 	cmds := r.tg.callsOf("setMyCommands")
-	if len(cmds) != 6 {
-		t.Fatalf("setMyCommands called %d times, want 6", len(cmds))
+	if len(cmds) != 9 {
+		t.Fatalf("setMyCommands called %d times, want 9", len(cmds))
 	}
 	var langs []string
-	for i := 0; i < len(cmds); i += 2 {
+	for i := 0; i < len(cmds); i += 3 {
 		langs = append(langs, cmds[i].form["language_code"])
-		if !strings.Contains(cmds[i].form["scope"], "all_private_chats") || !strings.Contains(cmds[i+1].form["scope"], "all_group_chats") {
-			t.Errorf("scopes = %q / %q", cmds[i].form["scope"], cmds[i+1].form["scope"])
+		if !strings.Contains(cmds[i].form["scope"], "all_private_chats") || !strings.Contains(cmds[i+1].form["scope"], "all_group_chats") ||
+			!strings.Contains(cmds[i+2].form["scope"], "all_chat_administrators") {
+			t.Errorf("scopes = %q / %q / %q", cmds[i].form["scope"], cmds[i+1].form["scope"], cmds[i+2].form["scope"])
 		}
 	}
 	if strings.Join(langs, ",") != "de,en," {
 		t.Errorf("languages = %v, want de, en and none", langs)
 	}
-	if !strings.Contains(cmds[0].form["commands"], "Hilfe anzeigen") || !strings.Contains(cmds[2].form["commands"], "Show help") {
-		t.Errorf("menu texts are not translated: %q / %q", cmds[0].form["commands"], cmds[2].form["commands"])
+	if !strings.Contains(cmds[0].form["commands"], "Hilfe anzeigen") || !strings.Contains(cmds[3].form["commands"], "Show help") {
+		t.Errorf("menu texts are not translated: %q / %q", cmds[0].form["commands"], cmds[3].form["commands"])
 	}
-	// The German menu (calls 0 and 1) shows German names, everybody else the English ones.
+	// The German menus (calls 0 to 2) show German names, everybody else the English ones.
 	private := map[string][]string{
 		"de": {"start", "menue", "naechste", "woche", "erinnerungen", "tonnen", "pause", "fortsetzen", "einstellungen", "adresse", "hilfe"},
 		"en": {"start", "menu", "next", "week", "reminders", "bins", "pause", "resume", "settings", "address", "help"},
 	}
 	groups := map[string][]string{
-		"de": {"menue", "naechste", "woche", "hilfe"},
-		"en": {"menu", "next", "week", "help"},
+		"de": {"menue", "naechste", "woche", "dabei", "aussteigen", "rotation", "hilfe"},
+		"en": {"menu", "next", "week", "join", "leave", "rotation", "help"},
+	}
+	// Admins see the group menu plus the settings commands.
+	admins := map[string][]string{
+		"de": {"menue", "dabei", "rotation", "erinnerungen", "tonnen", "pause", "fortsetzen", "einstellungen", "adresse", "hilfe"},
+		"en": {"menu", "join", "rotation", "reminders", "bins", "pause", "resume", "settings", "address", "help"},
 	}
 	for i, c := range cmds {
 		lang := "en"
-		if i < 2 {
+		if i < 3 {
 			lang = "de"
 		}
 		want := private[lang]
-		if i%2 == 1 {
+		switch i % 3 {
+		case 1:
 			want = groups[lang] // groups: only what works there
+		case 2:
+			want = admins[lang]
 		}
 		for _, w := range want {
 			if !strings.Contains(c.form["commands"], `"command":"`+w+`"`) {
 				t.Errorf("menu %d lacks /%s: %q", i, w, c.form["commands"])
 			}
 		}
+	}
+	if strings.Contains(cmds[0].form["commands"], `"command":"dabei"`) {
+		t.Errorf("private chats have no rotation: %q", cmds[0].form["commands"])
 	}
 	if n := len(r.tg.callsOf("setMyDescription")); n != 3 {
 		t.Errorf("setMyDescription called %d times, want 3", n)
@@ -394,7 +434,7 @@ func TestCommandMenuIsRegisteredOnceAfterTelegramWorks(t *testing.T) {
 
 	// Registered once is enough.
 	r.bot.checkConnection(ctx)
-	if n := len(r.tg.callsOf("setMyCommands")); n != 6 {
+	if n := len(r.tg.callsOf("setMyCommands")); n != 9 {
 		t.Errorf("menu registered again: %d calls", n)
 	}
 }

@@ -1,0 +1,33 @@
+{
+  "Text": "👥 Rotation – who puts the bins out?\n\n1. Anna\n2. Ben ← up on Tue, 15.01.\n3. Carla Müller\n\nThe rotation moves on at every pickup, whether or not the bins were put out.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "🙋 I'm in",
+          "callback_data": "rot:join"
+        },
+        {
+          "text": "🚪 I'm out",
+          "callback_data": "rot:leave"
+        }
+      ],
+      [
+        {
+          "text": "⏭️ Skip",
+          "callback_data": "rot:skip"
+        },
+        {
+          "text": "↕️ Order",
+          "callback_data": "rot:ord"
+        }
+      ],
+      [
+        {
+          "text": "« Back",
+          "callback_data": "m:home"
+        }
+      ]
+    ]
+  }
+}

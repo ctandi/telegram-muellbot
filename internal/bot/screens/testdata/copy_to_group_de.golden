@@ -1,0 +1,19 @@
+{
+  "Text": "👥 Einstellungen in eine Gruppe übernehmen\n\nTippe auf den Knopf und wähle die Gruppe. Ich übernehme dann deine Adresse, Tonnen, Erinnerungen und das Nachfassen. Du musst in dieser Gruppe Admin sein. Der Link gilt 1 Stunde und funktioniert nur einmal.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "👥 Gruppe auswählen",
+          "url": "https://t.me/TonnenTickerBot?startgroup=copy_abc"
+        }
+      ],
+      [
+        {
+          "text": "🏠 Menü",
+          "callback_data": "m:home"
+        }
+      ]
+    ]
+  }
+}

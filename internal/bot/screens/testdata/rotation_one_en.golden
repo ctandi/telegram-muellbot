@@ -1,0 +1,23 @@
+{
+  "Text": "👥 Rotation – who puts the bins out?\n\n1. Anna\n\nThe rotation moves on at every pickup, whether or not the bins were put out.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "🙋 I'm in",
+          "callback_data": "rot:join"
+        },
+        {
+          "text": "🚪 I'm out",
+          "callback_data": "rot:leave"
+        }
+      ],
+      [
+        {
+          "text": "« Back",
+          "callback_data": "m:home"
+        }
+      ]
+    ]
+  }
+}

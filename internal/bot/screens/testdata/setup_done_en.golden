@@ -4,6 +4,12 @@
     "inline_keyboard": [
       [
         {
+          "text": "👥 Use in a group too",
+          "callback_data": "grp:copy"
+        }
+      ],
+      [
+        {
           "text": "🏠 Menu",
           "callback_data": "m:home"
         }

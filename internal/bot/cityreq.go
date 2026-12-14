@@ -44,7 +44,7 @@ func validCityName(s string) bool {
 func (b *Bot) startCity(ctx context.Context, s src, msgID int, st *wizState, askZip bool) {
 	if askZip {
 		b.edit(ctx, s.chatID, msgID, screens.CityAskZIP(s.lang))
-		st.PromptMsg = b.sendPrompt(ctx, s.chatID, s.lang, "zip_optional")
+		st.PromptMsg = b.sendPrompt(ctx, s, "zip_optional")
 		b.save(ctx, s, msgID, flowCity, stepCityZip, st)
 		return
 	}
@@ -53,7 +53,7 @@ func (b *Bot) startCity(ctx context.Context, s src, msgID int, st *wizState, ask
 
 func (b *Bot) askCityName(ctx context.Context, s src, msgID int, st *wizState) {
 	b.edit(ctx, s.chatID, msgID, screens.CityAskCity(s.lang, false))
-	st.PromptMsg = b.sendPrompt(ctx, s.chatID, s.lang, "city")
+	st.PromptMsg = b.sendPrompt(ctx, s, "city")
 	b.save(ctx, s, msgID, flowCity, stepCityName, st)
 }
 

@@ -1141,7 +1141,7 @@ The file has **no `${...}` variables** (Portainer doesn't read `.env` files). Ev
 | M1 | ✅ done (live test pending, see §11.5) | First provider + menu + setup | UI basics (callback router, screens, wizard sessions, paging, ForceReply), ICS parser, **coverage registry** with the Region Hannover areas and PLZ (§3.6), **street index + fuzzy matching + "Meintest du" screen** with the `make coverage-data` tool (§3.9), `chat_sources`, **Hannover (aha)** adapter with fixtures and street cache, including the HTML table for the year change, PLZ-first setup wizard (§4.2), home menu, Termine, `/next`, `/week`, **city requests** (bot flow + list on the status page), i18n de/en, bot descriptions and command menus |
 | M2 | ✅ done (live test pending, see §11.7) | Reminders | Scheduler, several reminders with **time windows and fixed slots**, bin selection, catch-up, sender queue with priorities and jitter, pause, settings screen, **refresh planner** (spreading, probe, budget, circuit breaker, §3.5), nightly housekeeping and backup (§5.6), `seed` command plus benchmarks and query-plan tests (§5.7) |
 | M3 | ✅ done (live test pending, see §11.9) | Done, snooze, follow-ups | Reminder message with buttons, message edit, snooze, follow-ups, only the newest message active, skip-after-done |
-| M4 | ⬜ open | Groups + rotation | Group setup, admin checks, copy settings into a group (deep link), rotation panel, mentions, rotation per pickup date |
+| M4 | ✅ done (live test pending, see §11.11) | Groups + rotation | Group setup, admin checks, copy settings into a group (deep link), rotation panel, mentions, rotation per pickup date |
 | M5 | ⬜ open | More cities + several services | **Hamburg** (SRH), **Braunschweig** (ALBA + **Cederbaum** as a bulk provider), the service choice and "Weiß nicht" flow with `Resolve` (§3.6), merged lines for two sources, nightly live tests including the coverage check (§3.8) |
 | M6 | ⬜ open | Full status web interface | All dashboard sections from §8.1 (users, cities, activity, provider health, coverage, SVG charts, recent problems), `/requests` with status buttons, `/api/status.json`, `stats_daily` counters |
 | M7 | ⬜ open | Public launch | Privacy/delete, abuse limits, optional Telegram alerts, README, final bot description and profile picture |
@@ -1407,7 +1407,54 @@ Built (2026-12-14): the two buttons under every reminder, "erledigt" edit, snooz
 4. Press **"⏰ In 1 Std. nochmal"** on the newest message: the toast names the time. Press **"✅ Rausgestellt"**: the message turns into "✅ Erledigt um …" without buttons, and no more follow-ups come.
 5. Check http://localhost:8095: "Heute" shows the follow-up, snooze and done counters.
 
+### 11.10 M4 task list (groups and duty rotation)
+
+Decided while planning M4 (2026-12-14):
+- **No new migration:** `chats` (type, `rotation_next`), `rotation_members`, `copy_tokens` and `pickup_notices.duty_user_id` from §5.3 already hold everything.
+- **Who may change things in a group:** only group admins (anonymous admins count). Checked with `getChatMember`. Only a "yes" is cached (10 minutes per chat and user): a "no" or a failed lookup is not cached, so somebody who was just made an admin works at once. Viewing (menu, dates, rotation panel), "Rausgestellt", snooze, and `/join` `/leave` are open to everybody. A non-admin who presses a settings button gets the toast "Nur Admins können das ändern"; a non-admin who types a settings command gets that sentence as a short reply. One central rule (`needsAdmin(data)`) decides which buttons are admin-only.
+- **Group setup = the same wizard**, started by an admin from the greeting's `[⚙️ Einrichten]`. Only the admin who started it can press its buttons (toast "Das ist nicht deine Einrichtung"). Text steps use a `ForceReply` with `selective: true`, and the prompt mentions the person (`tg://user?id=…`, HTML), which is what makes "selective" work for a button press. The bot tries to delete typed answers (works only if it is an admin there; failure is silent). City requests stay private-only (a button in a group answers "Das geht nur im privaten Chat mit mir").
+- **The bot greets a group when it is added** (`my_chat_member`), and marks a chat inactive when it is removed or blocked (`left`/`kicked`). Supergroup migration (a group turning into a supergroup gets a *new chat ID*) is **not** handled in M4; it is noted for M7 (§12).
+- **Copy settings:** `[👥 Auch in einer Gruppe nutzen]` (end of setup, and in the settings) → screen with a URL button `https://t.me/<bot>?startgroup=copy_<token>`. The token is created when the button is pressed (22 characters, valid 1 hour, single use) and can only be used by the person who made it (the private chat ID equals their user ID), who must also be an admin of the target group. It copies address, bins, reminders, follow-up settings and language in one step. `/start copy_…` is the entry point in the group.
+- **Rotation (§4.7):** `rotation_members.position` may have gaps. The next person is the one with the smallest `position >= rotation_next`, wrapping to the smallest overall; after assigning, `rotation_next = position + 1`. The duty person for a pickup day is assigned **once, when the first reminder for that day is queued** (`pickup_notices.duty_user_id`), so it moves on every pickup date whether or not somebody pressed Done; second reminders and follow-ups of that day name the same person. Chats without members have no duty line. "Weiterschieben" skips the person who is next. Display names are the Telegram first and last name, cut to 40 characters, stored only for the mention (never logged).
+- **Reminder message with duty** is sent with `parse_mode=HTML`: the whole text is HTML-escaped, the last line is `👤 Dran ist: <a href="tg://user?id=…">Name</a>`. Messages without duty stay plain text.
+- **Commands:** new `/join` (`/dabei`), `/leave` (`/aussteigen`), `/rotation` (`/rotation`). Menus: groups see `menu next week join leave rotation help`; group admins additionally `reminders bins pause resume settings address` (scope `all_chat_administrators`); private chats unchanged.
+
+Parts:
+1. **Store:** `internal/store/rotation.go` (list, join, leave, move, skip, `AssignDuty`, `DutyFor`, `NextDuty`), `internal/store/copy.go` (create/consume token, `CopySettings`); tests incl. `EXPLAIN`.
+2. **Bot infrastructure:** bot username from `getMe`; `isAdmin` with cache; `needsAdmin` gating in `onCallback` and for group commands; `my_chat_member` handler.
+3. **Group setup:** greeting screen, wizard in groups (owner check, selective ForceReply with mention), offer of `[🙋 Ich bin dabei]` at the end; home menu with `[👥 Rotation]` in groups.
+4. **Copy settings:** `grp:` callbacks, deep link, `/start copy_<token>` handler.
+5. **Rotation UI:** panel, reorder, join/leave/skip, commands.
+6. **Scheduler:** duty assignment and mention line (reminders and follow-ups).
+7. **Command menus** for groups and group admins (de/en).
+8. **Tests and guide:** unit and scripted tests (fake Telegram with admin answers), `TestEveryCommandIsReachableFromTheMenu` extended for groups, `docs/05-test-groups.md` (how the owner tries it with a test group).
+
+**Done when:** `make test` and `make lint` pass; scripted scenarios show: bot added to a group → greeting → admin sets up → non-admin presses are refused; copy via `/start copy_…` works once and only for its creator; three members join, three pickup days later each was named once in turn; the image builds. Live check in the next owner test round (needs a test group).
+
+### 11.11 M4 result and notes for the next milestones
+
+Built (2026-12-14): groups with admin-only settings, the duty rotation, and copying settings from a private chat. `make lint`, `make test` and the race detector pass; the image is 19 MB; the 10,000-chat load test is unchanged. **`docker-compose.yml` did not change.** No new migration.
+
+**What is different from the plan (§4.7 / §11.10):**
+- Only a "yes" from `getChatMember` is cached (10 minutes). A first version cached the "no" as well; a test showed that somebody who was just made an admin would then be refused for 10 minutes.
+- The group greeting is the normal `Welcome` screen with a `[📍 Adresse einrichten]` button (shown to everybody, usable by admins). No separate group greeting text.
+- `/address` in a group is admin-only, like the other settings commands. `/start copy_<token>` also needs the sender to be an admin of the group **and** the creator of the token; the admin check comes first, so a refused attempt does not use up the token.
+- The rotation commands answer with the rotation panel (a new message) after joining or leaving, not a one-line confirmation.
+- `Screen.HTML` (json-hidden when false) marks screens written for `parse_mode=HTML`; only reminders with a duty line use it. `screens.WithDuty` escapes the whole text and the name (tested with a name like `Ben <b>&`).
+- Follow-ups use `DutyFor`; if the person left the rotation since, the duty line is simply left out.
+
+**How it behaves:** see §11.10 for the rules and `docs/05-test-groups.md` for what the owner tries. Callback prefixes: `rot:join|leave|skip|ord|sel:<id>|up:<id>|dn:<id>`, `m:rot`, `grp:copy`. Command menus: 3 scopes (private, groups, group admins) x de/en/other = 9 `setMyCommands` calls.
+
+**Known limits, all noted in the guide:**
+- Typed answers in a group (including the address) stay visible to the members unless the bot is a group admin with the right to delete messages. The setup text in a group should therefore say so (open: add one sentence to the group address prompt in M7's privacy pass).
+- Anonymous admins can press buttons, but cannot answer the setup by reply (Telegram does not say who they are).
+- Supergroup migration is not handled (§12, item 2).
+- The `/join` list is limited by nothing except Telegram's message length (a group with hundreds of members who all join would exceed it). Add a cap (e.g. 50) with the abuse limits in M7.
+
+**Owner test round after M4 (needs a test group, about 15 minutes):** follow `docs/05-test-groups.md`, parts A to G. The checks that only a live Telegram can answer: the selective reply field really opens only for the person being set up; the bot greets when added; the mention notifies the person on duty; the copy link opens Telegram's group picker.
+
 ## 12. Open questions
 
 1. Confirm the bot's exact username (presumably `@TonnenTickerBot`).
-2. Before M1: save real aha responses (HTML and ICS for one test address) as fixtures. The owner can supply their own address for live testing. **Never commit their real address.** Use a public address, e.g. a town hall, for the fixtures.
+2. **For M7: supergroup migration.** When a group becomes a supergroup, Telegram sends a service message with `migrate_to_chat_id` and the group gets a *new* chat ID. M4 does not handle it: the new ID is simply a new, unconfigured chat (and the old one stays active until sending fails). M7 should move the settings, rotation and sessions from the old ID to the new one when `migrate_to_chat_id` arrives.
+3. (done in M1) Before M1: save real aha responses (HTML and ICS for one test address) as fixtures. The owner can supply their own address for live testing. **Never commit their real address.** Use a public address, e.g. a town hall, for the fixtures.

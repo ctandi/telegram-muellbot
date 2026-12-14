@@ -1,0 +1,23 @@
+{
+  "Text": "👥 Rotation – wer stellt die Tonnen raus?\n\n1. Anna\n\nDie Rotation geht bei jeder Abholung weiter, egal ob die Tonnen rausgestellt wurden.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "🙋 Ich bin dabei",
+          "callback_data": "rot:join"
+        },
+        {
+          "text": "🚪 Ich steige aus",
+          "callback_data": "rot:leave"
+        }
+      ],
+      [
+        {
+          "text": "« Zurück",
+          "callback_data": "m:home"
+        }
+      ]
+    ]
+  }
+}

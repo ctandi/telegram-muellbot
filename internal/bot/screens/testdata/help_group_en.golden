@@ -1,0 +1,13 @@
+{
+  "Text": "🗑️ Tonnen-Ticker\n\nI remind you about the bin collection.\n\nCommands:\n/start – setup or menu\n/menu – menu\n/next – next pickups\n/week – the next 7 days\n/reminders – manage reminders\n/bins – choose bins\n/pause – pause reminders\n/resume – end the pause\n/settings – settings\n/address – change address\n/join – join the duty rotation in a group\n/leave – leave the duty rotation\n/rotation – whose turn is it?\n/help – this help\n\nThe German names (e.g. /hilfe) work too.\n\nYour city is missing? Tap \"Request my city\".\n\nStreet data © OpenStreetMap contributors, ODbL, via OpenPLZ.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "🏠 Menu",
+          "callback_data": "m:home"
+        }
+      ]
+    ]
+  }
+}

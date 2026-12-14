@@ -65,6 +65,8 @@ type Bot struct {
 	commandsReady bool // the command menu was registered successfully
 	lastCheckOK   bool
 	checkedOnce   bool
+	username      string                  // the bot's own @name, from getMe
+	admins        map[adminKey]adminEntry // who is an admin where (admin.go)
 }
 
 // Options are the optional settings of New.
@@ -90,7 +92,8 @@ type Options struct {
 // unreachable at startup, the bot should keep retrying rather than crash.
 func New(token string, st *store.Store, hl *health.Health, log *slog.Logger, defaultTZ string, opts Options) (*Bot, error) {
 	b := &Bot{store: st, health: hl, log: log, defaultTZ: defaultTZ,
-		cov: opts.Coverage, streets: opts.Streets, providers: opts.Providers, clock: opts.Clock, onNewSchedule: opts.OnNewSchedule}
+		cov: opts.Coverage, streets: opts.Streets, providers: opts.Providers, clock: opts.Clock, onNewSchedule: opts.OnNewSchedule,
+		admins: map[adminKey]adminEntry{}}
 
 	tgOpts := []tg.Option{
 		// Without this, New() would call getMe itself and fail when Telegram is down.
@@ -101,7 +104,7 @@ func New(token string, st *store.Store, hl *health.Health, log *slog.Logger, def
 		// message text and user names. That would break our privacy rules, so we replace it
 		// with our own: it uses typed text only as a wizard answer and never logs it.
 		tg.WithDefaultHandler(b.onOther),
-		tg.WithAllowedUpdates(tg.AllowedUpdates{"message", "callback_query"}),
+		tg.WithAllowedUpdates(tg.AllowedUpdates{"message", "callback_query", "my_chat_member"}),
 	}
 	if opts.ServerURL != "" {
 		tgOpts = append(tgOpts, tg.WithServerURL(opts.ServerURL))
@@ -129,6 +132,8 @@ func New(token string, st *store.Store, hl *health.Health, log *slog.Logger, def
 			api.RegisterHandler(tg.HandlerTypeMessageText, name, tg.MatchTypeCommandStartOnly, h)
 		}
 	}
+	// The bot was added to or removed from a chat.
+	api.RegisterHandlerMatchFunc(func(u *models.Update) bool { return u.MyChatMember != nil }, b.onMyChatMember)
 	// One router for all buttons: the part before the first ":" says which area handles it.
 	api.RegisterHandler(tg.HandlerTypeCallbackQueryData, "", tg.MatchTypePrefix, b.onCallback)
 	return b, nil
@@ -159,8 +164,13 @@ func (b *Bot) connectionLoop(ctx context.Context) {
 func (b *Bot) checkConnection(ctx context.Context) {
 	callCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
-	_, err := b.api.GetMe(callCtx)
+	me, err := b.api.GetMe(callCtx)
 	b.health.TelegramCheck(err)
+	if err == nil && me != nil {
+		b.mu.Lock()
+		b.username = me.Username
+		b.mu.Unlock()
+	}
 
 	// Log only when the state changes (first result, or ok <-> failing), not every minute.
 	b.mu.Lock()
@@ -183,7 +193,7 @@ func (b *Bot) checkConnection(ctx context.Context) {
 
 // commandKeys are all commands, by their English name. The names shown in Telegram's menu come from
 // the texts (cmdname_<key>), so the German menu can show /hilfe while /help keeps working.
-var commandKeys = []string{"start", "menu", "next", "week", "reminders", "bins", "pause", "resume", "settings", "address", "help"}
+var commandKeys = []string{"start", "menu", "next", "week", "reminders", "bins", "pause", "resume", "settings", "address", "join", "leave", "rotation", "help"}
 
 // commandNames are the names a command answers to (English and German, without duplicates).
 func commandNames(key string) []string {
@@ -210,13 +220,15 @@ func (b *Bot) registerCommands(ctx context.Context) {
 	for _, c := range []struct{ telegramLang, textLang string }{
 		{"de", "de"}, {"en", "en"}, {"", "en"}, // "" = everybody else
 	} {
-		// Private chats get everything, groups only what works there (PLAN.md §4.1).
-		// Group settings commands come with the group milestone (M4).
+		// Private chats get everything except the rotation. Group members see what every member
+		// may use; group admins see the settings commands on top (PLAN.md §4.1, §4.7).
 		calls := []error{
 			b.setCommands(ctx, c.telegramLang, &models.BotCommandScopeAllPrivateChats{},
 				cmd(c.textLang, "start", "menu", "next", "week", "reminders", "bins", "pause", "resume", "settings", "address", "help")),
 			b.setCommands(ctx, c.telegramLang, &models.BotCommandScopeAllGroupChats{},
-				cmd(c.textLang, "menu", "next", "week", "help")),
+				cmd(c.textLang, "menu", "next", "week", "join", "leave", "rotation", "help")),
+			b.setCommands(ctx, c.telegramLang, &models.BotCommandScopeAllChatAdministrators{},
+				cmd(c.textLang, "menu", "next", "week", "join", "leave", "rotation", "reminders", "bins", "pause", "resume", "settings", "address", "help")),
 		}
 		_, e1 := b.api.SetMyDescription(ctx, &tg.SetMyDescriptionParams{
 			Description: i18n.T(c.textLang, "bot_description"), LanguageCode: c.telegramLang})
@@ -302,6 +314,11 @@ func (b *Bot) onStart(ctx context.Context, _ *tg.Bot, u *models.Update) {
 		return
 	}
 	private := m.Chat.Type == models.ChatTypePrivate
+	// "Use in a group too": Telegram opens the group with "/start copy_<token>" (PLAN.md §4.7).
+	if tok, ok := strings.CutPrefix(startPayload(m.Text), copyPayloadPrefix); ok && !private {
+		b.copyFromPayload(ctx, m, lang, tok)
+		return
+	}
 	if chat, found, err := b.store.GetChat(ctx, m.Chat.ID); err == nil && found && chat.SetupDone {
 		b.sendScreen(ctx, m.Chat.ID, b.homeScreen(ctx, chat))
 		return
@@ -321,11 +338,11 @@ func (b *Bot) onHelp(ctx context.Context, _ *tg.Bot, u *models.Update) {
 	}
 	private := m.Chat.Type == models.ChatTypePrivate
 	chat, found, _ := b.store.GetChat(ctx, m.Chat.ID)
-	scr := screens.Help(lang, private && found && chat.SetupDone)
 	if !private {
-		scr.Keyboard = nil // requesting a city is a private-chat flow
+		b.sendScreen(ctx, m.Chat.ID, screens.HelpGroup(lang, found && chat.SetupDone)) // requesting a city is a private-chat flow
+		return
 	}
-	b.sendScreen(ctx, m.Chat.ID, scr)
+	b.sendScreen(ctx, m.Chat.ID, screens.Help(lang, found && chat.SetupDone))
 }
 
 // onCommand makes the handler for /menu, /next, /week and /bins.
@@ -335,12 +352,27 @@ func (b *Bot) onCommand(which string) tg.HandlerFunc {
 		if m == nil {
 			return
 		}
-		if _, ok := b.knownChat(ctx, m.Chat, m.From); !ok {
+		lang, ok := b.knownChat(ctx, m.Chat, m.From)
+		if !ok {
 			return
 		}
 		private := m.Chat.Type == models.ChatTypePrivate
-		if which != "menu" && which != "next" && which != "week" && !private {
-			return // group settings come with M4
+		switch which {
+		case "join", "leave", "rotation":
+			if private {
+				b.sendScreen(ctx, m.Chat.ID, screens.RotationPrivate(lang))
+				return
+			}
+			chat, ok := b.chatOrSetup(ctx, m.Chat.ID, false, func(sc screens.Screen) { b.sendScreen(ctx, m.Chat.ID, sc) })
+			if !ok || m.From.IsBot { // an anonymous admin has no person to put on the list
+				return
+			}
+			b.onRotationCommand(ctx, which, chat, m.From.ID, displayName(m.From))
+			return
+		}
+		if !private && adminCommands[which] && !b.isAdminMsg(ctx, m) {
+			b.sendScreen(ctx, m.Chat.ID, screens.AdminOnly(lang))
+			return
 		}
 		b.onMenuCommand(ctx, m.Chat.ID, private, which)
 	}
@@ -349,21 +381,31 @@ func (b *Bot) onCommand(which string) tg.HandlerFunc {
 // onAddress answers /address: the wizard again, for a new address.
 func (b *Bot) onAddress(ctx context.Context, _ *tg.Bot, u *models.Update) {
 	m := u.Message
-	if m == nil || m.Chat.Type != models.ChatTypePrivate {
+	if m == nil {
 		return
 	}
 	lang, ok := b.knownChat(ctx, m.Chat, m.From)
 	if !ok {
 		return
 	}
-	b.startSetup(ctx, src{chatID: m.Chat.ID, userID: m.From.ID, lang: lang, private: true}, 0)
+	private := m.Chat.Type == models.ChatTypePrivate
+	if !b.isAdminMsg(ctx, m) {
+		b.sendScreen(ctx, m.Chat.ID, screens.AdminOnly(lang))
+		return
+	}
+	b.startSetup(ctx, src{chatID: m.Chat.ID, userID: m.From.ID, name: m.From.FirstName, lang: lang, private: private}, 0)
 }
 
 // onOther receives everything no command or button handler wants. Typed text is used as an
 // answer to the wizard if the user has a session waiting for text. It is never logged.
 func (b *Bot) onOther(ctx context.Context, _ *tg.Bot, u *models.Update) {
 	m := u.Message
-	if m == nil || m.From == nil || m.Text == "" || strings.HasPrefix(m.Text, "/") || m.Chat.Type != models.ChatTypePrivate {
+	if m == nil || m.From == nil || m.Text == "" || strings.HasPrefix(m.Text, "/") || !supportedChat(m.Chat.Type) {
+		return
+	}
+	private := m.Chat.Type == models.ChatTypePrivate
+	// Group chatter must never reach the database: only a reply to one of our prompts can be an answer.
+	if !private && m.ReplyToMessage == nil {
 		return
 	}
 	ss, ok, err := b.store.SessionByUser(ctx, m.Chat.ID, m.From.ID, b.now())
@@ -374,11 +416,17 @@ func (b *Bot) onOther(ctx context.Context, _ *tg.Bot, u *models.Update) {
 	if !ok {
 		return
 	}
+	if !private {
+		var st wizState
+		if ss.Flow != flowSetup || loadState(ss, &st) != nil || st.PromptMsg == 0 || m.ReplyToMessage.ID != st.PromptMsg {
+			return // a reply to something else
+		}
+	}
 	lang, _ := b.store.ChatLang(ctx, m.Chat.ID)
 	if lang == "" {
 		lang = detectLang(m.From.LanguageCode)
 	}
-	s := src{chatID: m.Chat.ID, userID: m.From.ID, msgID: m.ID, lang: lang, private: true}
+	s := src{chatID: m.Chat.ID, userID: m.From.ID, name: m.From.FirstName, msgID: m.ID, lang: lang, private: private}
 	switch ss.Flow {
 	case flowSetup:
 		b.onSetupText(ctx, s, ss, m.Text)
@@ -407,23 +455,36 @@ func (b *Bot) onCallback(ctx context.Context, _ *tg.Bot, u *models.Update) {
 		return
 	}
 	lang := chat.Lang
-	s := src{chatID: msg.Chat.ID, userID: cq.From.ID, name: cq.From.FirstName, msgID: msg.ID, lang: lang, private: msg.Chat.Type == models.ChatTypePrivate}
+	s := src{chatID: msg.Chat.ID, userID: cq.From.ID, name: cq.From.FirstName, display: displayName(&cq.From), msgID: msg.ID, lang: lang, private: msg.Chat.Type == models.ChatTypePrivate}
 	data := cq.Data
+	// In a group, buttons that change settings are for admins only. Everybody sees the buttons.
+	if !s.private && needsAdmin(data) && !b.isAdmin(ctx, s.chatID, s.userID) {
+		toast = b.t("toast_admin_only", lang)
+		return
+	}
 	switch {
 	case strings.HasPrefix(data, screens.CbLangPrefix):
 		toast = b.onLangButton(ctx, s, strings.TrimPrefix(data, screens.CbLangPrefix))
 	case strings.HasPrefix(data, "d:"): // Rausgestellt / nochmal: also in groups, anybody may press
 		toast = b.onDoneCallback(ctx, s, chat, data)
-	case strings.HasPrefix(data, "wiz:") && s.private:
+	case strings.HasPrefix(data, "wiz:"):
 		toast = b.onWizardCallback(ctx, s, data)
-	case strings.HasPrefix(data, "cr:") && s.private:
+	case strings.HasPrefix(data, "cr:"):
+		if !s.private {
+			toast = b.t("toast_private_only", lang) // city requests are a private-chat flow
+			return
+		}
 		b.onCityCallback(ctx, s, data)
-	case strings.HasPrefix(data, "rem:") && s.private:
+	case strings.HasPrefix(data, "rem:"):
 		toast = b.onReminderCallback(ctx, s, data)
-	case strings.HasPrefix(data, "pause:") && s.private:
+	case strings.HasPrefix(data, "pause:"):
 		toast = b.onPauseCallback(ctx, s, data)
-	case strings.HasPrefix(data, "s:") && s.private:
+	case strings.HasPrefix(data, "s:"):
 		toast = b.onSettingsCallback(ctx, s, data)
+	case data == screens.CbGroupCopy:
+		toast = b.onGroupCopyCallback(ctx, s, chat)
+	case data == screens.CbRotation || strings.HasPrefix(data, "rot:"):
+		toast = b.onRotationCallback(ctx, s, chat, data)
 	case strings.HasPrefix(data, "m:"):
 		toast = b.onMenuCallback(ctx, s, data)
 	}

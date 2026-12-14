@@ -4,7 +4,7 @@
 
 # ---- Begrüßung, Hilfe, Befehle --------------------------------------------
 welcome_text = """👋 Hallo! Ich bin Tonnen-Ticker. Ich erinnere dich rechtzeitig, wann welche Tonne an die Straße muss."""
-welcome_group_note = "In Gruppen folgt die Einrichtung bald. Schreib mir solange privat, um deine Adresse einzurichten."
+welcome_group_note = "Ein Gruppen-Admin richtet hier die Adresse ein. Wer an der Reihe ist, kann ich auch abwechselnd bestimmen."
 welcome_back = "👋 Schön, dass du wieder da bist! Hier ist dein Menü."
 
 help_text = """🗑️ Tonnen-Ticker
@@ -22,6 +22,9 @@ Befehle:
 /fortsetzen – Pause beenden
 /einstellungen – Einstellungen
 /adresse – Adresse ändern
+/dabei – in der Gruppe bei der Rotation mitmachen
+/aussteigen – aus der Rotation aussteigen
+/rotation – wer ist dran?
 /hilfe – diese Hilfe
 
 Die englischen Namen (z. B. /help) funktionieren auch.
@@ -156,7 +159,7 @@ Tippe auf eine Tonne, um sie an- oder auszuschalten."""
 needs_setup = "Richte zuerst deine Adresse ein: /start"
 toast_saved = "Gespeichert ✓"
 toast_one_bin = "Mindestens eine Tonne muss aktiv bleiben"
-menu_group_hint = "In Gruppen ist die Einrichtung noch nicht möglich."
+menu_group_hint = "Diese Gruppe ist noch nicht eingerichtet. Ein Gruppen-Admin kann das mit /start tun."
 
 # ---- Stadt wünschen -------------------------------------------------------
 city_ask_zip = """🏙️ Welche Postleitzahl hat dein Ort?
@@ -263,3 +266,53 @@ toast_snoozed = "Okay, ich melde mich um {time}"
 toast_already_done = "Schon erledigt ✅"
 toast_old_reminder = "Das ist eine ältere Erinnerung."
 toast_no_snooze = "Dafür ist es zu spät: die Abholung ist gleich."
+
+# ---- M4: Gruppen und Rotation ------------------------------------------------
+cmd_join = "Bei der Rotation mitmachen"
+cmd_leave = "Aus der Rotation aussteigen"
+cmd_rotation = "Wer ist dran?"
+cmdname_join = "dabei"
+cmdname_leave = "aussteigen"
+cmdname_rotation = "rotation"
+btn_rotation = "👥 Rotation"
+btn_join = "🙋 Ich bin dabei"
+btn_leave = "🚪 Ich steige aus"
+btn_rot_skip = "⏭️ Weiterschieben"
+btn_order = "↕️ Reihenfolge"
+btn_copy_group = "👥 Auch in einer Gruppe nutzen"
+btn_open_group = "👥 Gruppe auswählen"
+btn_up = "⬆️ Hoch"
+btn_down = "⬇️ Runter"
+btn_ready = "✅ Fertig"
+toast_admin_only = "Nur Admins können das ändern"
+toast_not_your_setup = "Das ist nicht deine Einrichtung"
+toast_private_only = "Das geht nur im privaten Chat mit mir"
+toast_joined = "Du bist dabei ✓"
+toast_already_in = "Du bist schon dabei"
+toast_left = "Du bist raus ✓"
+toast_not_in = "Du warst nicht dabei"
+toast_skipped = "Weitergeschoben ✓"
+admin_only_text = "Das können nur Admins dieser Gruppe."
+rotation_private_only = "Die Rotation gibt es nur in Gruppen. Hier erinnere ich dich ja selbst. 🙂"
+rotation_title = "👥 Rotation – wer stellt die Tonnen raus?"
+rotation_empty = """Noch niemand dabei.
+
+Tippe auf „Ich bin dabei“. Bei jeder Abholung ist dann abwechselnd eine andere Person dran, und ich schreibe ihren Namen in die Erinnerung."""
+rotation_next_mark = "← dran am {date}"
+rotation_hint = "Die Rotation geht bei jeder Abholung weiter, egal ob die Tonnen rausgestellt wurden."
+rotation_order_title = """↕️ Reihenfolge ändern
+
+Tippe auf eine Person und schiebe sie dann hoch oder runter."""
+duty_line = "👤 Dran ist: {mention}"
+group_setup_done = """🎉 Fertig! Ich kenne jetzt die Termine für {address} und erinnere diese Gruppe zu den gewählten Zeitfenstern.
+
+Wer abwechselnd die Tonnen rausstellt, wähle ich gern aus: Jede Person tippt auf „Ich bin dabei“."""
+group_copy_done = """✅ Fertig! Ich habe deine Einstellungen für {address} in diese Gruppe übernommen (Adresse, Tonnen, Erinnerungen und Nachfassen).
+
+Wer abwechselnd die Tonnen rausstellt, wähle ich gern aus: Jede Person tippt auf „Ich bin dabei“."""
+copy_title = """👥 Einstellungen in eine Gruppe übernehmen
+
+Tippe auf den Knopf und wähle die Gruppe. Ich übernehme dann deine Adresse, Tonnen, Erinnerungen und das Nachfassen. Du musst in dieser Gruppe Admin sein. Der Link gilt 1 Stunde und funktioniert nur einmal."""
+copy_not_set_up = "Dein privater Chat ist noch nicht eingerichtet. Richte zuerst deine Adresse ein: /start"
+copy_invalid = "Dieser Link ist abgelaufen oder wurde schon benutzt. Erzeuge im privaten Chat mit mir einen neuen."
+copy_failed = "😕 Das Übernehmen hat gerade nicht geklappt. Bitte versuche es noch einmal."

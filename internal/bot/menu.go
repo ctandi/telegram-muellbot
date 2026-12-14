@@ -102,7 +102,7 @@ func (b *Bot) homeScreen(ctx context.Context, chat store.Chat) screens.Screen {
 	if d := groupDays(rows, 1); len(d) > 0 {
 		next = &d[0]
 	}
-	return screens.Home(chat.Lang, chat.AddressLabel, today, next, b.pausedUntilText(chat))
+	return screens.Home(chat.Lang, chat.AddressLabel, today, next, b.pausedUntilText(chat), chat.Type != "private")
 }
 
 // chatOrSetup loads the chat. If the chat has not finished the setup, it answers with the
@@ -189,7 +189,11 @@ func (b *Bot) onMenuCallback(ctx context.Context, s src, data string) (toast str
 	case data == screens.CbBins:
 		edit(b.binsScreen(chat))
 	case data == screens.CbHelp:
-		edit(screens.Help(chat.Lang, true))
+		if s.private {
+			edit(screens.Help(chat.Lang, true))
+		} else {
+			edit(screens.HelpGroup(chat.Lang, true))
+		}
 	case data == screens.CbNext:
 		today, rows := b.pickups(ctx, chat, 90)
 		edit(screens.Next(chat.Lang, today, nextPerBin(rows)))
@@ -235,4 +239,18 @@ func (b *Bot) onMenuCallback(ctx context.Context, s src, data string) (toast str
 		return i18n.T(other, "toast_lang_changed")
 	}
 	return ""
+}
+
+// hasPrefixID reports whether data is "<prefix><number>".
+func hasPrefixID(data, prefix string) bool {
+	return strings.HasPrefix(data, prefix) && idOf(data, prefix) != 0
+}
+
+// idOf reads the Telegram user ID behind a button prefix (0 if there is none).
+func idOf(data, prefix string) int64 {
+	n, err := strconv.ParseInt(strings.TrimPrefix(data, prefix), 10, 64)
+	if err != nil {
+		return 0
+	}
+	return n
 }

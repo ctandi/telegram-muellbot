@@ -53,6 +53,16 @@ const (
 	CbSetUntil  = "s:until:" // + minutes since midnight
 	CbSetSkip   = "s:skip"
 
+	CbGroupCopy = "grp:copy" // private chat: copy the settings into a group
+	CbRotation  = "m:rot"    // the rotation panel (groups)
+	CbRotJoin   = "rot:join"
+	CbRotLeave  = "rot:leave"
+	CbRotSkip   = "rot:skip"
+	CbRotOrder  = "rot:ord"
+	CbRotSelPfx = "rot:sel:" // + user id: pick the person to move
+	CbRotUpPfx  = "rot:up:"  // + user id
+	CbRotDnPfx  = "rot:dn:"  // + user id
+
 	CbHome      = "m:home"
 	CbDonePfx   = "d:ok:"  // + pickup day as YYYYMMDD: "Rausgestellt"
 	CbSnoozePfx = "d:snz:" // + pickup day as YYYYMMDD: "In 1 Std. nochmal"

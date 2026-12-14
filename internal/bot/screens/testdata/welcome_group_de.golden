@@ -1,0 +1,13 @@
+{
+  "Text": "👋 Hallo! Ich bin Tonnen-Ticker. Ich erinnere dich rechtzeitig, wann welche Tonne an die Straße muss.\n\nEin Gruppen-Admin richtet hier die Adresse ein. Wer an der Reihe ist, kann ich auch abwechselnd bestimmen.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "📍 Adresse einrichten",
+          "callback_data": "wiz:start"
+        }
+      ]
+    ]
+  }
+}

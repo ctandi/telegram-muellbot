@@ -10,7 +10,7 @@ import (
 
 // Home is the main menu. next is the nearest upcoming pickup day (nil if unknown).
 // pausedUntil is "" when reminders are on, "forever", or the date they resume.
-func Home(lang, address, today string, next *Day, pausedUntil string) Screen {
+func Home(lang, address, today string, next *Day, pausedUntil string, group bool) Screen {
 	text := t(lang, "home_title", "address", address) + "\n"
 	if next == nil {
 		text += t(lang, "home_nothing")
@@ -31,12 +31,18 @@ func Home(lang, address, today string, next *Day, pausedUntil string) Screen {
 	if pausedUntil != "" {
 		pauseBtn = btn(t(lang, "btn_resume"), CbPausePfx+"resume")
 	}
-	return Screen{Text: text, Keyboard: kb(
+	rows := [][]models.InlineKeyboardButton{
 		row(btn(t(lang, "btn_dates"), CbDatesDate), btn(t(lang, "btn_reminders"), CbReminders)),
 		row(btn(t(lang, "btn_bins"), CbBins), btn(t(lang, "btn_address"), CbAddress)),
 		row(pauseBtn, btn(t(lang, "btn_settings"), CbSettings)),
-		row(btn(t(lang, "btn_help"), CbHelp)),
-	)}
+	}
+	// The duty rotation only exists in groups (PLAN.md §4.7).
+	if group {
+		rows = append(rows, row(btn(t(lang, "btn_rotation"), CbRotation), btn(t(lang, "btn_help"), CbHelp)))
+	} else {
+		rows = append(rows, row(btn(t(lang, "btn_help"), CbHelp)))
+	}
+	return Screen{Text: text, Keyboard: kb(rows...)}
 }
 
 // Dates shows the next 14 days (byBin=false) or the next dates per bin (byBin=true).

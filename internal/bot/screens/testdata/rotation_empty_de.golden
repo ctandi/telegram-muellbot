@@ -1,0 +1,23 @@
+{
+  "Text": "👥 Rotation – wer stellt die Tonnen raus?\n\nNoch niemand dabei.\n\nTippe auf „Ich bin dabei“. Bei jeder Abholung ist dann abwechselnd eine andere Person dran, und ich schreibe ihren Namen in die Erinnerung.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "🙋 Ich bin dabei",
+          "callback_data": "rot:join"
+        },
+        {
+          "text": "🚪 Ich steige aus",
+          "callback_data": "rot:leave"
+        }
+      ],
+      [
+        {
+          "text": "« Zurück",
+          "callback_data": "m:home"
+        }
+      ]
+    ]
+  }
+}
