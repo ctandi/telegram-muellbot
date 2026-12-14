@@ -48,8 +48,18 @@ func allScreens() map[string]Screen {
 		add("pick_option_ladeort", PickOption(lang, "ladeort", long, 0))
 		add("pick_option_ladeort_page2", PickOption(lang, "ladeort", long, 1))
 		add("pick_option_generic", PickOption(lang, "something", long[:2], 0))
-		add("confirm", Confirm(lang, "Trammplatz 2, 30159 Hannover", today, sampleDays))
-		add("confirm_empty", Confirm(lang, "Trammplatz 2, 30159 Hannover", today, nil))
+		add("confirm", Confirm(lang, "Trammplatz 2, 30159 Hannover", today, sampleDays, nil))
+		add("confirm_empty", Confirm(lang, "Trammplatz 2, 30159 Hannover", today, nil, nil))
+		add("confirm_notes", Confirm(lang, "Altstadtmarkt 7, 38100 Braunschweig", today, sampleDays, []Note{
+			{Kind: NoteFoundAt, Bin: waste.Paper, Operator: "Cederbaum"}, {Kind: NoteNone, Bin: waste.Packaging},
+			{Kind: NoteUnsure, Bin: waste.Paper}, {Kind: NoteBoth, Bin: waste.Paper}}))
+		svc := []ServiceOption{{Operator: "ALBA", Hint: "Aufkleber „ALBA“ auf der blauen Tonne"}, {Operator: "Cederbaum", Hint: "Aufkleber „Cederbaum“ auf der blauen Tonne"}}
+		add("pick_service", PickService(lang, waste.Paper, svc))
+		add("settle_service", SettleService(lang, waste.Paper, []ServiceOption{
+			{Operator: "ALBA", Dates: []string{"2030-01-15", "2030-01-29"}}, {Operator: "Cederbaum", Dates: []string{"2030-01-17", "2030-01-31"}}}))
+		add("bins_unclear", Bins(lang, []BinChoice{{Type: waste.Residual, On: true}, {Type: waste.Paper, On: true, Unclear: true}}))
+		add("dates_with_operators", Next(lang, today, []Day{{Date: "2030-01-15", Items: []Item{
+			{Type: waste.Paper, Operators: []string{"ALBA", "Cederbaum"}}, {Type: waste.Residual}}}}))
 		add("setup_done", SetupDone(lang, "Trammplatz 2, Hannover", true))
 		add("setup_done_group", SetupDone(lang, "Trammplatz 2, Hannover", false))
 		add("setup_error", SetupError(lang))

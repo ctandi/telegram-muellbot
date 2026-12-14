@@ -1,0 +1,23 @@
+{
+  "Text": "🗑️ Welche Tonnen sollen berücksichtigt werden?\nTippe auf eine Tonne, um sie an- oder auszuschalten.\n\n❓ 🔵 Papier: Entsorger unklar. Mit /adresse kannst du ihn später wählen.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "✅ ⚫ Restmüll",
+          "callback_data": "m:bin:residual"
+        },
+        {
+          "text": "✅ 🔵 Papier",
+          "callback_data": "m:bin:paper"
+        }
+      ],
+      [
+        {
+          "text": "« Zurück",
+          "callback_data": "m:home"
+        }
+      ]
+    ]
+  }
+}

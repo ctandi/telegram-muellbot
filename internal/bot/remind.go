@@ -124,7 +124,7 @@ func (b *Bot) onReminderCallback(ctx context.Context, s src, data string) (toast
 		}
 		st.Hour = h
 		save(stepRemBins)
-		edit(screens.ReminderBins(lang, st.Offset, st.Hour, binChoices(area, st.Mask)))
+		edit(screens.ReminderBins(lang, st.Offset, st.Hour, binChoices(area, st.Mask, 0)))
 	case strings.HasPrefix(data, screens.CbRemBinPfx):
 		ty, tok := waste.FromKey(strings.TrimPrefix(data, screens.CbRemBinPfx))
 		if !tok || all&ty.Bit() == 0 {
@@ -136,11 +136,11 @@ func (b *Bot) onReminderCallback(ctx context.Context, s src, data string) (toast
 			st.Mask = next
 		}
 		save(stepRemBins)
-		edit(screens.ReminderBins(lang, st.Offset, st.Hour, binChoices(area, st.Mask)))
+		edit(screens.ReminderBins(lang, st.Offset, st.Hour, binChoices(area, st.Mask, 0)))
 	case data == screens.CbRemAll:
 		st.Mask = all
 		save(stepRemBins)
-		edit(screens.ReminderBins(lang, st.Offset, st.Hour, binChoices(area, st.Mask)))
+		edit(screens.ReminderBins(lang, st.Offset, st.Hour, binChoices(area, st.Mask, 0)))
 	case data == screens.CbRemSave:
 		mask := st.Mask & all
 		if mask == all {

@@ -12,7 +12,7 @@ func (b *Bot) rotationScreen(ctx context.Context, chat store.Chat) screens.Scree
 	members := b.members(ctx, chat.ID)
 	_, rows := b.pickups(ctx, chat, 60)
 	nextDay, idx := "", -1
-	if d := groupDays(rows, 1); len(d) > 0 {
+	if d := groupDaysFor(rows, 1, b.choiceMask(chat.AreaID)); len(d) > 0 {
 		nextDay = d[0].Date
 		if m, ok, err := b.store.NextDuty(ctx, chat.ID, nextDay); err != nil {
 			b.log.Error("cannot read the next duty", "err", err)

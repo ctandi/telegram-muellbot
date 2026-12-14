@@ -28,6 +28,9 @@ import (
 	"github.com/ctandi/telegram-muellbot/internal/housekeeping"
 	"github.com/ctandi/telegram-muellbot/internal/provider"
 	"github.com/ctandi/telegram-muellbot/internal/provider/aha"
+	"github.com/ctandi/telegram-muellbot/internal/provider/alba"
+	"github.com/ctandi/telegram-muellbot/internal/provider/cederbaum"
+	"github.com/ctandi/telegram-muellbot/internal/provider/srh"
 	"github.com/ctandi/telegram-muellbot/internal/refresher"
 	"github.com/ctandi/telegram-muellbot/internal/scheduler"
 	"github.com/ctandi/telegram-muellbot/internal/sender"
@@ -137,7 +140,9 @@ func serve(lookup config.Lookup, stdout, stderr io.Writer) int {
 		},
 	})
 	b.UseSender(snd)
-	sched := scheduler.New(scheduler.Deps{Store: st, Out: snd, Log: log, Loc: loc, Beat: hl.Tick, StripKeyboard: b.StripKeyboard})
+	// ChoiceBins tells the scheduler which bins have several services in an area, so reminders
+	// name the service only where it helps (PLAN.md §3.6).
+	sched := scheduler.New(scheduler.Deps{Store: st, Out: snd, Log: log, Loc: loc, Beat: hl.Tick, StripKeyboard: b.StripKeyboard, ChoiceBins: bot.ChoiceMask(cov)})
 	// Keeps the stored pickup dates fresh, spread out over days so the city websites are never hammered.
 	ref = refresher.New(refresher.Deps{Store: st, Providers: providers, Log: log, Loc: loc})
 	housekeepingDeps := housekeeping.Deps{
@@ -257,5 +262,9 @@ func newProviders(cache provider.StreetCache) map[string]provider.Provider {
 	return map[string]provider.Provider{
 		// The database keeps aha's street lists between restarts (table street_cache).
 		aha.ProviderID: aha.New(aha.Options{Cache: cache}),
+		// Hamburg (Stadtreinigung Hamburg) and Braunschweig (ALBA, plus Cederbaum for the blue bin).
+		srh.ProviderID:       srh.New(srh.Options{Cache: cache}),
+		alba.ProviderID:      alba.New(alba.Options{Cache: cache}),
+		cederbaum.ProviderID: cederbaum.New(cederbaum.Options{Cache: cache}),
 	}
 }

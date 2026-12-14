@@ -131,6 +131,12 @@ func (p *Planner) atNight(dayStart time.Time, frac float64) time.Time {
 	return base.Add(p.NightStart + time.Duration(frac*float64(p.NightEnd-p.NightStart)))
 }
 
+// NextBulk returns a random moment in tomorrow's night window: bulk providers are fetched
+// once a day, and the random minute keeps us from always hitting the site at 01:00 sharp.
+func (p *Planner) NextBulk(now time.Time) time.Time {
+	return p.atNight(now.In(p.loc).AddDate(0, 0, 1), p.float())
+}
+
 // pick returns a random moment in [lo, hi). If the window is at least two days long the
 // moment is moved into a night window, because routine fetches only run at night anyway;
 // choosing it there up front means the night queue is spread out and not piled at 01:00.

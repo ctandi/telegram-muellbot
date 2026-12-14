@@ -1,0 +1,37 @@
+{
+  "Text": "🔵 Für „Papier“ habe ich Termine bei mehreren Entsorgern gefunden:\n\n• ALBA: Di, 15.01., Di, 29.01.\n• Cederbaum: Do, 17.01., Do, 31.01.\n\nWelche Tonne hast du? Schau am besten auf den Aufkleber an der Tonne.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "ALBA",
+          "callback_data": "wiz:pick:0"
+        }
+      ],
+      [
+        {
+          "text": "Cederbaum",
+          "callback_data": "wiz:pick:1"
+        }
+      ],
+      [
+        {
+          "text": "Beide",
+          "callback_data": "wiz:pick:both"
+        }
+      ],
+      [
+        {
+          "text": "🤷 Weiß immer noch nicht",
+          "callback_data": "wiz:pick:unk"
+        }
+      ],
+      [
+        {
+          "text": "✖️ Abbrechen",
+          "callback_data": "wiz:cancel"
+        }
+      ]
+    ]
+  }
+}

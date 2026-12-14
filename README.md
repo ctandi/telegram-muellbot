@@ -2,14 +2,14 @@
 
 A public Telegram bot that reminds people (and groups) to take out their trash. It looks up the official pickup dates for your address and messages you at a time you choose, in German or English.
 
-> **Status:** under construction. Milestones **M0** (skeleton), **M1** (address setup for Hannover and Region Hannover, menu, pickup dates, city requests) **M2** (reminders in time windows, pause, settings, planned refresh of pickup dates, nightly backup) **M3** ("Rausgestellt" button, snooze, follow-up reminders) and **M4** (groups with admin-only settings, duty rotation, copying settings from a private chat into a group) are built. The other cities follow. The full plan is in [PLAN.md](PLAN.md).
+> **Status:** under construction. Milestones **M0** (skeleton), **M1** (address setup for Hannover and Region Hannover, menu, pickup dates, city requests) **M2** (reminders in time windows, pause, settings, planned refresh of pickup dates, nightly backup) **M3** ("Rausgestellt" button, snooze, follow-up reminders) **M4** (groups with admin-only settings, duty rotation, copying settings from a private chat into a group) and **M5** (Hamburg, Braunschweig, choosing between several waste services) are built. The full plan is in [PLAN.md](PLAN.md).
 
 ## What it will do
 
 - Reminders **in time windows** ("the day before, between 3 and 4 pm"), several per chat
 - A **"Rausgestellt ✅"** button, with follow-up reminders until somebody presses it
 - **Duty rotation** in groups
-- Pickup dates from the waste companies: **Hannover/Region Hannover (aha)** first, then **Braunschweig** and **Hamburg**
+- Pickup dates from the waste companies: **Hannover/Region Hannover (aha)**, **Hamburg** (Stadtreinigung) and **Braunschweig** (ALBA, Cederbaum)
 - Spelling-tolerant street input ("Did you mean …?")
 - A **status page** for the home network: number of users, cities, and whether everything works
 

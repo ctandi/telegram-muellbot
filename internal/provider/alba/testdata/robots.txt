@@ -1,0 +1,4 @@
+User-agent: *
+Crawl-delay: 240
+Disallow: /*?tx_cart_cart*
+Disallow: /*warenkorb.html*

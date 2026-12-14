@@ -1,0 +1,17 @@
+{
+  "Text": "🗑️ The next pickups:\n\nTomorrow (Tue, 15.01.)\n🔵 Paper (ALBA + Cederbaum) · ⚫ General waste",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "📅 Dates",
+          "callback_data": "m:dates:date"
+        },
+        {
+          "text": "🏠 Menu",
+          "callback_data": "m:home"
+        }
+      ]
+    ]
+  }
+}

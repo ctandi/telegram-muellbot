@@ -7,6 +7,7 @@ import (
 	"math/rand/v2"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -25,6 +26,8 @@ const (
 	stepZipNoArea = "zipunknown" // postcode not covered: waiting for "request city" or another postcode
 	stepArea      = "area"
 	stepBins      = "bins"
+	stepService   = "svc"    // who empties a bin that has several services (PLAN.md §3.6)
+	stepSettle    = "settle" // which service has the right dates, after "Weiß nicht"
 	stepAddr      = "addr"
 	stepNumber    = "number"
 	stepSuggest   = "suggest"
@@ -51,11 +54,26 @@ type sugItem struct {
 type source struct {
 	Provider string `json:"p"`
 	Mask     int    `json:"m"`
+	// Maybe are the bins in Mask that were asked only because the household said "Weiß nicht": if
+	// that service doesn't know the address, it is dropped without a question (PLAN.md §3.6).
+	Maybe int `json:"q,omitempty"`
 }
 
+// resolved is one schedule found for the household.
 type resolved struct {
-	Key  string `json:"k"`
-	Mask int    `json:"m"`
+	Key    string `json:"k"`
+	Prov   string `json:"p"`
+	Mask   int    `json:"m"`           // the bins this schedule will provide
+	Types  int    `json:"t"`           // the bins it really has dates for
+	Both   bool   `json:"b,omitempty"` // "Beide"
+	Unsure bool   `json:"u,omitempty"` // "Weiß nicht"
+}
+
+// noteItem is one line for the confirm screen (see screens.Note); the bin is stored by key.
+type noteItem struct {
+	Kind string `json:"k"`
+	Bin  string `json:"b"`
+	Op   string `json:"o,omitempty"`
 }
 
 // wizState is everything the setup wizard remembers between taps (table wizard_sessions).
@@ -87,6 +105,16 @@ type wizState struct {
 	Resolved []resolved `json:"res,omitempty"`
 
 	Presets []bool `json:"presets,omitempty"` // setup step 7: which reminder presets are on
+
+	// Bins with several services (PLAN.md §3.6). Svc holds the answer per bin key: an option index
+	// ("0", "1"), "both" or "?" (Weiß nicht). SvcQ are the bins still to ask. After the lookups,
+	// Settle are the bins that need the second question and SettleP the services found for the
+	// one being asked.
+	Svc     map[string]string `json:"svc,omitempty"`
+	SvcQ    []string          `json:"svcq,omitempty"`
+	Settle  []string          `json:"settle,omitempty"`
+	SettleP []string          `json:"settlep,omitempty"`
+	Notes   []noteItem        `json:"notes,omitempty"`
 
 	PromptMsg int `json:"prompt,omitempty"` // the ForceReply message to delete after the answer
 }
@@ -198,11 +226,13 @@ func (b *Bot) afterZip(ctx context.Context, s src, msgID int, st *wizState, zip 
 
 // binChoices lists the bins of the area with their toggle state. The operator is shown
 // when somebody else than the data source empties the bin (e.g. Remondis in the Umland).
-func binChoices(area coverage.Area, mask int) []screens.BinChoice {
+func binChoices(area coverage.Area, mask, unclear int) []screens.BinChoice {
 	out := make([]screens.BinChoice, 0, len(area.Bins))
 	for _, bin := range area.Bins {
-		c := screens.BinChoice{Type: bin.Type, On: mask&bin.Type.Bit() != 0}
-		if len(bin.Options) == 1 && !strings.EqualFold(bin.Options[0].Operator, bin.Options[0].Source) {
+		c := screens.BinChoice{Type: bin.Type, On: mask&bin.Type.Bit() != 0, Unclear: unclear&bin.Type.Bit() != 0}
+		// Name the operator only when it is not simply the service the dates come from
+		// (aha's calendar for Remondis's yellow bin), otherwise every line would repeat the obvious.
+		if len(bin.Options) == 1 && !strings.EqualFold(bin.Options[0].Operator, screens.OperatorName(bin.Options[0].Source)) {
 			c.Operator = bin.Options[0].Operator
 		}
 		out = append(out, c)
@@ -228,7 +258,7 @@ func (b *Bot) showBins(ctx context.Context, s src, msgID int, st *wizState) {
 		st.Mask = areaMask(area) // all bins on by default
 	}
 	b.save(ctx, s, msgID, flowSetup, stepBins, st)
-	b.edit(ctx, s.chatID, msgID, screens.PickBins(s.lang, binChoices(area, st.Mask)))
+	b.edit(ctx, s.chatID, msgID, screens.PickBins(s.lang, binChoices(area, st.Mask, 0)))
 }
 
 func (b *Bot) askAddress(ctx context.Context, s src, msgID int, st *wizState) {
@@ -300,23 +330,77 @@ func (b *Bot) confirmStreet(ctx context.Context, s src, msgID int, st *wizState,
 
 // ---- asking the providers --------------------------------------------------
 
-// sourcesFor lists the distinct data providers needed for the bins in mask, with the bins
-// each one provides. A bin with several options (a choice between services) comes with M5.
-func sourcesFor(area coverage.Area, mask int) []source {
+// choiceBins lists the bins of the area that more than one service can empty, and the household
+// wants (PLAN.md §3.6).
+func choiceBins(area coverage.Area, mask int) []coverage.Bin {
+	var out []coverage.Bin
+	for _, bin := range area.Bins {
+		if len(bin.Options) > 1 && mask&bin.Type.Bit() != 0 {
+			out = append(out, bin)
+		}
+	}
+	return out
+}
+
+// choiceMaskOf is the mask of all bins of the area that have a service choice, wanted or not.
+// Pickup lines of these bins name the service when the household has both or doesn't know.
+func choiceMaskOf(area coverage.Area) int {
+	m := 0
+	for _, bin := range area.Bins {
+		if len(bin.Options) > 1 {
+			m |= bin.Type.Bit()
+		}
+	}
+	return m
+}
+
+// ChoiceMask is choiceMaskOf by area ID (for the scheduler, which only knows the ID).
+func ChoiceMask(reg Coverage) func(areaID string) int {
+	return func(areaID string) int {
+		if area, ok := reg.ByID(areaID); ok {
+			return choiceMaskOf(area)
+		}
+		return 0
+	}
+}
+
+// sourcesFor lists the distinct data providers needed, with the bins each one provides.
+//
+// Bins with a single service are always included, wanted or not: the chat's own bin list filters
+// what is sent, so switching a bin on later in the menu works without a new setup. A bin with
+// several services is included only if the household wants it, and then according to its answer
+// (svc): one service, both, or "Weiß nicht" = all of them, marked Maybe.
+func sourcesFor(area coverage.Area, mask int, svc map[string]string) []source {
 	var out []source
 	idx := map[string]int{}
-	for _, bin := range area.Bins {
-		if mask&bin.Type.Bit() == 0 || len(bin.Options) == 0 {
-			continue
-		}
-		p := bin.Options[0].Source
-		i, ok := idx[p]
+	add := func(provider string, bit int, maybe bool) {
+		i, ok := idx[provider]
 		if !ok {
 			i = len(out)
-			idx[p] = i
-			out = append(out, source{Provider: p})
+			idx[provider] = i
+			out = append(out, source{Provider: provider})
 		}
-		out[i].Mask |= bin.Type.Bit()
+		out[i].Mask |= bit
+		if maybe {
+			out[i].Maybe |= bit
+		}
+	}
+	for _, bin := range area.Bins {
+		bit := bin.Type.Bit()
+		switch {
+		case len(bin.Options) == 0:
+		case len(bin.Options) == 1:
+			add(bin.Options[0].Source, bit, false)
+		case mask&bit != 0:
+			v := svc[bin.Type.Key()]
+			if i, err := strconv.Atoi(v); err == nil && i >= 0 && i < len(bin.Options) {
+				add(bin.Options[i].Source, bit, false)
+				continue
+			}
+			for _, o := range bin.Options {
+				add(o.Source, bit, v != "both")
+			}
+		}
 	}
 	return out
 }
@@ -327,8 +411,18 @@ func (b *Bot) resolveAll(ctx context.Context, s src, msgID int, st *wizState) {
 	if !ok {
 		return
 	}
-	st.Sources = sourcesFor(area, st.Mask)
+	st.Sources = sourcesFor(area, st.Mask, st.Svc)
 	st.SrcIdx, st.Resolved, st.Addr, st.Answers, st.Cands = 0, nil, nil, nil, nil
+	b.resolveSource(ctx, s, msgID, st)
+}
+
+// onlyMaybe is true when every bin of the source was asked only because of "Weiß nicht".
+func (s source) onlyMaybe() bool { return s.Mask != 0 && s.Mask&^s.Maybe == 0 }
+
+// skipSource goes on with the next service without telling the user.
+func (b *Bot) skipSource(ctx context.Context, s src, msgID int, st *wizState) {
+	st.SrcIdx++
+	st.Addr, st.Answers, st.Cands, st.Options = nil, nil, nil, nil
 	b.resolveSource(ctx, s, msgID, st)
 }
 
@@ -353,7 +447,7 @@ func errClass(err error) string {
 // questions, fetch the dates. When all providers are done it shows the confirm screen.
 func (b *Bot) resolveSource(ctx context.Context, s src, msgID int, st *wizState) {
 	if st.SrcIdx >= len(st.Sources) {
-		b.showConfirm(ctx, s, msgID, st)
+		b.afterLookups(ctx, s, msgID, st)
 		return
 	}
 	area, ok := b.area(st)
@@ -380,6 +474,10 @@ func (b *Bot) resolveSource(ctx context.Context, s src, msgID int, st *wizState)
 		}
 		switch len(cands) {
 		case 0:
+			if src.onlyMaybe() { // asked only for "Weiß nicht": this service doesn't know the address, so skip it
+				b.skipSource(ctx, s, msgID, st)
+				return
+			}
 			b.providerStreetFallback(cctx, ctx, s, msgID, st, p, area)
 			return
 		case 1:
@@ -423,6 +521,10 @@ func (b *Bot) providerStreetFallback(cctx, ctx context.Context, s src, msgID int
 // continueSource asks the provider's follow-up questions, and fetches the dates when done.
 func (b *Bot) continueSource(cctx, ctx context.Context, s src, msgID int, st *wizState, p provider.Provider, area coverage.Area) {
 	step, addr, err := p.NextStep(cctx, area, *st.Addr, st.Answers)
+	if errors.Is(err, provider.ErrNotFound) && st.Sources[st.SrcIdx].onlyMaybe() {
+		b.skipSource(ctx, s, msgID, st)
+		return
+	}
 	if errors.Is(err, provider.ErrNotFound) {
 		b.save(ctx, s, msgID, flowSetup, stepSuggest, st)
 		b.edit(ctx, s.chatID, msgID, screens.AddressNotFound(s.lang))
@@ -457,7 +559,11 @@ func (b *Bot) continueSource(cctx, ctx context.Context, s src, msgID int, st *wi
 	if b.onNewSchedule != nil {
 		b.onNewSchedule(ctx, addr.Key)
 	}
-	st.Resolved = append(st.Resolved, resolved{Key: addr.Key, Mask: st.Sources[st.SrcIdx].Mask})
+	types := 0
+	for _, pk := range pickups {
+		types |= pk.Type.Bit()
+	}
+	st.Resolved = append(st.Resolved, resolved{Key: addr.Key, Prov: addr.Provider, Mask: st.Sources[st.SrcIdx].Mask, Types: types})
 	st.SrcIdx++
 	st.Addr, st.Answers, st.Cands, st.Options = nil, nil, nil, nil
 	b.resolveSource(ctx, s, msgID, st)
@@ -505,7 +611,7 @@ func (b *Bot) showConfirm(ctx context.Context, s src, msgID int, st *wizState) {
 	chat, _, _ := b.store.GetChat(ctx, s.chatID)
 	today := b.today(chat.TZ)
 	b.save(ctx, s, msgID, flowSetup, stepConfirm, st)
-	b.edit(ctx, s.chatID, msgID, screens.Confirm(s.lang, st.label(), today, b.previewDays(ctx, st, today)))
+	b.edit(ctx, s.chatID, msgID, screens.Confirm(s.lang, st.label(), today, b.previewDays(ctx, st, today), confirmNotes(st)))
 }
 
 // finishSetup stores the finished setup and the reminders chosen in step 7. If openReminders is
@@ -513,7 +619,7 @@ func (b *Bot) showConfirm(ctx context.Context, s src, msgID int, st *wizState) {
 func (b *Bot) finishSetup(ctx context.Context, s src, msgID int, st *wizState, openReminders bool) {
 	res := store.SetupResult{ChatID: s.chatID, ZIP: st.ZIP, AreaID: st.AreaID, AddressLabel: st.label(), TypesMask: st.Mask}
 	for _, r := range st.Resolved {
-		res.Sources = append(res.Sources, store.SourceRow{AddressKey: r.Key, TypesMask: r.Mask})
+		res.Sources = append(res.Sources, store.SourceRow{AddressKey: r.Key, TypesMask: r.Mask, Unsure: r.Unsure, Both: r.Both && !r.Unsure})
 	}
 	if err := b.store.SaveSetup(ctx, res); err != nil {
 		b.log.Error("cannot save setup", "err", err)
@@ -612,13 +718,17 @@ func (b *Bot) onWizardCallback(ctx context.Context, s src, data string) (toast s
 		if ty, ok := waste.FromKey(key); ok && area.ID != "" && areaMask(area)&ty.Bit() != 0 {
 			st.Mask ^= ty.Bit()
 			b.save(ctx, s, msgID, flowSetup, stepBins, &st)
-			b.edit(ctx, s.chatID, msgID, screens.PickBins(s.lang, binChoices(area, st.Mask)))
+			b.edit(ctx, s.chatID, msgID, screens.PickBins(s.lang, binChoices(area, st.Mask, 0)))
 		}
 	case data == screens.CbWizBinsDone:
 		if st.Mask&areaMask(area) == 0 {
 			return b.t("toast_one_bin", s.lang)
 		}
-		b.askAddress(ctx, s, msgID, &st)
+		b.afterBins(ctx, s, msgID, &st)
+	case strings.HasPrefix(data, screens.CbWizSvcPfx) && ss.Step == stepService:
+		b.onServiceChoice(ctx, s, msgID, &st, strings.TrimPrefix(data, screens.CbWizSvcPfx))
+	case strings.HasPrefix(data, screens.CbWizPickPfx) && ss.Step == stepSettle:
+		b.onSettleChoice(ctx, s, msgID, &st, strings.TrimPrefix(data, screens.CbWizPickPfx))
 	case strings.HasPrefix(data, screens.CbWizSugPfx):
 		if i, ok := index(data, screens.CbWizSugPfx, len(st.Sugs)); ok {
 			sg := st.Sugs[i]
@@ -632,7 +742,7 @@ func (b *Bot) onWizardCallback(ctx context.Context, s src, data string) (toast s
 		if st.Number == "" {
 			st.Number = "" // asked after the street is chosen
 		}
-		st.Sources = sourcesFor(area, st.Mask)
+		st.Sources = sourcesFor(area, st.Mask, st.Svc)
 		if len(st.Sources) == 0 {
 			return ""
 		}

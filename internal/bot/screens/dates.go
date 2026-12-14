@@ -17,6 +17,10 @@ type Item struct {
 	Type    waste.Type
 	Label   string // the provider's own label; shown for waste.Other only
 	Shifted bool   // moved because of a public holiday
+	// Operators are the services that deliver this line, e.g. ["ALBA", "Cederbaum"]. Only set for
+	// bins with a service choice when the household has both or does not know which one it has
+	// (PLAN.md §3.6); otherwise empty, and the line stays short.
+	Operators []string
 }
 
 // Day is one pickup day with everything collected on it.
@@ -53,6 +57,9 @@ func ItemText(lang string, it Item) string {
 		name = it.Label
 	}
 	s := it.Type.Emoji() + " " + name
+	if len(it.Operators) > 0 {
+		s += " (" + strings.Join(it.Operators, " + ") + ")"
+	}
 	if it.Shifted {
 		s += " (" + t(lang, "date_shifted") + ")"
 	}

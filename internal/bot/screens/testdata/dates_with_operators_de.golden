@@ -1,0 +1,17 @@
+{
+  "Text": "🗑️ Die nächsten Abholungen:\n\nMorgen (Di, 15.01.)\n🔵 Papier (ALBA + Cederbaum) · ⚫ Restmüll",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "📅 Termine",
+          "callback_data": "m:dates:date"
+        },
+        {
+          "text": "🏠 Menü",
+          "callback_data": "m:home"
+        }
+      ]
+    ]
+  }
+}

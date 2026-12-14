@@ -316,3 +316,17 @@ Tippe auf den Knopf und wähle die Gruppe. Ich übernehme dann deine Adresse, To
 copy_not_set_up = "Dein privater Chat ist noch nicht eingerichtet. Richte zuerst deine Adresse ein: /start"
 copy_invalid = "Dieser Link ist abgelaufen oder wurde schon benutzt. Erzeuge im privaten Chat mit mir einen neuen."
 copy_failed = "😕 Das Übernehmen hat gerade nicht geklappt. Bitte versuche es noch einmal."
+
+# ---- M5: mehrere Entsorger -----------------------------------------------------
+svc_title = "{emoji} Wer leert deine Tonne „{bin}“?"
+btn_svc_both = "Beide"
+btn_svc_unknown = "🤷 Weiß nicht"
+btn_svc_still_unknown = "🤷 Weiß immer noch nicht"
+settle_title = "{emoji} Für „{bin}“ habe ich Termine bei mehreren Entsorgern gefunden:"
+settle_question = "Welche Tonne hast du? Schau am besten auf den Aufkleber an der Tonne."
+note_found_at = "ℹ️ {emoji} {bin}: gefunden bei {operator}."
+note_none = "ℹ️ {emoji} {bin}: dazu habe ich keine Termine gefunden, diese Tonne lasse ich aus."
+note_unsure = "ℹ️ {emoji} {bin}: ich erinnere dich für beide Entsorger und nenne ihn in der Erinnerung."
+note_both = "ℹ️ {emoji} {bin}: ich erinnere dich für beide Entsorger und nenne ihn in der Erinnerung."
+bins_unclear_line = "❓ {emoji} {name}: Entsorger unklar. Mit /adresse kannst du ihn später wählen."
+toast_bin_needs_setup = "Dafür muss ich deine Adresse noch einmal einrichten"

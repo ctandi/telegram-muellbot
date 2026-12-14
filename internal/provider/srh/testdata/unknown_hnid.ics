@@ -1,0 +1,12 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:Stadtreinigung Hamburg//Abfuhrkalender//DE
+NAME:SRH-Abfuhren
+X-WR-CALNAME:SRH-Abfuhren
+DESCRIPTION:Aktuelle Abholtermine in Hamburg
+X-WR-CALDESC:Aktuelle Abholtermine in Hamburg
+SOURCE;VALUE=URI:https://backend.stadtreinigung.hamburg/kalender/abholtermi
+ ne.ics?hnIds=999999999
+REFRESH-INTERVAL;VALUE=DURATION:PT720M
+X-PUBLISHED-TTL:PT720M
+END:VCALENDAR

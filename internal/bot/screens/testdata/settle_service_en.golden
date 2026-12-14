@@ -1,0 +1,37 @@
+{
+  "Text": "🔵 For “Paper” I found dates at several services:\n\n• ALBA: Tue, 15.01., Tue, 29.01.\n• Cederbaum: Thu, 17.01., Thu, 31.01.\n\nWhich bin do you have? The sticker on the bin usually tells.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "ALBA",
+          "callback_data": "wiz:pick:0"
+        }
+      ],
+      [
+        {
+          "text": "Cederbaum",
+          "callback_data": "wiz:pick:1"
+        }
+      ],
+      [
+        {
+          "text": "Both",
+          "callback_data": "wiz:pick:both"
+        }
+      ],
+      [
+        {
+          "text": "🤷 Still don't know",
+          "callback_data": "wiz:pick:unk"
+        }
+      ],
+      [
+        {
+          "text": "✖️ Cancel",
+          "callback_data": "wiz:cancel"
+        }
+      ]
+    ]
+  }
+}

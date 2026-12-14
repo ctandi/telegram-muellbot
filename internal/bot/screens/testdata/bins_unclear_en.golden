@@ -1,0 +1,23 @@
+{
+  "Text": "🗑️ Which bins should I consider?\nTap a bin to switch it on or off.\n\n❓ 🔵 Paper: service unclear. You can choose it later with /address.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "✅ ⚫ General waste",
+          "callback_data": "m:bin:residual"
+        },
+        {
+          "text": "✅ 🔵 Paper",
+          "callback_data": "m:bin:paper"
+        }
+      ],
+      [
+        {
+          "text": "« Back",
+          "callback_data": "m:home"
+        }
+      ]
+    ]
+  }
+}

@@ -83,7 +83,7 @@ func (s *Store) CopySettings(ctx context.Context, from, to int64) error {
 			rows.Close()
 			return err
 		}
-		r.Unsure = unsure == 1
+		r.Unsure, r.Both = unsure == 1, unsure == 2
 		sources = append(sources, r)
 	}
 	rows.Close()

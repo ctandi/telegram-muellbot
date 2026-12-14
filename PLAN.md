@@ -1142,7 +1142,7 @@ The file has **no `${...}` variables** (Portainer doesn't read `.env` files). Ev
 | M2 | ✅ done (live test pending, see §11.7) | Reminders | Scheduler, several reminders with **time windows and fixed slots**, bin selection, catch-up, sender queue with priorities and jitter, pause, settings screen, **refresh planner** (spreading, probe, budget, circuit breaker, §3.5), nightly housekeeping and backup (§5.6), `seed` command plus benchmarks and query-plan tests (§5.7) |
 | M3 | ✅ done (live test pending, see §11.9) | Done, snooze, follow-ups | Reminder message with buttons, message edit, snooze, follow-ups, only the newest message active, skip-after-done |
 | M4 | ✅ done (live test pending, see §11.11) | Groups + rotation | Group setup, admin checks, copy settings into a group (deep link), rotation panel, mentions, rotation per pickup date |
-| M5 | ⬜ open | More cities + several services | **Hamburg** (SRH), **Braunschweig** (ALBA + **Cederbaum** as a bulk provider), the service choice and "Weiß nicht" flow with `Resolve` (§3.6), merged lines for two sources, nightly live tests including the coverage check (§3.8) |
+| M5 | ✅ done (live test pending, see §11.13) | More cities + several services | **Hamburg** (SRH), **Braunschweig** (ALBA + **Cederbaum** as a bulk provider), the service choice and "Weiß nicht" flow with `Resolve` (§3.6), merged lines for two sources, nightly live tests including the coverage check (§3.8) |
 | M6 | ⬜ open | Full status web interface | All dashboard sections from §8.1 (users, cities, activity, provider health, coverage, SVG charts, recent problems), `/requests` with status buttons, `/api/status.json`, `stats_daily` counters |
 | M7 | ⬜ open | Public launch | Privacy/delete, abuse limits, optional Telegram alerts, README, final bot description and profile picture |
 
@@ -1452,6 +1452,43 @@ Built (2026-12-14): groups with admin-only settings, the duty rotation, and copy
 - The `/join` list is limited by nothing except Telegram's message length (a group with hundreds of members who all join would exceed it). Add a cap (e.g. 50) with the abuse limits in M7.
 
 **Owner test round after M4 (needs a test group, about 15 minutes):** follow `docs/05-test-groups.md`, parts A to G. The checks that only a live Telegram can answer: the selective reply field really opens only for the person being set up; the bot greets when added; the mention notifies the person on duty; the copy link opens Telegram's group picker.
+
+### 11.12 M5 task list (Hamburg, Braunschweig, several services)
+
+Decided while planning M5 (2026-12-14):
+- **Three new adapters**, each in its own package with offline fixtures in `testdata/`, a `live` test and the shared politeness rules (§3.5): `internal/provider/srh` (Hamburg), `internal/provider/alba` (ALBA Braunschweig, ID `alba_bs`), `internal/provider/cederbaum` (ID `cederbaum_bs`, implements `provider.BulkFetcher`).
+- **Address keys:** `srh:<hnId>`; `alba_bs:<street>|<hausnr><zusatz>` (ALBA has no IDs, lower-case, trimmed); `cederbaum_bs:<street label as on the page>` (the label, never the index).
+- **Coverage:** add the areas `hamburg` (key `02000000`) and `braunschweig` (key `03101000`) to `coverage.toml`; `make coverage-data` extends the street index and `zips.gen.toml`. Braunschweig's paper bin has two options (ALBA, Cederbaum) → the service choice. Everything else has one option.
+- **Service choice in the wizard** (new step after the bins, only for bins with several options): `[ALBA] [Cederbaum] [Beide] [🤷 Weiß nicht]`. "Beide" keeps both sources for that bin. "Weiß nicht" asks all options for the confirmed address: one finds dates → that one is used and the bot says so; several do → the dates are shown side by side and the user is asked once more `[ALBA] [Cederbaum] [Beide] [Weiß immer noch nicht]`; "still don't know" keeps all and sets `chat_sources.unsure = 1`. A service the user *chose* that can't find the address shows its own street list; a service that only came from "Weiß nicht" is silently dropped.
+- **Merged lines:** the same bin on the same day from two sources is one line naming both operators ("🔵 Papier (ALBA + Cederbaum)"), counted once; for `unsure` sources reminders name the operator. The bins screen shows "❓ Papier: Entsorger unklar" until settled; "🗑️ Tonnen" can settle it.
+- **Refresher:** bulk providers get one schedule for the whole provider (`provider_state.next_refresh_at`, once a day at a random time in 01:00–05:00); their addresses get `refresh_reason = 'bulk'` and no times of their own. ALBA is a block provider with a 240 s background gap (already in the refresher's tables), Hamburg a rolling one (5 s).
+- **Nightly live tests** for every provider incl. the coverage check of §3.8 (aha's ICS still contains "Leichtverpackungen" for a Umland address); a failing live test turns the nightly CI job red.
+
+Parts:
+1. Provider interface: `BulkFetcher` (done), adapters `srh`, `alba`, `cederbaum` with fixtures and tests (parallel helpers).
+2. Coverage: new areas, `make coverage-data` (street index + PLZ), coverage tests still pass (every area has residual, paper, packaging).
+3. Wizard: service choice step, "Weiß nicht" flow, per-source resolve with silent drop, `chat_sources.unsure`.
+4. Merged lines and operator names in reminders, `/next`, `/week`, dates; bins screen with the "unklar" hint.
+5. Refresher: bulk providers; main wiring of the new providers (the interactive limiter of 1 request/s per provider).
+6. Nightly live tests and CI job; `docs/` update (guide for the owner is not needed: nothing new to click).
+7. Tests: scripted wizard scenarios (Hamburg, Braunschweig with each choice), refresher bulk scenario, merged lines, golden screens.
+
+**Done when:** `make test` and `make lint` pass; scripted wizards complete for a Hamburg and a Braunschweig address (with the paper bin from ALBA, from Cederbaum, from both, and via "Weiß nicht"); a bulk refresh updates all Cederbaum addresses with one request; merged lines are tested; the image builds. A live check of the new cities belongs in the next owner round (any address in Hamburg or Braunschweig works; a public one is fine).
+
+### 11.13 M5 result and notes (2026-12-14)
+
+**What was built:** adapters `srh` (Hamburg), `alba` (ALBA Braunschweig) and `cederbaum` (bulk), the areas `hamburg` and `braunschweig` (street index now 24,841 streets in 23 areas), the service question and "Weiß nicht" flow in the wizard (`internal/bot/service.go`), operator names in reminders and lists, the "Entsorger unklar" hint on the bins screen, bulk refreshing (`internal/refresher/bulk.go`), the nightly live-test workflow (`.github/workflows/live.yml`), and scripted wizard tests (`internal/bot/service_test.go`).
+
+**Facts the adapters found (differences from the plan):**
+- **Hamburg:** `Rathausmarkt 1` is not in SRH's list; test data uses Rathausmarkt 5. The street search returns no district or postcode. SRH marks no holiday shifts (there are simply no events on Christmas Day etc.), so `Shifted` is always false. `hnIds=1` is a REAL private address: never use small numbers in tests. Batching several hnIds in one request works but events carry no hnId, so it is not used.
+- **ALBA:** already serves next year's calendar in December, so the "wait for the probe" state will rarely occur for it. A December fetch costs 2 requests (this year and next). The search is spelled by ALBA (`Str.`/`Straße` variants are tried). The ICS has no shift marker. ALBA's robots.txt asks for 240 s between requests, so its live test sets `MinInterval` to 240 s and runs only weekly (Sundays) in CI.
+- **Cederbaum:** one page of 415 KB with 1,820 street sections (1,814 distinct labels) and the dates for Oct 2026 to Jan 2027 (88 days). Holiday shifts are already inside the dates; `Shifted` is derived from weekday changes (best effort). The page is cached 24 h; `FetchAll` always downloads fresh. House-number ranges such as `Adolfstr. 31-42` are resolved by the adapter.
+
+**Refresher, bulk providers:** `Refresher` treats a provider that implements `BulkFetcher` as bulk: one `FetchAll` per day at a random time in 01:00–05:00 (the first one at once), every followed address is updated from that one response, their `refresh_reason` is `bulk` and `next_refresh_at` is NULL. A download failure retries after 1 h, 4 h, …, three in a row pause the provider for 6 hours. A street that vanished from the page only fails its own schedule (no circuit breaker). `provider_state.next_refresh_at` holds the provider's next fetch.
+
+**Service choice:** details are in §3.6 and §11.12. One bug found by the scripted tests: the empty `Svc` map disappears when the wizard session is stored as JSON, so it is nil after loading (fixed in `onServiceChoice`).
+
+**Live check for the next owner round** (nothing else about M5 can be tested offline): set up a Hamburg address (any public one, e.g. Rathausmarkt 5, 20095) and a Braunschweig address (e.g. Altstadtmarkt 7, 38100) with the test bot, once with "ALBA", once with "Weiß nicht".
 
 ## 12. Open questions
 

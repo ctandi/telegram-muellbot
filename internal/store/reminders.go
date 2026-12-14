@@ -191,6 +191,11 @@ type DueReminder struct {
 	TypeBit    int
 	RawLabel   string
 	Shifted    bool
+	// Where the line comes from: the provider ID, the operator mode of the chat_sources row
+	// (SourceRow) and the chat's area, which tells the scheduler which bins have a service choice.
+	Provider string
+	Mode     int
+	AreaID   string
 }
 
 // DueReminders finds the reminders whose fixed minute lies between fromMin and toMin
@@ -213,7 +218,7 @@ func (s *Store) DueReminders(ctx context.Context, day string, fromMin, toMin int
 	for rows.Next() {
 		var d DueReminder
 		var shifted int
-		if err := rows.Scan(&d.ReminderID, &d.ChatID, &d.Lang, &d.DayOffset, &d.SendMin, &d.PickupDay, &d.TypeBit, &d.RawLabel, &shifted); err != nil {
+		if err := rows.Scan(&d.ReminderID, &d.ChatID, &d.Lang, &d.DayOffset, &d.SendMin, &d.PickupDay, &d.TypeBit, &d.RawLabel, &shifted, &d.Provider, &d.Mode, &d.AreaID); err != nil {
 			return nil, err
 		}
 		d.Shifted = shifted == 1
@@ -227,7 +232,8 @@ func (s *Store) DueReminders(ctx context.Context, day string, fromMin, toMin int
 // every address's pickups of the day for every reminder: harmless with 10 chats, minutes of CPU
 // with 10,000 (found by the load test in seed_test.go).
 const dueRemindersSQL = `
-	SELECT r.id, r.chat_id, c.lang, r.day_offset, r.send_min, p.day, p.type_bit, p.raw_label, p.shifted
+	SELECT r.id, r.chat_id, c.lang, r.day_offset, r.send_min, p.day, p.type_bit, p.raw_label, p.shifted,
+	       substr(cs.address_key, 1, instr(cs.address_key, ':') - 1), cs.unsure, COALESCE(c.area_id, '')
 	FROM reminders r
 	CROSS JOIN chats c         ON c.chat_id = r.chat_id
 	CROSS JOIN chat_sources cs ON cs.chat_id = r.chat_id

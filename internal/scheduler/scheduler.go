@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"sort"
 	"strconv"
 	"sync"
 	"time"
@@ -48,6 +49,10 @@ type Deps struct {
 	// StripKeyboard removes the buttons of an older reminder message, so only the newest one has
 	// live buttons (PLAN.md §4.6). nil = do nothing.
 	StripKeyboard func(ctx context.Context, chatID int64, msgID int)
+	// ChoiceBins says which bins of an area have a service choice (e.g. Braunschweig's paper bin).
+	// Lines of those bins name their service when the household has both or doesn't know which one
+	// it has (PLAN.md §3.6). nil = no bin has a choice.
+	ChoiceBins func(areaID string) int
 }
 
 // Scheduler finds and queues due reminders.
@@ -152,8 +157,18 @@ type group struct {
 	lang       string
 	sendMin    int
 	pickupDay  string
+	areaID     string
 	items      []screens.Item
 	seen       map[int]bool
+	// Which services delivered each bin of this reminder and the strongest operator mode, to name
+	// the service in the message when needed.
+	origins map[int]*origin
+}
+
+// origin collects where the lines of one bin came from.
+type origin struct {
+	providers []string
+	mode      int
 }
 
 // queue turns the due rows of one local day into messages.
@@ -164,17 +179,40 @@ func (s *Scheduler) queue(ctx context.Context, day time.Time, due []store.DueRem
 		k := strconv.FormatInt(r.ReminderID, 10) + "/" + r.PickupDay
 		g := idx[k]
 		if g == nil {
-			g = &group{reminderID: r.ReminderID, chatID: r.ChatID, lang: r.Lang, sendMin: r.SendMin, pickupDay: r.PickupDay, seen: map[int]bool{}}
+			g = &group{reminderID: r.ReminderID, chatID: r.ChatID, lang: r.Lang, sendMin: r.SendMin, pickupDay: r.PickupDay,
+				areaID: r.AreaID, seen: map[int]bool{}, origins: map[int]*origin{}}
 			idx[k] = g
 			groups = append(groups, g)
 		}
-		// The same bin can come from two sources (e.g. two services): list it once.
+		// The same bin can come from two sources (e.g. two services): list it once, but remember both.
+		o := g.origins[r.TypeBit]
+		if o == nil {
+			o = &origin{}
+			g.origins[r.TypeBit] = o
+		}
+		o.providers = append(o.providers, r.Provider)
+		if r.Mode > o.mode {
+			o.mode = r.Mode
+		}
 		if g.seen[r.TypeBit] {
 			continue
 		}
 		g.seen[r.TypeBit] = true
 		ty, _ := waste.FromBit(r.TypeBit)
 		g.items = append(g.items, screens.Item{Type: ty, Label: r.RawLabel, Shifted: r.Shifted})
+	}
+	for _, g := range groups {
+		choice := 0
+		if s.d.ChoiceBins != nil {
+			choice = s.d.ChoiceBins(g.areaID)
+		}
+		for i := range g.items {
+			bit := g.items[i].Type.Bit()
+			if o := g.origins[bit]; o != nil {
+				sort.Strings(o.providers)
+				g.items[i].Operators = screens.OperatorsFor(uniqueStrings(o.providers), o.mode, choice&bit != 0)
+			}
+		}
 	}
 	if len(groups) == 0 {
 		return nil
@@ -246,6 +284,16 @@ func sendParams(chatID int64, scr screens.Screen) *tg.SendMessageParams {
 		p.ParseMode = models.ParseModeHTML
 	}
 	return p
+}
+
+func uniqueStrings(in []string) []string {
+	var out []string
+	for i, v := range in {
+		if i == 0 || v != in[i-1] {
+			out = append(out, v)
+		}
+	}
+	return out
 }
 
 func (s *Scheduler) stat(ctx context.Context, day, key string) {
@@ -354,9 +402,14 @@ func (s *Scheduler) nags(ctx context.Context, now time.Time) error {
 			continue // the dates changed: nothing to remind about, the claim stays
 		}
 		items := make([]screens.Item, 0, len(rows))
+		choice := 0
+		if s.d.ChoiceBins != nil {
+			choice = s.d.ChoiceBins(d.AreaID)
+		}
 		for _, r := range rows {
 			ty, _ := waste.FromBit(r.TypeBit)
-			items = append(items, screens.Item{Type: ty, Label: r.RawLabel, Shifted: r.Shifted})
+			items = append(items, screens.Item{Type: ty, Label: r.RawLabel, Shifted: r.Shifted,
+				Operators: screens.OperatorsFor(r.Providers, r.Mode, choice&r.TypeBit != 0)})
 		}
 		scr := screens.FollowUpMessage(d.Lang, d.PickupDay, today, items)
 		// A follow-up names the same person as the first reminder, unless they left the rotation since.

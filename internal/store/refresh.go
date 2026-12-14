@@ -266,6 +266,7 @@ type ProviderState struct {
 	LastProbeAt     int64
 	PausedUntil     int64 // circuit breaker, 0 = not paused
 	ConsecutiveFail int
+	NextRefreshAt   int64 // bulk providers only: when the one fetch for all addresses is due (0 = not planned yet)
 }
 
 // GetProviderState returns the provider's row (the zero value with only Provider set if
@@ -273,11 +274,11 @@ type ProviderState struct {
 func (s *Store) GetProviderState(ctx context.Context, provider string) (ProviderState, error) {
 	st := ProviderState{Provider: provider}
 	var probe, pub sql.NullString
-	var last, paused sql.NullInt64
+	var last, paused, next sql.NullInt64
 	err := s.R.QueryRowContext(ctx, `
-		SELECT probe_address_key, published_until, last_probe_at, paused_until, consecutive_fails
+		SELECT probe_address_key, published_until, last_probe_at, paused_until, consecutive_fails, next_refresh_at
 		FROM provider_state WHERE provider = ?`, provider).
-		Scan(&probe, &pub, &last, &paused, &st.ConsecutiveFail)
+		Scan(&probe, &pub, &last, &paused, &st.ConsecutiveFail, &next)
 	if err != nil {
 		if isNoRows(err) {
 			return st, nil
@@ -285,7 +286,7 @@ func (s *Store) GetProviderState(ctx context.Context, provider string) (Provider
 		return st, err
 	}
 	st.ProbeAddressKey, st.PublishedUntil = probe.String, pub.String
-	st.LastProbeAt, st.PausedUntil = last.Int64, paused.Int64
+	st.LastProbeAt, st.PausedUntil, st.NextRefreshAt = last.Int64, paused.Int64, next.Int64
 	return st, nil
 }
 
@@ -402,4 +403,38 @@ func (s *Store) ReleaseWaiting(ctx context.Context, rel []Release) (int, error) 
 		}
 	}
 	return n, tx.Commit()
+}
+
+// SetProviderNextRefresh stores when a bulk provider (one page for all addresses, e.g.
+// Cederbaum) is fetched next. Zero time clears it.
+func (s *Store) SetProviderNextRefresh(ctx context.Context, provider string, at time.Time) error {
+	var v any
+	if !at.IsZero() {
+		v = at.Unix()
+	}
+	_, err := s.W.ExecContext(ctx, `
+		INSERT INTO provider_state (provider, next_refresh_at) VALUES (?, ?)
+		ON CONFLICT (provider) DO UPDATE SET next_refresh_at = excluded.next_refresh_at`, provider, v)
+	return err
+}
+
+// FollowedAddresses returns the keys of one provider's schedules that somebody still
+// follows. A bulk fetch brings dates for all of them in one request.
+func (s *Store) FollowedAddresses(ctx context.Context, provider string) ([]DueAddress, error) {
+	rows, err := s.R.QueryContext(ctx, `
+		SELECT address_key, provider, params_json, city, COALESCE(data_until, ''), refresh_reason, fail_count, COALESCE(next_refresh_at, 0)
+		FROM addresses WHERE provider = ? AND unused_since IS NULL`, provider)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []DueAddress
+	for rows.Next() {
+		var d DueAddress
+		if err := rows.Scan(&d.Key, &d.Provider, &d.ParamsJSON, &d.City, &d.DataUntil, &d.Reason, &d.FailCount, &d.NextRefreshAt); err != nil {
+			return nil, err
+		}
+		out = append(out, d)
+	}
+	return out, rows.Err()
 }

@@ -316,3 +316,17 @@ Tap the button and choose the group. I will copy your address, bins, reminders a
 copy_not_set_up = "Your private chat is not set up yet. Set up your address first: /start"
 copy_invalid = "This link has expired or was already used. Create a new one in the private chat with me."
 copy_failed = "😕 Copying did not work just now. Please try again."
+
+# ---- M5: several services ------------------------------------------------------
+svc_title = "{emoji} Who empties your “{bin}” bin?"
+btn_svc_both = "Both"
+btn_svc_unknown = "🤷 Don't know"
+btn_svc_still_unknown = "🤷 Still don't know"
+settle_title = "{emoji} For “{bin}” I found dates at several services:"
+settle_question = "Which bin do you have? The sticker on the bin usually tells."
+note_found_at = "ℹ️ {emoji} {bin}: found at {operator}."
+note_none = "ℹ️ {emoji} {bin}: I found no dates for this one, so I leave it out."
+note_unsure = "ℹ️ {emoji} {bin}: I remind you for both services and name the service in the reminder."
+note_both = "ℹ️ {emoji} {bin}: I remind you for both services and name the service in the reminder."
+bins_unclear_line = "❓ {emoji} {name}: service unclear. You can choose it later with /address."
+toast_bin_needs_setup = "For that I need to set up your address again"

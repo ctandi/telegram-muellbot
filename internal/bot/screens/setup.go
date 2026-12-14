@@ -50,6 +50,7 @@ type BinChoice struct {
 	Type     waste.Type
 	On       bool
 	Operator string // who empties it, shown when it differs from the data source ("Remondis")
+	Unclear  bool   // the household doesn't know which service empties this bin (PLAN.md §3.6)
 }
 
 func binToggleRows(lang, prefix string, bins []BinChoice) [][]models.InlineKeyboardButton {
@@ -77,6 +78,9 @@ func operatorLines(lang string, bins []BinChoice) string {
 	for _, b := range bins {
 		if b.Operator != "" {
 			lines = append(lines, t(lang, "bins_operator_line", "emoji", b.Type.Emoji(), "name", b.Type.Name(lang), "operator", b.Operator))
+		}
+		if b.Unclear {
+			lines = append(lines, t(lang, "bins_unclear_line", "emoji", b.Type.Emoji(), "name", b.Type.Name(lang)))
 		}
 	}
 	if len(lines) == 0 {
@@ -169,12 +173,22 @@ func PickOption(lang, stepID string, labels []string, page int) Screen {
 }
 
 // Confirm is setup step 6: show the address and the next pickups, ask "is this right?".
-func Confirm(lang, address, today string, days []Day) Screen {
+func Confirm(lang, address, today string, days []Day, notes []Note) Screen {
 	text := t(lang, "confirm_title", "address", address) + "\n"
 	if len(days) == 0 {
 		text += "\n" + t(lang, "confirm_empty")
 	} else {
-		text += "\n" + DayList(lang, days, today) + "\n\n" + t(lang, "confirm_question")
+		text += "\n" + DayList(lang, days, today)
+	}
+	if len(notes) > 0 {
+		lines := make([]string, 0, len(notes))
+		for _, n := range notes {
+			lines = append(lines, noteText(lang, n))
+		}
+		text += "\n\n" + strings.Join(lines, "\n")
+	}
+	if len(days) > 0 {
+		text += "\n\n" + t(lang, "confirm_question")
 	}
 	return Screen{Text: text, Keyboard: kb(
 		row(btn(t(lang, "btn_yes_ok"), CbWizOK), btn(t(lang, "btn_change"), CbWizChange)),

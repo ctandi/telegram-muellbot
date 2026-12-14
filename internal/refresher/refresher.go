@@ -121,6 +121,8 @@ type runtime struct {
 	pausedUntil  time.Time
 	probeRetryAt time.Time // a failed probe is retried sooner than the normal probe interval
 	started      bool
+	bulk         provider.BulkFetcher // set for providers with one page for everybody (Cederbaum)
+	bulkFails    int                  // failed page downloads in a row
 }
 
 // New creates a Refresher.
@@ -148,7 +150,11 @@ func New(d Deps) *Refresher {
 		if cfg.BlockProviders[id] {
 			kind = Block
 		}
-		r.rt[id] = &runtime{id: id, prov: p, kind: kind, pace: cfg.pacing(id), failed: map[string]struct{}{}}
+		rt := &runtime{id: id, prov: p, kind: kind, pace: cfg.pacing(id), failed: map[string]struct{}{}}
+		if bf, ok := p.(provider.BulkFetcher); ok {
+			rt.bulk = bf
+		}
+		r.rt[id] = rt
 		r.ids = append(r.ids, id)
 	}
 	sort.Strings(r.ids)
@@ -225,6 +231,10 @@ func (r *Refresher) tickProvider(ctx context.Context, rt *runtime) {
 		rt.pausedUntil = time.Unix(st.PausedUntil, 0)
 	}
 	if r.now().Before(rt.pausedUntil) {
+		return
+	}
+	if rt.bulk != nil {
+		r.bulkTick(ctx, rt, st)
 		return
 	}
 	if rt.kind == Block {
@@ -518,6 +528,10 @@ func (r *Refresher) Replan(ctx context.Context, key string) error {
 	d, ok, err := r.d.Store.GetAddressInfo(ctx, key)
 	if err != nil || !ok {
 		return err
+	}
+	if rt, ok := r.rt[d.Provider]; ok && rt.bulk != nil {
+		// Bulk providers are fetched as a whole; the schedule needs no time of its own.
+		return r.d.Store.SetNextRefresh(ctx, key, store.FetchPlan{Reason: ReasonBulk})
 	}
 	kind := Rolling
 	if r.cfg.BlockProviders[d.Provider] {

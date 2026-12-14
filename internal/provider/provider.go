@@ -91,6 +91,15 @@ type Provider interface {
 	Fetch(ctx context.Context, addr Address) ([]Pickup, error)
 }
 
+// BulkFetcher is implemented by providers whose ONE request returns the dates of every address
+// (Cederbaum's page holds all streets). The refresh planner then fetches such a provider once a
+// day as a unit instead of once per address (PLAN.md §3.5). Fetch still works for a single address
+// (the wizard needs the dates at once when somebody sets up).
+type BulkFetcher interface {
+	// FetchAll returns the pickups of every address the provider knows, keyed by Address.Key.
+	FetchAll(ctx context.Context) (map[string][]Pickup, error)
+}
+
 // ErrNotFound is returned when a provider has no such address at all.
 var ErrNotFound = errors.New("address not found")
 

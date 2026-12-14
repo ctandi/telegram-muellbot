@@ -1,0 +1,17 @@
+{
+  "Text": "📍 Altstadtmarkt 7, 38100 Braunschweig\n\nDie nächsten Abholungen:\n\nHeute (Mo, 14.01.)\n⚫ Restmüll · 🟡 Gelbe Tonne / Gelber Sack (verschoben)\n\nMorgen (Di, 15.01.)\n🟤 Biotonne\n\nIn 3 Tagen (Do, 17.01.)\n🔵 Papier · 🗑️ Sperrmüll\n\nMi, 30.01.\n⚫ Restmüll\n\nℹ️ 🔵 Papier: gefunden bei Cederbaum.\nℹ️ 🟡 Gelbe Tonne / Gelber Sack: dazu habe ich keine Termine gefunden, diese Tonne lasse ich aus.\nℹ️ 🔵 Papier: ich erinnere dich für beide Entsorger und nenne ihn in der Erinnerung.\nℹ️ 🔵 Papier: ich erinnere dich für beide Entsorger und nenne ihn in der Erinnerung.\n\nStimmt das?",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "✅ Ja, passt",
+          "callback_data": "wiz:ok"
+        },
+        {
+          "text": "✏️ Ändern",
+          "callback_data": "wiz:change"
+        }
+      ]
+    ]
+  }
+}

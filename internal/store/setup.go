@@ -3,6 +3,8 @@ package store
 import (
 	"context"
 	"database/sql"
+	"sort"
+	"strings"
 	"time"
 )
 
@@ -122,10 +124,27 @@ func (s *Store) SavePickups(ctx context.Context, a AddressRow, pickups []PickupR
 }
 
 // SourceRow links a chat to one schedule and the bins it provides.
+//
+// The column chat_sources.unsure holds how sure the owner was about the service for the bins that
+// have a choice (PLAN.md §3.6): 0 = a single service, 1 = "Weiß nicht" (reminders name the
+// operator, the bins screen shows a hint), 2 = "Beide" (the household has both bins, reminders
+// name the operator, nothing is unclear). No migration was needed for the third value.
 type SourceRow struct {
 	AddressKey string
 	TypesMask  int
-	Unsure     bool
+	Unsure     bool // "Weiß nicht"
+	Both       bool // "Beide"
+}
+
+// operatorMode is the value stored in chat_sources.unsure.
+func (r SourceRow) operatorMode() int {
+	switch {
+	case r.Unsure:
+		return 1
+	case r.Both:
+		return 2
+	}
+	return 0
 }
 
 // SetupResult is everything the wizard decided, saved in one step at the end.
@@ -178,13 +197,9 @@ func saveSetupTx(ctx context.Context, tx *sql.Tx, r SetupResult) error {
 		return err
 	}
 	for _, src := range r.Sources {
-		unsure := 0
-		if src.Unsure {
-			unsure = 1
-		}
 		if _, err := tx.ExecContext(ctx,
 			"INSERT INTO chat_sources (chat_id, address_key, types_mask, unsure) VALUES (?, ?, ?, ?)",
-			r.ChatID, src.AddressKey, src.TypesMask, unsure); err != nil {
+			r.ChatID, src.AddressKey, src.TypesMask, src.operatorMode()); err != nil {
 			return err
 		}
 		if _, err := tx.ExecContext(ctx,
@@ -209,6 +224,27 @@ func saveSetupTx(ctx context.Context, tx *sql.Tx, r SetupResult) error {
 	return nil
 }
 
+// ChatSources lists the schedules a chat follows, with the bins each provides for it.
+// Primary-key lookup on chat_sources.
+func (s *Store) ChatSources(ctx context.Context, chatID int64) ([]SourceRow, error) {
+	rows, err := s.R.QueryContext(ctx, "SELECT address_key, types_mask, unsure FROM chat_sources WHERE chat_id = ? ORDER BY address_key", chatID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []SourceRow
+	for rows.Next() {
+		var r SourceRow
+		var mode int
+		if err := rows.Scan(&r.AddressKey, &r.TypesMask, &mode); err != nil {
+			return nil, err
+		}
+		r.Unsure, r.Both = mode == 1, mode == 2
+		out = append(out, r)
+	}
+	return out, rows.Err()
+}
+
 // SetTypesMask changes which bins a chat wants to hear about.
 func (s *Store) SetTypesMask(ctx context.Context, chatID int64, mask int) error {
 	_, err := s.W.ExecContext(ctx, "UPDATE chats SET types_mask = ? WHERE chat_id = ?", mask, chatID)
@@ -221,6 +257,11 @@ type ChatPickup struct {
 	TypeBit  int
 	RawLabel string
 	Shifted  bool
+	// Which services deliver this line (provider IDs, sorted) and the strongest operator mode of
+	// their chat_sources rows (see SourceRow). Together they decide whether reminders name the
+	// operator: "🔵 Papier (ALBA + Cederbaum)".
+	Providers []string
+	Mode      int
 }
 
 // ChatPickups returns the collections of a chat from fromDay to toDay (both included),
@@ -237,17 +278,38 @@ func (s *Store) ChatPickups(ctx context.Context, chatID int64, fromDay, toDay st
 	for rows.Next() {
 		var p ChatPickup
 		var shifted int
-		if err := rows.Scan(&p.Day, &p.TypeBit, &p.RawLabel, &shifted); err != nil {
+		var provs string
+		if err := rows.Scan(&p.Day, &p.TypeBit, &p.RawLabel, &shifted, &provs, &p.Mode); err != nil {
 			return nil, err
 		}
 		p.Shifted = shifted == 1
+		p.Providers = splitProviders(provs)
 		out = append(out, p)
 	}
 	return out, rows.Err()
 }
 
+// splitProviders turns "alba_bs,cederbaum_bs" into a sorted list.
+func splitProviders(s string) []string {
+	if s == "" {
+		return nil
+	}
+	list := strings.Split(s, ",")
+	sort.Strings(list)
+	return list
+}
+
+// ProviderOf is the provider part of an address key ("alba_bs:altstadtmarkt|7" -> "alba_bs").
+func ProviderOf(addressKey string) string {
+	if i := strings.IndexByte(addressKey, ':'); i >= 0 {
+		return addressKey[:i]
+	}
+	return addressKey
+}
+
 const chatPickupsSQL = `
-	SELECT p.day, p.type_bit, MIN(p.raw_label), MAX(p.shifted)
+	SELECT p.day, p.type_bit, MIN(p.raw_label), MAX(p.shifted),
+	       GROUP_CONCAT(DISTINCT substr(cs.address_key, 1, instr(cs.address_key, ':') - 1)), MAX(cs.unsure)
 	FROM chat_sources cs
 	JOIN chats c   ON c.chat_id = cs.chat_id
 	JOIN pickups p ON p.address_key = cs.address_key

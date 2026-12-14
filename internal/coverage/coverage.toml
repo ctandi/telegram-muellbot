@@ -483,3 +483,54 @@ provider_params = { gemeinde = "Wunstorf" }
   [[area.bin]]
   type = "packaging"
   options = [{ operator = "Remondis", source = "aha" }]
+
+# --- Hamburg: Stadtreinigung Hamburg does everything (PLAN.md 3.2) ---
+# Private paper collectors do not exist for Hamburg households as far as we know; the check is
+# listed in PLAN.md 3.6 and a later version can add a second paper option if one turns up.
+[[area]]
+id = "hamburg"
+name = "Hamburg"
+regional_keys = ["02000000"]
+
+  [[area.bin]]
+  type = "residual"
+  options = [{ operator = "Stadtreinigung Hamburg", source = "srh" }]
+
+  [[area.bin]]
+  type = "bio"
+  options = [{ operator = "Stadtreinigung Hamburg", source = "srh" }]
+
+  [[area.bin]]
+  type = "paper"
+  options = [{ operator = "Stadtreinigung Hamburg", source = "srh" }]
+
+  [[area.bin]]
+  type = "packaging"
+  options = [{ operator = "Stadtreinigung Hamburg", source = "srh" }]
+
+# --- Braunschweig: ALBA empties residual, bio and packaging; the paper (blue) bin is ALBA's OR
+# the private firm Cederbaum's. A household can have either or both, so the user chooses
+# (PLAN.md 3.6, 3.7). The hint tells them where to look.
+[[area]]
+id = "braunschweig"
+name = "Braunschweig"
+regional_keys = ["03101000"]
+
+  [[area.bin]]
+  type = "residual"
+  options = [{ operator = "ALBA", source = "alba_bs" }]
+
+  [[area.bin]]
+  type = "bio"
+  options = [{ operator = "ALBA", source = "alba_bs" }]
+
+  [[area.bin]]
+  type = "paper"
+  options = [
+    { operator = "ALBA", source = "alba_bs", hint = "Aufkleber „ALBA“ auf der blauen Tonne" },
+    { operator = "Cederbaum", source = "cederbaum_bs", hint = "Aufkleber „Cederbaum“ auf der blauen Tonne" },
+  ]
+
+  [[area.bin]]
+  type = "packaging"
+  options = [{ operator = "ALBA", source = "alba_bs" }]

@@ -1,0 +1,260 @@
+<!-- Trimmed copy of https://www.cederbaum.de/blaue-tonne/ recorded 2026-12-14: only the abfuhrkalender widget; see README.md -->
+<link href="/wp-content/plugins/cederbaum-abfuhrkalender-addon/Resources/select2.min.css" rel="stylesheet" />
+            <script src="/wp-content/plugins/cederbaum-abfuhrkalender-addon/Resources/select2.min.js"></script>
+            <script src="/wp-content/plugins/cederbaum-abfuhrkalender-addon/Resources/i18n/de.js"></script>
+            <script>
+                var rate = ["08.10.2026,22.10.2026,05.11.2026,19.11.2026,03.12.2026,17.12.2026,31.12.2026,14.01.2027,28.01.2027","08.10.2026,22.10.2026,05.11.2026,19.11.2026,03.12.2026,17.12.2026,31.12.2026,14.01.2027,28.01.2027","05.10.2026,02.11.2026,30.11.2026,28.12.2026,25.01.2027","02.10.2026,30.10.2026,27.11.2026,24.12.2026,22.01.2027","01.10.2026,29.10.2026,26.11.2026,23.12.2026,21.01.2027","09.10.2026,06.11.2026,04.12.2026,02.01.2027,29.01.2027","09.10.2026,06.11.2026,04.12.2026,02.01.2027,29.01.2027","08.10.2026,22.10.2026,05.11.2026,19.11.2026,03.12.2026,17.12.2026,31.12.2026,14.01.2027,28.01.2027","06.10.2026,20.10.2026,03.11.2026,17.11.2026,01.12.2026,15.12.2026,29.12.2026,12.01.2027,26.01.2027","26.10.2026,23.11.2026,19.12.2026,18.01.2027","09.10.2026,06.11.2026,04.12.2026,02.01.2027,29.01.2027","07.10.2026,21.10.2026,04.11.2026,18.11.2026,02.12.2026,16.12.2026,30.12.2026,13.01.2027,27.01.2027","02.10.2026,30.10.2026,27.11.2026,24.12.2026,22.01.2027","13.10.2026,10.11.2026,08.12.2026,05.01.2027","13.10.2026,10.11.2026,08.12.2026,05.01.2027","13.10.2026,10.11.2026,08.12.2026,05.01.2027","08.10.2026,22.10.2026,05.11.2026,19.11.2026,03.12.2026,17.12.2026,31.12.2026,14.01.2027,28.01.2027","12.10.2026,09.11.2026,07.12.2026,04.01.2027","12.10.2026,09.11.2026,07.12.2026,04.01.2027","02.10.2026,30.10.2026,27.11.2026,24.12.2026,22.01.2027","02.10.2026,30.10.2026,27.11.2026,24.12.2026,22.01.2027","27.10.2026,24.11.2026,21.12.2026,19.01.2027","26.10.2026,23.11.2026,19.12.2026,18.01.2027","23.10.2026,20.11.2026,18.12.2026,15.01.2027","21.10.2026,18.11.2026,16.12.2026,13.01.2027","23.10.2026,20.11.2026,18.12.2026,15.01.2027","12.10.2026,09.11.2026,07.12.2026,04.01.2027","08.10.2026,05.11.2026,03.12.2026,31.12.2026,28.01.2027","08.10.2026,28.10.2026,05.11.2026,25.11.2026,03.12.2026,22.12.2026,31.12.2026,20.01.2027,28.01.2027","21.10.2026,18.11.2026,16.12.2026,13.01.2027","16.10.2026,13.11.2026,11.12.2026,08.01.2027","20.10.2026,17.11.2026,15.12.2026,12.01.2027","26.10.2026,23.11.2026,19.12.2026,18.01.2027","07.10.2026,21.10.2026,04.11.2026,18.11.2026,02.12.2026,16.12.2026,30.12.2026,13.01.2027,27.01.2027","07.10.2026,21.10.2026,04.11.2026,18.11.2026,02.12.2026,16.12.2026,30.12.2026,13.01.2027,27.01.2027","09.10.2026,06.11.2026,04.12.2026,02.01.2027,29.01.2027","01.10.2026,29.10.2026,26.11.2026,23.12.2026,21.01.2027","27.10.2026,24.11.2026,21.12.2026,19.01.2027","05.10.2026,19.10.2026,02.11.2026,16.11.2026,30.11.2026,14.12.2026,28.12.2026,11.01.2027,25.01.2027","08.10.2026,22.10.2026,05.11.2026,19.11.2026,03.12.2026,17.12.2026,31.12.2026,14.01.2027,28.01.2027","05.10.2026,19.10.2026,02.11.2026,16.11.2026,30.11.2026,14.12.2026,28.12.2026,11.01.2027,25.01.2027","22.10.2026,19.11.2026,17.12.2026,14.01.2027","22.10.2026,19.11.2026,17.12.2026,14.01.2027","27.10.2026,24.11.2026,21.12.2026,19.01.2027","28.10.2026,25.11.2026,22.12.2026,20.01.2027","09.10.2026,06.11.2026,04.12.2026,02.01.2027,29.01.2027","07.10.2026,21.10.2026,04.11.2026,18.11.2026,02.12.2026,16.12.2026,30.12.2026,13.01.2027,27.01.2027","07.10.2026,21.10.2026,04.11.2026,18.11.2026,02.12.2026,16.12.2026,30.12.2026,13.01.2027,27.01.2027","08.10.2026,22.10.2026,04.11.2026,05.11.2026,19.11.2026,03.12.2026,17.12.2026,31.12.2026,14.01.2027,28.01.2027","06.10.2026,20.10.2026,03.11.2026,17.11.2026,01.12.2026,15.12.2026,29.12.2026,12.01.2027,26.01.2027","07.10.2026,21.10.2026,04.11.2026,18.11.2026,02.12.2026,16.12.2026,30.12.2026,13.01.2027,27.01.2027","07.10.2026,21.10.2026,04.11.2026,18.11.2026,02.12.2026,16.12.2026,30.12.2026,13.01.2027,27.01.2027","28.10.2026,25.11.2026,22.12.2026,20.01.2027","14.10.2026,11.11.2026,09.12.2026,06.01.2027","14.10.2026,11.11.2026,09.12.2026,06.01.2027","14.10.2026,28.10.2026,11.11.2026,25.11.2026,09.12.2026,23.12.2026,06.01.2027,20.01.2027","08.10.2026,22.10.2026,05.11.2026,19.11.2026,03.12.2026,17.12.2026,31.12.2026,14.01.2027,28.01.2027","02.10.2026,23.10.2026,30.10.2026,20.11.2026,27.11.2026,18.12.2026,25.12.2026,15.01.2027,22.01.2027","08.10.2026,22.10.2026,05.11.2026,19.11.2026,03.12.2026,17.12.2026,31.12.2026,14.01.2027,28.01.2027","23.10.2026,20.11.2026,18.12.2026,15.01.2027","02.10.2026,30.10.2026,27.11.2026,24.12.2026,22.01.2027","02.10.2026,30.10.2026,27.11.2026,24.12.2026,22.01.2027","26.10.2026,23.11.2026,19.12.2026,18.01.2027","08.10.2026,22.10.2026,05.11.2026,19.11.2026,03.12.2026,17.12.2026,31.12.2026,14.01.2027,28.01.2027","23.10.2026,20.11.2026,18.12.2026,15.01.2027","23.10.2026,20.11.2026,18.12.2026,15.01.2027","23.10.2026,20.11.2026,18.12.2026,15.01.2027","08.10.2026,22.10.2026,05.11.2026,19.11.2026,03.12.2026,17.12.2026,31.12.2026,14.01.2027,28.01.2027","23.10.2026,20.11.2026,18.12.2026,15.01.2027","07.10.2026,21.10.2026,04.11.2026,18.11.2026,02.12.2026,16.12.2026,30.12.2026,13.01.2027,27.01.2027","28.10.2026,25.11.2026,22.12.2026,20.01.2027","08.10.2026,22.10.2026,05.11.2026,19.11.2026,03.12.2026,17.12.2026,31.12.2026,14.01.2027,28.01.2027","06.10.2026,20.10.2026,03.11.2026,17.11.2026,01.12.2026,15.12.2026,29.12.2026,12.01.2027,26.01.2027","19.10.2026,16.11.2026,14.12.2026,11.01.2027","16.10.2026,13.11.2026,11.12.2026,08.01.2027","16.10.2026,13.11.2026,11.12.2026,08.01.2027","01.10.2026,29.10.2026,26.11.2026,23.12.2026,21.01.2027","06.10.2026,08.10.2026,20.10.2026,22.10.2026,03.11.2026,05.11.2026,17.11.2026,19.11.2026,01.12.2026,03.12.2026,15.12.2026,17.12.2026,29.12.2026,31.12.2026,12.01.2027,14.01.2027,26.01.2027,28.01.2027","08.10.2026,22.10.2026,05.11.2026,19.11.2026,03.12.2026,17.12.2026,31.12.2026,14.01.2027,28.01.2027","06.10.2026,20.10.2026,03.11.2026,17.11.2026,01.12.2026,15.12.2026,29.12.2026,12.01.2027,26.01.2027","23.10.2026,20.11.2026,18.12.2026,15.01.2027","23.10.2026,20.11.2026,18.12.2026,15.01.2027","23.10.2026,20.11.2026,18.12.2026,15.01.2027","23.10.2026,20.11.2026,18.12.2026,15.01.2027","08.10.2026,22.10.2026,05.11.2026,19.11.2026,03.12.2026,17.12.2026,31.12.2026,14.01.2027,28.01.2027","26.10.2026,23.11.2026,19.12.2026,18.01.2027","28.10.2026,25.11.2026,22.12.2026,20.01.2027","08.10.2026,22.10.2026,05.11.2026,19.11.2026,03.12.2026,17.12.2026,31.12.2026,14.01.2027,28.01.2027","23.10.2026,20.11.2026,18.12.2026,15.01.2027","08.10.2026,22.10.2026,05.11.2026,19.11.2026,03.12.2026,17.12.2026,31.12.2026,14.01.2027,28.01.2027","08.10.2026,22.10.2026,05.11.2026,19.11.2026,03.12.2026,17.12.2026,31.12.2026,14.01.2027,28.01.2027","06.10.2026,20.10.2026,03.11.2026,17.11.2026,01.12.2026,15.12.2026,29.12.2026,12.01.2027,26.01.2027","15.10.2026,12.11.2026,10.12.2026,07.01.2027","26.10.2026,23.11.2026,19.12.2026,18.01.2027","07.10.2026,21.10.2026,04.11.2026,18.11.2026,02.12.2026,16.12.2026,30.12.2026,13.01.2027,27.01.2027","07.10.2026,21.10.2026,04.11.2026,18.11.2026,02.12.2026,16.12.2026,30.12.2026,13.01.2027,27.01.2027","09.10.2026,06.11.2026,04.12.2026,02.01.2027,29.01.2027","09.10.2026,06.11.2026,04.12.2026,02.01.2027,29.01.2027","09.10.2026,06.11.2026,04.12.2026,02.01.2027,29.01.2027","02.10.2026,30.10.2026,27.11.2026,24.12.2026,22.01.2027","26.10.2026,23.11.2026,19.12.2026,18.01.2027","02.10.2026,30.10.2026,27.11.2026,24.12.2026,22.01.2027","05.10.2026,19.10.2026,02.11.2026,16.11.2026,30.11.2026,14.12.2026,28.12.2026,11.01.2027,25.01.2027","23.10.2026,20.11.2026,18.12.2026,15.01.2027","02.10.2026,30.10.2026,27.11.2026,24.12.2026,22.01.2027","26.10.2026,23.11.2026,19.12.2026,18.01.2027","09.10.2026,06.11.2026,04.12.2026,02.01.2027,29.01.2027","06.10.2026,20.10.2026,03.11.2026,17.11.2026,01.12.2026,15.12.2026,29.12.2026,12.01.2027,26.01.2027","08.10.2026,22.10.2026,05.11.2026,19.11.2026,03.12.2026,17.12.2026,31.12.2026,14.01.2027,28.01.2027","08.10.2026,22.10.2026,05.11.2026,19.11.2026,03.12.2026,17.12.2026,31.12.2026,14.01.2027,28.01.2027","07.10.2026,21.10.2026,04.11.2026,18.11.2026,02.12.2026,16.12.2026,30.12.2026,13.01.2027,27.01.2027","09.10.2026,06.11.2026,04.12.2026,02.01.2027,29.01.2027","02.10.2026,30.10.2026,27.11.2026,24.12.2026,22.01.2027","08.10.2026,22.10.2026,05.11.2026,19.11.2026,03.12.2026,17.12.2026,31.12.2026,14.01.2027,28.01.2027","05.10.2026,19.10.2026,02.11.2026,16.11.2026,30.11.2026,14.12.2026,28.12.2026,11.01.2027,25.01.2027","02.10.2026,30.10.2026,27.11.2026,24.12.2026,22.01.2027","02.10.2026,30.10.2026,27.11.2026,24.12.2026,22.01.2027","15.10.2026,12.11.2026,10.12.2026,07.01.2027","02.10.2026,30.10.2026,27.11.2026,24.12.2026,22.01.2027","14.10.2026,11.11.2026,09.12.2026,06.01.2027","15.10.2026,12.11.2026,10.12.2026,07.01.2027","14.10.2026,11.11.2026,09.12.2026,06.01.2027","27.10.2026,24.11.2026,21.12.2026,19.01.2027","27.10.2026,24.11.2026,21.12.2026,19.01.2027","27.10.2026,24.11.2026,21.12.2026,19.01.2027","05.10.2026,02.11.2026,30.11.2026,28.12.2026,25.01.2027","05.10.2026,02.11.2026,30.11.2026,28.12.2026,25.01.2027","07.10.2026,21.10.2026,04.11.2026,18.11.2026,02.12.2026,16.12.2026,30.12.2026,13.01.2027,27.01.2027","02.10.2026,30.10.2026,27.11.2026,24.12.2026,22.01.2027","07.10.2026,21.10.2026,04.11.2026,18.11.2026,02.12.2026,16.12.2026,30.12.2026,13.01.2027,27.01.2027","05.10.2026,19.10.2026,02.11.2026,16.11.2026,30.11.2026,14.12.2026,28.12.2026,11.01.2027,25.01.2027","08.10.2026,22.10.2026,05.11.2026,19.11.2026,03.12.2026,17.12.2026,31.12.2026,14.01.2027,28.01.2027","26.10.2026,23.11.2026,19.12.2026,18.01.2027","02.10.2026,30.10.2026,27.11.2026,24.12.2026,22.01.2027","15.10.2026,12.11.2026,10.12.2026,07.01.2027","14.10.2026,11.11.2026,09.12.2026,06.01.2027","13.10.2026,10.11.2026,08.12.2026,05.01.2027","13.10.2026,10.11.2026,08.12.2026,05.01.2027","13.10.2026,10.11.2026,08.12.2026,05.01.2027","13.10.2026,10.11.2026,08.12.2026,05.01.2027","14.10.2026,11.11.2026,09.12.2026,06.01.2027","23.10.2026,20.11.2026,18.12.2026,15.01.2027","23.10.2026,20.11.2026,18.12.2026,15.01.2027","12.10.2026,09.11.2026,07.12.2026,04.01.2027","26.10.2026,23.11.2026,19.12.2026,18.01.2027","07.10.2026,21.10.2026,04.11.2026,18.11.2026,02.12.2026,16.12.2026,30.12.2026,13.01.2027,27.01.2027","15.10.2026,12.11.2026,10.12.2026,07.01.2027","14.10.2026,11.11.2026,09.12.2026,06.01.2027","14.10.2026,11.11.2026,09.12.2026,06.01.2027","27.10.2026,24.11.2026,21.12.2026,19.01.2027","27.10.2026,24.11.2026,21.12.2026,19.01.2027","14.10.2026,11.11.2026,09.12.2026,06.01.2027","15.10.2026,12.11.2026,10.12.2026,07.01.2027","16.10.2026,13.11.2026,11.12.2026,08.01.2027","16.10.2026,13.11.2026,11.12.2026,08.01.2027","05.10.2026,19.10.2026,02.11.2026,16.11.2026,30.11.2026,14.12.2026,28.12.2026,11.01.2027,25.01.2027","05.10.2026,19.10.2026,02.11.2026,16.11.2026,30.11.2026,14.12.2026,28.12.2026,11.01.2027,25.01.2027","02.10.2026,30.10.2026,27.11.2026,24.12.2026,22.01.2027","08.10.2026,22.10.2026,05.11.2026,19.11.2026,03.12.2026,17.12.2026,31.12.2026,14.01.2027,28.01.2027","02.10.2026,30.10.2026,27.11.2026,24.12.2026,22.01.2027","08.10.2026,22.10.2026,05.11.2026,19.11.2026,03.12.2026,17.12.2026,31.12.2026,14.01.2027,28.01.2027","02.10.2026,30.10.2026,27.11.2026,24.12.2026,22.01.2027","15.10.2026,12.11.2026,10.12.2026,07.01.2027","02.10.2026,30.10.2026,27.11.2026,24.12.2026,22.01.2027","06.10.2026,20.10.2026,03.11.2026,17.11.2026,01.12.2026,15.12.2026,29.12.2026,12.01.2027,26.01.2027","23.10.2026,20.11.2026,18.12.2026,15.01.2027","09.10.2026,06.11.2026,04.12.2026,02.01.2027,29.01.2027","13.10.2026,10.11.2026,08.12.2026,05.01.2027","28.10.2026,25.11.2026,22.12.2026,20.01.2027","08.10.2026,22.10.2026,05.11.2026,19.11.2026,03.12.2026,17.12.2026,31.12.2026,14.01.2027,28.01.2027","23.10.2026,20.11.2026,18.12.2026,15.01.2027","16.10.2026,13.11.2026,11.12.2026,08.01.2027","14.10.2026,11.11.2026,09.12.2026,06.01.2027","19.10.2026,16.11.2026,14.12.2026,11.01.2027"];
+                jQuery( window ).on('load', function() {
+                    jQuery('#street_select_container select').on('change', function(){
+                        var value = this.value
+                        var selectedDates = rate[value];
+                        var dates = selectedDates.split(',');
+
+                        var lastMonth = [];
+                        var actMonth = [];
+                        var nextMonth = [];
+                        var overnextMonth = [];
+
+                        const date = new Date();
+                        let currentMonth = date.getMonth() + 1; // aktueller Monat (1-basiert)
+                        let currentYear = date.getFullYear(); // aktuelles Jahr
+
+                        dates.forEach(datum => {
+                            const [tag, monat, jahr] = datum.split(".");
+                            const dateObj = new Date(jahr, monat - 1, tag);
+
+                            // Berechnung der relativen Monate und Jahre
+                            let datumMonth = dateObj.getMonth() + 1; // Monat der aktuellen Iteration (1-basiert)
+                            let datumYear = dateObj.getFullYear(); // Jahr der aktuellen Iteration
+
+                            if (datumYear === currentYear && datumMonth === currentMonth) {
+                                actMonth.push(datum);
+                            } else if (datumYear === currentYear && datumMonth === currentMonth - 1 || (datumYear === currentYear - 1 && currentMonth === 1 && datumMonth === 12)) {
+                                lastMonth.push(datum);
+                            } else if (datumYear === currentYear && datumMonth === currentMonth + 1 || (datumYear === currentYear + 1 && currentMonth === 12 && datumMonth === 1)) {
+                                nextMonth.push(datum);
+                            } else if (datumYear === currentYear && datumMonth === currentMonth + 2 || (datumYear === currentYear + 1 && currentMonth >= 11 && datumMonth <= 2)) {
+                                overnextMonth.push(datum);
+                            }
+                        });
+
+                        jQuery('#street_select_container #last_month ul').find('li').remove();
+                        lastMonth.forEach(lastMonthElm => {
+                            jQuery('#street_select_container #last_month ul').append('<li>' + lastMonthElm + '</li>')
+                        });
+                        jQuery('#street_select_container #current_month ul').find('li').remove();
+                        actMonth.forEach(actMonthElm => {
+                            jQuery('#street_select_container #current_month ul').append('<li>' + actMonthElm + '</li>')
+                        });
+                        jQuery('#street_select_container #next_month ul').find('li').remove();
+                        nextMonth.forEach(nextMonthElm => {
+                            jQuery('#street_select_container #next_month ul').append('<li>' + nextMonthElm + '</li>')
+                        });
+                        jQuery('#street_select_container #month_after_next ul').find('li').remove();
+                        overnextMonth.forEach(overnextMonthElm => {
+                            jQuery('#street_select_container #month_after_next ul').append('<li>' + overnextMonthElm + '</li>')
+                        });
+                    })
+                });
+
+                jQuery(document).ready(function() {
+                    jQuery('.select2-select').select2({
+                        language: "de",
+                        placeholder: "Wählen Sie Ihre Straße aus",
+                    });
+                });
+            </script>
+
+<form id="waste_calender">
+                <span class="clear">&nbsp;</span>
+                <h4 class="title rechner">Ihre Straße:</h4>
+                <div id="street_select_container">
+                    <select name="streets"  data-placeholder="Wählen Sie Ihre Straße aus" class="street_select select2-select">
+<option value="-1">Wählen Sie Ihre Straße aus</option>
+<option value='0'>Abelnkarre</option>
+<option value='1'>Abt-Jerusalemstr.</option>
+<option value='2'>Ackerweg</option>
+<option value='3'>Adlerweg</option>
+<option value='4'>Adolf-Bingel-Str.</option>
+<option value='5'>Adolfstr. 1-28 / 43-66</option>
+<option value='6'>Adolfstr. 31-42</option>
+<option value='7'>Altewiekring 1-27</option>
+<option value='8'>Altewiekring 28-76</option>
+<option value='9'>Altstadtmarkt</option>
+<option value='10'>Altstadtring 1-25</option>
+<option value='11'>Altstadtring 26-52</option>
+<option value='12'>Am Gaußberg</option>
+<option value='13'>Am Großen Schafkamp</option>
+<option value='14'>Am Hasengarten</option>
+<option value='15'>Am Hasengarten </option>
+<option value='16'>Am Schloßgarten</option>
+<option value='17'>Am Sportplatz</option>
+<option value='18'>Am Sportplatz 17</option>
+<option value='19'>Am Westerberge</option>
+<option value='20'>Am Westerberge </option>
+<option value='21'>Äckernkamp</option>
+<option value='22'>Ägidienmarkt</option>
+<option value='23'>Beethovenstr. 1-5 / 58-66</option>
+<option value='24'>Beethovenstr. 15-57</option>
+<option value='25'>Berliner Str. 1-42 / 68-119</option>
+<option value='26'>Berliner Str. 43-67</option>
+<option value='27'>Bevenroder Str. 1-49 / 101-151</option>
+<option value='28'>Bevenroder Str. 53-100</option>
+<option value='29'>Bienroder Weg 1-51 / 74-79</option>
+<option value='30'>Bienroder Weg 52-61</option>
+<option value='31'>Bienroder Weg 62-73</option>
+<option value='32'>Bohlweg</option>
+<option value='33'>Broitzemer Str.</option>
+<option value='34'>Broitzemer Str. 1-16 / 231-257</option>
+<option value='35'>Broitzemer Str. 25-38 / 201-221</option>
+<option value='36'>Bundesallee 50 / 100-150</option>
+<option value='37'>Bundesallee 70-72</option>
+<option value='38'>Bültenweg</option>
+<option value='39'>Bültenweg 1-18 / 77-95</option>
+<option value='40'>Bültenweg 19-76</option>
+<option value='41'>Celler Heerstr.</option>
+<option value='42'>Celler Heerstr. 1-8 / 9-175</option>
+<option value='43'>Celler Heerstr. 301-365</option>
+<option value='44'>Cyriaksring 1-11</option>
+<option value='45'>Cyriaksring 12-32</option>
+<option value='46'>Cyriaksring 35-61</option>
+<option value='47'>Cyriaksring 36-61</option>
+<option value='48'>Fasanenstr. 1-18 / 55-68</option>
+<option value='49'>Fasanenstr. 19-54</option>
+<option value='50'>Frankfurter Str. 2-49 / 264-282</option>
+<option value='51'>Frankfurter Str. 2-49 / 264-290</option>
+<option value='52'>Frankfurter Str. 218-263</option>
+<option value='53'>Geiteldestr.</option>
+<option value='54'>Geiteldestr. 1-75</option>
+<option value='55'>Geiteldestr. 84-90</option>
+<option value='56'>Gliesmaroder Str. 1-15 / 118-128</option>
+<option value='57'>Gliesmaroder Str. 19-114</option>
+<option value='58'>Göttingstr. 1-5 / 25-30</option>
+<option value='59'>Göttingstr. 7-24</option>
+<option value='60'>Grasseler Str.</option>
+<option value='61'>Grasseler Str. 50-94</option>
+<option value='62'>Hagenmarkt</option>
+<option value='63'>Hagenring 1-39</option>
+<option value='64'>Hagenring 59-68</option>
+<option value='65'>Hagenring 69-83</option>
+<option value='66'>Hagenring 69-93</option>
+<option value='67'>Heinrichstr. 1-8 / 40-45</option>
+<option value='68'>Heinrichstr. 9-39</option>
+<option value='69'>Helenenstr. 1-2 / 31-32</option>
+<option value='70'>Helenenstr. 3-30</option>
+<option value='71'>Helmstedter Str. 1-21 / 145-175</option>
+<option value='72'>Helmstedter Str. 24-36 / 129-144</option>
+<option value='73'>Helmstedter Str. 37-112</option>
+<option value='74'>Henri-Dunant-Str.</option>
+<option value='75'>Henri-Dunant-Str. </option>
+<option value='76'>Hermann-Rautmann-Straße</option>
+<option value='77'>Husarenstr.</option>
+<option value='78'>Husarenstr. 1-16 / 75-80</option>
+<option value='79'>Husarenstr. 17-74</option>
+<option value='80'>Im Braumorgen</option>
+<option value='81'>Im Braumorgen </option>
+<option value='82'>In den Äckern</option>
+<option value='83'>Jasperallee 1-85</option>
+<option value='84'>Jasperallee 86-87</option>
+<option value='85'>John-F.-Kennedy-Platz 1-2 / 9-11</option>
+<option value='86'>John-F.-Kennedy-Platz 5-8</option>
+<option value='87'>Karlstr. 2-7 / 97-106</option>
+<option value='88'>Karlstr. 9-96</option>
+<option value='89'>Kastanienallee</option>
+<option value='90'>Kastanienallee 1-14 / 70-75</option>
+<option value='91'>Kastanienallee 15-68</option>
+<option value='92'>Koblenzer Straße</option>
+<option value='93'>Kohlmarkt</option>
+<option value='94'>Kreuzstr.</option>
+<option value='95'>Kreuzstr. 1-11 / 100-117</option>
+<option value='96'>Kreuzstr. 14-99</option>
+<option value='97'>Lammer Heide</option>
+<option value='98'>Lammer Heide </option>
+<option value='99'>Lange Str.</option>
+<option value='100'>Lange Str. 1-36</option>
+<option value='101'>Lange Str. 37-40 / 60-64</option>
+<option value='102'>Langer Kamp 1-19</option>
+<option value='103'>Langer Kamp 20-99</option>
+<option value='104'>Leipziger Str. 1-190</option>
+<option value='105'>Leipziger Str. 191-259</option>
+<option value='106'>Leonhardstr. 1-29 A / 46-63</option>
+<option value='107'>Leonhardstr. 30-45</option>
+<option value='108'>Linnéstr.</option>
+<option value='109'>Madamenweg</option>
+<option value='110'>Madamenweg 2-19 / 151-174</option>
+<option value='111'>Madamenweg 20-150</option>
+<option value='112'>Mühlenpfordtstr. 1-5</option>
+<option value='113'>Mühlenpfordtstr. 13-23</option>
+<option value='114'>Neustadtring 1-30</option>
+<option value='115'>Neustadtring 31-48</option>
+<option value='116'>Neustadtring 34-48</option>
+<option value='117'>Neustadtring 49-59</option>
+<option value='118'>Okerstr.</option>
+<option value='119'>Ottweilerstr.</option>
+<option value='120'>Ottweilerstr. 1-6 / 140-142</option>
+<option value='121'>Ottweilerstr. 8-132</option>
+<option value='122'>Peiner Str. 1-31</option>
+<option value='123'>Peiner Str. 101-177</option>
+<option value='124'>Peiner Str.101-177</option>
+<option value='125'>Peterskamp 1-38</option>
+<option value='126'>Peterskamp 41-70</option>
+<option value='127'>Petritorwall</option>
+<option value='128'>Petritorwall 1-4</option>
+<option value='129'>Petritorwall 6-32</option>
+<option value='130'>Rebenring</option>
+<option value='131'>Rebenring 52</option>
+<option value='132'>Rüninger Weg 1-20</option>
+<option value='133'>Rüninger Weg 24-80</option>
+<option value='134'>Saarstr. 2-45 / 150-153</option>
+<option value='135'>Saarstr. 46-149</option>
+<option value='136'>Salzdahlumer Str 301-319</option>
+<option value='137'>Salzdahlumer Str.</option>
+<option value='138'>Salzdahlumer Str. 301-319</option>
+<option value='139'>Salzdahlumer Str. 52-68 / 188-196</option>
+<option value='140'>Salzdahlumer Str. 85-100 / 129-139</option>
+<option value='141'>Schapenstr.</option>
+<option value='142'>Schapenstr. 1-37</option>
+<option value='143'>Schapenstr. 61-81</option>
+<option value='144'>Sonnenstr. 1-6 / 14-19</option>
+<option value='145'>Sonnenstr. 7-13</option>
+<option value='146'>St.-Ingbert-Str.</option>
+<option value='147'>St.-Wendel-Str.</option>
+<option value='148'>St.Wendel-Str.</option>
+<option value='149'>Steinecke</option>
+<option value='150'>Steinecke </option>
+<option value='151'>Stiddienstr. 1-20</option>
+<option value='152'>Stiddienstr. 100</option>
+<option value='153'>Timmerlahstr. 101-129</option>
+<option value='154'>Timmerlahstr. 5-25</option>
+<option value='155'>Wendenring 1-20 / 25-40</option>
+<option value='156'>Wendenring 1-5 / 10-23</option>
+<option value='157'>Wendenring 21-23</option>
+<option value='158'>Wendenstr.</option>
+<option value='159'>Wendenstr. 1-38</option>
+<option value='160'>Wendenstr. 39-69</option>
+<option value='161'>Westerbergstr.</option>
+<option value='162'>Westerbergstr. 2-18</option>
+<option value='163'>Westerbergstr. 90-98</option>
+<option value='164'>Wilhelm-Bode-Str. 1-6</option>
+<option value='165'>Wilhelm-Bode-Str. 7-52</option>
+<option value='166'>Wolfenbütteler Str. 2-39</option>
+<option value='167'>Wolfenbütteler Str. 41-48</option>
+<option value='168'>Wolfenbütteler Str. 49-86</option>
+<option value='169'>Zimmerstr. 1-5 a / 24-27</option>
+<option value='170'>Zimmerstr. 8-21</option>
+<option value='171'>Zusestr.</option>
+<option value='172'>Zweibrückenstr.</option>
+<option value='173'>Zwischen den Bächen</option>
+</select>
+					<div id="month_container" style="margin-top:1rem;">
+                        <div id="last_month"><span style="font-weight:600;">Termin letzter Monat: </span><br><ul></ul></div>
+                        <span class="clear">&nbsp;</span>
+                        <div id="current_month"><span style="font-weight:600;">Termin aktueller Monat: </span><br><ul></ul></div>
+                        <span class="clear">&nbsp;</span>
+                        <div id="next_month"><span style="font-weight:600;">Termin nächster Monat: </span><br><ul></ul></div>
+                        <span class="clear">&nbsp;</span>
+                        <div id="month_after_next"><span style="font-weight:600;">Termin übernächster Monat: </span><br><ul></ul></div>
+                        <span class="clear">&nbsp;</span>
+                    </div>
+                </div>
+            </form>

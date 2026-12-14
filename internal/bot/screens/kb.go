@@ -26,6 +26,8 @@ const (
 	CbWizOK        = "wiz:ok"
 	CbWizChange    = "wiz:change"
 	CbWizRetry     = "wiz:retry"
+	CbWizSvcPfx    = "wiz:svc:"  // + option index | both | unk: who empties the bin
+	CbWizPickPfx   = "wiz:pick:" // + service index | both | unk: which service has the right dates
 
 	CbCityStart = "cr:start" // from the "postcode unknown" screen (postcode already known)
 	CbCityBegin = "cr:begin" // from /help (ask the postcode first)

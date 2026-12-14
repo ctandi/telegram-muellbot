@@ -147,6 +147,7 @@ type DueNag struct {
 	TZ          string
 	Active      bool // the chat can be reached and is set up
 	PausedUntil int64
+	AreaID      string // tells the scheduler which bins have a service choice
 }
 
 // DueNags lists follow-ups and snoozes due at `now`. It only looks at pending rows
@@ -163,7 +164,7 @@ func (s *Store) DueNags(ctx context.Context, now time.Time, limit int) ([]DueNag
 		var d DueNag
 		var active, setup int
 		var paused *int64
-		if err := rows.Scan(&d.ChatID, &d.PickupDay, &d.NextNagAt, &d.Lang, &d.TZ, &active, &setup, &paused); err != nil {
+		if err := rows.Scan(&d.ChatID, &d.PickupDay, &d.NextNagAt, &d.Lang, &d.TZ, &active, &setup, &paused, &d.AreaID); err != nil {
 			return nil, err
 		}
 		d.Active = active == 1 && setup == 1
@@ -176,7 +177,7 @@ func (s *Store) DueNags(ctx context.Context, now time.Time, limit int) ([]DueNag
 }
 
 const dueNagsSQL = `
-	SELECT n.chat_id, n.pickup_day, n.next_nag_at, c.lang, c.tz, c.active, c.setup_done, c.paused_until
+	SELECT n.chat_id, n.pickup_day, n.next_nag_at, c.lang, c.tz, c.active, c.setup_done, c.paused_until, COALESCE(c.area_id, '')
 	FROM pickup_notices n
 	JOIN chats c ON c.chat_id = n.chat_id
 	WHERE n.next_nag_at IS NOT NULL AND n.next_nag_at <= ?1 AND n.done_at IS NULL

@@ -266,3 +266,97 @@ func toJSON(v any) string {
 }
 
 func sender_stopped() sender.Result { return sender.Result{Err: sender.ErrStopped} }
+
+// bsEnv is a chat in Braunschweig whose blue bin may come from ALBA and from Cederbaum
+// (PLAN.md §3.6). mode is the SourceRow flags of both sources.
+func bsEnv(t *testing.T, mode func(*store.SourceRow), cederbaum bool) *env {
+	t.Helper()
+	ctx := context.Background()
+	st, err := store.Open(ctx, filepath.Join(t.TempDir(), "t.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { st.Close() })
+	if _, err := st.UpsertChat(ctx, 1, "private", "de", "Europe/Berlin"); err != nil {
+		t.Fatal(err)
+	}
+	paper, residual := waste.Paper.Bit(), waste.Residual.Bit()
+	if err := st.SavePickups(ctx, store.AddressRow{Key: "alba_bs:a|7", Provider: "alba_bs", ParamsJSON: "{}", City: "Braunschweig"},
+		[]store.PickupRow{{Day: "2030-01-16", TypeBit: residual, RawLabel: "Restmüll"}, {Day: "2030-01-16", TypeBit: paper, RawLabel: "Papier"}}, time.Hour); err != nil {
+		t.Fatal(err)
+	}
+	alba := store.SourceRow{AddressKey: "alba_bs:a|7", TypesMask: residual | paper}
+	sources := []store.SourceRow{alba}
+	if cederbaum {
+		if err := st.SavePickups(ctx, store.AddressRow{Key: "cederbaum_bs:A", Provider: "cederbaum_bs", ParamsJSON: "{}", City: "Braunschweig"},
+			[]store.PickupRow{{Day: "2030-01-16", TypeBit: paper, RawLabel: "Blaue Tonne"}}, time.Hour); err != nil {
+			t.Fatal(err)
+		}
+		sources = append(sources, store.SourceRow{AddressKey: "cederbaum_bs:A", TypesMask: paper})
+	}
+	for i := range sources {
+		mode(&sources[i])
+	}
+	if err := st.SaveSetup(ctx, store.SetupResult{ChatID: 1, ZIP: "38100", AreaID: "braunschweig", AddressLabel: "x",
+		TypesMask: residual | paper, Sources: sources}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := st.AddReminder(ctx, store.Reminder{ChatID: 1, DayOffset: -1, WindowStartMin: 18 * 60}); err != nil {
+		t.Fatal(err)
+	}
+	e := &env{st: st, out: &outbox{}}
+	e.out.now = &e.now
+	return e
+}
+
+func (e *env) bsScheduler() *Scheduler {
+	return New(Deps{Store: e.st, Out: e.out, Log: slog.New(slog.NewTextHandler(io.Discard, nil)), Loc: berlin,
+		StripKeyboard: func(context.Context, int64, int) {},
+		// In Braunschweig only the blue bin has a choice of services.
+		ChoiceBins: func(areaID string) int {
+			if areaID == "braunschweig" {
+				return waste.Paper.Bit()
+			}
+			return 0
+		}})
+}
+
+func sendOne(t *testing.T, e *env) string {
+	t.Helper()
+	s := e.bsScheduler()
+	slot := store.Slot(1, -1, 18*60)
+	e.step(t, s, at(15, 12, 0))
+	e.step(t, s, at(15, slot/60, slot%60))
+	got := e.out.texts()
+	if len(got) != 1 {
+		t.Fatalf("messages = %q, want exactly one", got)
+	}
+	return got[0]
+}
+
+// The household said "both": the reminder names the services for the blue bin, and only for it.
+func TestReminderNamesBothServicesOnlyForTheBinWithAChoice(t *testing.T) {
+	text := sendOne(t, bsEnv(t, func(r *store.SourceRow) { r.Both = true }, true))
+	if !strings.Contains(text, "Papier (ALBA + Cederbaum)") {
+		t.Errorf("the blue bin should name both services:\n%s", text)
+	}
+	if strings.Contains(text, "Restmüll (") {
+		t.Errorf("residual waste has only one service and must not name it:\n%s", text)
+	}
+}
+
+// One service, chosen by the household: nothing to explain, so no name.
+func TestReminderStaysQuietWithOneChosenService(t *testing.T) {
+	text := sendOne(t, bsEnv(t, func(*store.SourceRow) {}, false))
+	if strings.Contains(text, "ALBA") || strings.Contains(text, "Cederbaum") {
+		t.Errorf("a single chosen service is not named:\n%s", text)
+	}
+}
+
+// "Weiß nicht" with one service delivering: the name is shown anyway, so the household learns it.
+func TestReminderNamesTheServiceWhenTheHouseholdIsUnsure(t *testing.T) {
+	text := sendOne(t, bsEnv(t, func(r *store.SourceRow) { r.Unsure = true }, false))
+	if !strings.Contains(text, "Papier (ALBA)") {
+		t.Errorf("an unsure household should see the service name:\n%s", text)
+	}
+}

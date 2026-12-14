@@ -42,10 +42,17 @@ func paramsJSON(m map[string]string) string {
 
 // groupDays turns pickup rows (sorted by day) into screen days. maxDays <= 0 means no limit.
 func groupDays(rows []store.ChatPickup, maxDays int) []screens.Day {
+	return groupDaysFor(rows, maxDays, 0)
+}
+
+// groupDaysFor is groupDays for a chat: lines of bins with a service choice (choice mask) name
+// their services when the household has both or doesn't know which one it has (PLAN.md §3.6).
+func groupDaysFor(rows []store.ChatPickup, maxDays, choice int) []screens.Day {
 	var days []screens.Day
 	for _, r := range rows {
 		ty, _ := waste.FromBit(r.TypeBit)
-		it := screens.Item{Type: ty, Label: r.RawLabel, Shifted: r.Shifted}
+		it := screens.Item{Type: ty, Label: r.RawLabel, Shifted: r.Shifted,
+			Operators: screens.OperatorsFor(r.Providers, r.Mode, choice&r.TypeBit != 0)}
 		if n := len(days); n > 0 && days[n-1].Date == r.Day {
 			days[n-1].Items = append(days[n-1].Items, it)
 			continue
@@ -61,7 +68,9 @@ func groupDays(rows []store.ChatPickup, maxDays int) []screens.Day {
 // nextPerBin keeps only the first collection of each bin and groups them by day, so a bin
 // that is collected later than the next few days is still listed. (Showing "the next 3
 // days" hid the paper bin for a real address: paper came on the 4th pickup day.)
-func nextPerBin(rows []store.ChatPickup) []screens.Day {
+func nextPerBin(rows []store.ChatPickup) []screens.Day { return nextPerBinFor(rows, 0) }
+
+func nextPerBinFor(rows []store.ChatPickup, choice int) []screens.Day {
 	seen := map[int]bool{}
 	var first []store.ChatPickup
 	for _, r := range rows {
@@ -70,7 +79,7 @@ func nextPerBin(rows []store.ChatPickup) []screens.Day {
 			first = append(first, r)
 		}
 	}
-	return groupDays(first, 0)
+	return groupDaysFor(first, 0, choice)
 }
 
 // perBin lists the first n dates of every bin.
@@ -99,7 +108,7 @@ func (b *Bot) pickups(ctx context.Context, chat store.Chat, days int) (today str
 func (b *Bot) homeScreen(ctx context.Context, chat store.Chat) screens.Screen {
 	today, rows := b.pickups(ctx, chat, 60)
 	var next *screens.Day
-	if d := groupDays(rows, 1); len(d) > 0 {
+	if d := groupDaysFor(rows, 1, b.choiceMask(chat.AreaID)); len(d) > 0 {
 		next = &d[0]
 	}
 	return screens.Home(chat.Lang, chat.AddressLabel, today, next, b.pausedUntilText(chat), chat.Type != "private")
@@ -140,12 +149,12 @@ func (b *Bot) onMenuCommand(ctx context.Context, chatID int64, private bool, whi
 		reply(b.homeScreen(ctx, chat))
 	case "next":
 		today, rows := b.pickups(ctx, chat, 90)
-		reply(screens.Next(chat.Lang, today, nextPerBin(rows)))
+		reply(screens.Next(chat.Lang, today, nextPerBinFor(rows, b.choiceMask(chat.AreaID))))
 	case "week":
 		today, rows := b.pickups(ctx, chat, 7)
-		reply(screens.Week(chat.Lang, today, groupDays(rows, 0)))
+		reply(screens.Week(chat.Lang, today, groupDaysFor(rows, 0, b.choiceMask(chat.AreaID))))
 	case "bins":
-		reply(b.binsScreen(chat))
+		reply(b.binsScreen(ctx, chat))
 	case "reminders":
 		reply(b.remindersScreen(ctx, chat))
 	case "settings":
@@ -162,12 +171,20 @@ func (b *Bot) onMenuCommand(ctx context.Context, chatID int64, private bool, whi
 	}
 }
 
-func (b *Bot) binsScreen(chat store.Chat) screens.Screen {
+// choiceMask is the bins of the chat's area that have a service choice.
+func (b *Bot) choiceMask(areaID string) int {
+	if area, ok := b.cov.ByID(areaID); ok {
+		return choiceMaskOf(area)
+	}
+	return 0
+}
+
+func (b *Bot) binsScreen(ctx context.Context, chat store.Chat) screens.Screen {
 	area, ok := b.cov.ByID(chat.AreaID)
 	if !ok {
 		return screens.NeedsSetup(chat.Lang)
 	}
-	return screens.Bins(chat.Lang, binChoices(area, chat.TypesMask))
+	return screens.Bins(chat.Lang, binChoices(area, chat.TypesMask, b.unclearMask(ctx, chat.ID)))
 }
 
 // onMenuCallback handles the "m:" buttons of the menu.
@@ -182,12 +199,12 @@ func (b *Bot) onMenuCallback(ctx context.Context, s src, data string) (toast str
 		edit(b.homeScreen(ctx, chat))
 	case data == screens.CbDatesDate:
 		today, rows := b.pickups(ctx, chat, 14)
-		edit(screens.Dates(chat.Lang, today, false, groupDays(rows, 0), nil))
+		edit(screens.Dates(chat.Lang, today, false, groupDaysFor(rows, 0, b.choiceMask(chat.AreaID)), nil))
 	case data == screens.CbDatesBin:
 		today, rows := b.pickups(ctx, chat, 200)
 		edit(screens.Dates(chat.Lang, today, true, nil, perBin(rows, 3)))
 	case data == screens.CbBins:
-		edit(b.binsScreen(chat))
+		edit(b.binsScreen(ctx, chat))
 	case data == screens.CbHelp:
 		if s.private {
 			edit(screens.Help(chat.Lang, true))
@@ -196,10 +213,10 @@ func (b *Bot) onMenuCallback(ctx context.Context, s src, data string) (toast str
 		}
 	case data == screens.CbNext:
 		today, rows := b.pickups(ctx, chat, 90)
-		edit(screens.Next(chat.Lang, today, nextPerBin(rows)))
+		edit(screens.Next(chat.Lang, today, nextPerBinFor(rows, b.choiceMask(chat.AreaID))))
 	case data == screens.CbWeek:
 		today, rows := b.pickups(ctx, chat, 7)
-		edit(screens.Week(chat.Lang, today, groupDays(rows, 0)))
+		edit(screens.Week(chat.Lang, today, groupDaysFor(rows, 0, b.choiceMask(chat.AreaID))))
 	case data == screens.CbReminders:
 		edit(b.remindersScreen(ctx, chat))
 	case data == screens.CbPause:
@@ -216,12 +233,18 @@ func (b *Bot) onMenuCallback(ctx context.Context, s src, data string) (toast str
 		if mask&areaMask(area) == 0 {
 			return i18n.T(chat.Lang, "toast_one_bin")
 		}
+		// A bin with a service choice that was left out at the setup has no service yet: the
+		// setup asks which one empties it (PLAN.md §3.6).
+		if mask&ty.Bit() != 0 && b.coveredMask(ctx, chat.ID)&ty.Bit() == 0 {
+			b.startSetup(ctx, s, s.msgID)
+			return i18n.T(chat.Lang, "toast_bin_needs_setup")
+		}
 		if err := b.store.SetTypesMask(ctx, chat.ID, mask); err != nil {
 			b.log.Error("cannot save bins", "err", err)
 			return ""
 		}
 		chat.TypesMask = mask
-		edit(b.binsScreen(chat))
+		edit(b.binsScreen(ctx, chat))
 		return i18n.T(chat.Lang, "toast_saved")
 	case data == screens.CbAddress:
 		b.startSetup(ctx, s, s.msgID)

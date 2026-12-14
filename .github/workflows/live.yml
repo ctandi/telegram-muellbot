@@ -1,0 +1,40 @@
+name: Nightly live tests
+
+# Talks to the real city websites, so we notice when a provider changes its page, stops
+# delivering something we rely on (PLAN.md §3.8), or blocks us. It is NOT part of the normal
+# CI run (that must work offline) and it never publishes anything.
+# A red run here means "look at the adapter", not "the bot is broken right now".
+on:
+  schedule:
+    - cron: "17 3 * * *" # 03:17 UTC, an unremarkable time
+    - cron: "43 4 * * 0" # Sundays: the slow ALBA test
+  workflow_dispatch: # "Run workflow" button in the Actions tab
+
+permissions:
+  contents: read
+
+jobs:
+  # aha, Hamburg and Cederbaum are fast and allow a few requests a night.
+  live:
+    if: github.event_name != 'schedule' || github.event.schedule == '17 3 * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      # -p 1: one provider at a time; -count=1: never use a cached result.
+      - run: go test -tags live -p 1 -count=1 ./internal/provider/aha ./internal/provider/srh ./internal/provider/cederbaum
+
+  # ALBA's robots.txt asks for 4 minutes between requests, so its test is slow and runs weekly.
+  live-alba:
+    if: github.event_name != 'schedule' || github.event.schedule == '43 4 * * 0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - run: go test -tags live -count=1 -timeout 35m ./internal/provider/alba

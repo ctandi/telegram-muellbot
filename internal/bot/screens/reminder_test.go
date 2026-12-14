@@ -3,6 +3,8 @@ package screens
 import (
 	"strings"
 	"testing"
+
+	"github.com/ctandi/telegram-muellbot/internal/waste"
 )
 
 func TestDayTokenRoundTripAndStaysSmall(t *testing.T) {
@@ -64,5 +66,32 @@ func TestPromptForMentionsTheAnswerer(t *testing.T) {
 	got := PromptFor("Bitte antworte 👇", 7, "<Anna>")
 	if !strings.Contains(got, `tg://user?id=7">&lt;Anna&gt;</a>`) {
 		t.Errorf("got %q", got)
+	}
+}
+
+func TestOperatorsAreNamedOnlyWhenNeeded(t *testing.T) {
+	alba, ced := []string{"alba_bs"}, []string{"cederbaum_bs"}
+	both := []string{"alba_bs", "cederbaum_bs"}
+	for name, tc := range map[string]struct {
+		providers []string
+		mode      int
+		choiceBin bool
+		want      string
+	}{
+		"single service, sure":      {alba, 0, true, ""},
+		"not a choice bin":          {both, 2, false, ""}, // residual waste never names the service
+		"both services one day":     {both, 0, true, "ALBA + Cederbaum"},
+		"household has both":        {ced, 2, true, "Cederbaum"},
+		"household does not know":   {alba, 1, true, "ALBA"},
+		"unknown provider id shown": {[]string{"zzz"}, 1, true, "zzz"},
+	} {
+		got := strings.Join(OperatorsFor(tc.providers, tc.mode, tc.choiceBin), " + ")
+		if got != tc.want {
+			t.Errorf("%s: got %q, want %q", name, got, tc.want)
+		}
+	}
+	it := Item{Type: waste.Paper, Operators: []string{"ALBA", "Cederbaum"}}
+	if got := ItemText("de", it); got != "🔵 Papier (ALBA + Cederbaum)" {
+		t.Errorf("ItemText = %q", got)
 	}
 }

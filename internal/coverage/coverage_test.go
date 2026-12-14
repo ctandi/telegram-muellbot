@@ -20,8 +20,8 @@ func mustLoad(t *testing.T) *Registry {
 func TestLoadRealRegistry(t *testing.T) {
 	r := mustLoad(t)
 	areas := r.Areas()
-	if len(areas) != 21 {
-		t.Fatalf("%d areas, want Hannover + 20 municipalities = 21", len(areas))
+	if len(areas) != 23 {
+		t.Fatalf("%d areas, want Hannover + 20 municipalities + Hamburg + Braunschweig = 23", len(areas))
 	}
 	zipRe := regexp.MustCompile(`^[0-9]{5}$`)
 	for _, a := range areas {
@@ -44,7 +44,8 @@ func TestLoadRealRegistry(t *testing.T) {
 				t.Errorf("%s: no %s bin", a.ID, typ.Key())
 			}
 		}
-		if a.ProviderParams["gemeinde"] == "" {
+		// Only the aha areas carry aha's municipality name; Hamburg and Braunschweig use other services.
+		if a.ID != "hamburg" && a.ID != "braunschweig" && a.ProviderParams["gemeinde"] == "" {
 			t.Errorf("%s: aha needs provider_params.gemeinde", a.ID)
 		}
 		if got, ok := r.ByID(a.ID); !ok || got.ID != a.ID {
@@ -80,8 +81,14 @@ func TestByZIP(t *testing.T) {
 	if len(got) != 2 || !ids["hannover"] || !ids["region-hannover-langenhagen"] {
 		t.Errorf("ByZIP(30179) = %v, want Hannover and Langenhagen", ids)
 	}
-	if got := r.ByZIP("20095"); got != nil {
-		t.Errorf("Hamburg is not covered yet, got %+v", got)
+	if got := r.ByZIP("20095"); len(got) != 1 || got[0].ID != "hamburg" {
+		t.Errorf("ByZIP(20095) = %+v, want Hamburg", got)
+	}
+	if got := r.ByZIP("38100"); len(got) != 1 || got[0].ID != "braunschweig" {
+		t.Errorf("ByZIP(38100) = %+v, want Braunschweig", got)
+	}
+	if got := r.ByZIP("80331"); got != nil {
+		t.Errorf("Munich is not covered, got %+v", got)
 	}
 	if got := r.ByZIP(""); got != nil {
 		t.Errorf("empty postal code gave %+v", got)
@@ -91,6 +98,9 @@ func TestByZIP(t *testing.T) {
 func TestPackagingOperators(t *testing.T) {
 	r := mustLoad(t)
 	for _, a := range r.Areas() {
+		if a.ID == "hamburg" || a.ID == "braunschweig" {
+			continue // own tests below: other services, not aha
+		}
 		for _, b := range a.Bins {
 			for _, o := range b.Options {
 				want := "aha"
@@ -105,12 +115,48 @@ func TestPackagingOperators(t *testing.T) {
 	}
 }
 
+// Hamburg has one service for everything; Braunschweig has two services for
+// the paper bin (ALBA and Cederbaum) and ALBA for the rest (PLAN.md §3.6/§3.7).
+func TestHamburgAndBraunschweigServices(t *testing.T) {
+	r := mustLoad(t)
+	byID := map[string]Area{}
+	for _, a := range r.Areas() {
+		byID[a.ID] = a
+	}
+	hh, ok := byID["hamburg"]
+	if !ok {
+		t.Fatal("no Hamburg area")
+	}
+	for _, b := range hh.Bins {
+		if len(b.Options) != 1 || b.Options[0].Source != "srh" {
+			t.Errorf("hamburg/%s: options %+v, want exactly one with source srh", b.Type.Key(), b.Options)
+		}
+	}
+	bs, ok := byID["braunschweig"]
+	if !ok {
+		t.Fatal("no Braunschweig area")
+	}
+	for _, b := range bs.Bins {
+		var sources []string
+		for _, o := range b.Options {
+			sources = append(sources, o.Source)
+		}
+		want := "alba_bs"
+		if b.Type == waste.Paper {
+			want = "alba_bs+cederbaum_bs"
+		}
+		if got := strings.Join(sources, "+"); got != want {
+			t.Errorf("braunschweig/%s: sources %q, want %q", b.Type.Key(), got, want)
+		}
+	}
+}
+
 func TestDefinitionsNeedNoZIPs(t *testing.T) {
 	areas, err := Definitions()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(areas) != 21 || len(areas[0].ZIPs) != 0 || len(areas[0].RegionalKeys) == 0 {
+	if len(areas) != 23 || len(areas[0].ZIPs) != 0 || len(areas[0].RegionalKeys) == 0 {
 		t.Errorf("unexpected definitions: %d areas, first %+v", len(areas), areas[0])
 	}
 }
