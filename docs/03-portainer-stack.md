@@ -28,7 +28,17 @@ Portainer can only pull an image that GitHub has built.
 2. The latest run for the `main` branch must show a **green check mark** (both jobs, `test` and `image`).
 3. Then click your profile picture → **Your profile** → **Packages**. You should see **telegram-muellbot**.
 
+## Shortcut: make the image public (then Steps 1 and 2 are not needed)
+
+The bot contains no secrets (the token lives only in Portainer), so the image may be public. Making the **repository** public does **not** make the **image** public: it is a separate setting.
+
+1. GitHub → your profile picture → **Your profile** → **Packages** → **telegram-muellbot**.
+2. **Package settings** (right side) → at the bottom **Danger Zone** → **Change visibility** → **Public** → type the package name to confirm.
+3. Skip Steps 1 and 2 below and go on with Step 3. Portainer can then pull the image without logging in.
+
 ## Step 1: create the GitHub token (download the image)
+
+Only needed while the image is private.
 
 GitHub's image registry doesn't support fine-grained tokens yet, so this one is a "classic" token.
 
