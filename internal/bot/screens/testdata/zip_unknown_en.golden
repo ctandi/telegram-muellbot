@@ -1,0 +1,25 @@
+{
+  "Text": "I'm sorry, I'm not active in 99999 yet.\n\nIf you like, I can note your city. I can't promise anything, though.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "🏙️ Request my city",
+          "callback_data": "cr:start"
+        }
+      ],
+      [
+        {
+          "text": "🔢 Other postcode",
+          "callback_data": "wiz:zip"
+        }
+      ],
+      [
+        {
+          "text": "✖️ Cancel",
+          "callback_data": "wiz:cancel"
+        }
+      ]
+    ]
+  }
+}

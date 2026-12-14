@@ -1,0 +1,31 @@
+{
+  "Text": "📍 Wo stehen deine Tonnen? Wähle deinen Abholplatz:",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "Abholplatz I",
+          "callback_data": "wiz:opt:8"
+        }
+      ],
+      [
+        {
+          "text": "Abholplatz J",
+          "callback_data": "wiz:opt:9"
+        }
+      ],
+      [
+        {
+          "text": "‹ Zurück",
+          "callback_data": "wiz:page:0"
+        }
+      ],
+      [
+        {
+          "text": "✖️ Abbrechen",
+          "callback_data": "wiz:cancel"
+        }
+      ]
+    ]
+  }
+}

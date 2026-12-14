@@ -48,8 +48,8 @@ func TestWelcomeEnglish(t *testing.T) { checkGolden(t, "welcome_en", Welcome("en
 func TestWelcomeInGroupHasNoButton(t *testing.T) {
 	checkGolden(t, "welcome_de_group", Welcome("de", false))
 }
-func TestHelpGerman(t *testing.T)  { checkGolden(t, "help_de", Help("de")) }
-func TestHelpEnglish(t *testing.T) { checkGolden(t, "help_en", Help("en")) }
+func TestHelpGerman(t *testing.T)  { checkGolden(t, "help_de", Help("de", false)) }
+func TestHelpEnglish(t *testing.T) { checkGolden(t, "help_en", Help("en", false)) }
 
 // Telegram rejects callback data longer than 64 bytes.
 func TestCallbackDataFitsTelegramLimit(t *testing.T) {
@@ -66,10 +66,10 @@ func TestCallbackDataFitsTelegramLimit(t *testing.T) {
 
 // The switch button must lead to the other language, never to the current one.
 func TestSwitchButtonLeadsToTheOtherLanguage(t *testing.T) {
-	if got := Welcome("de", true).Keyboard.InlineKeyboard[0][0].CallbackData; got != "set:lang:en" {
+	if got := Welcome("de", true).Keyboard.InlineKeyboard[1][0].CallbackData; got != "set:lang:en" {
 		t.Errorf("German welcome offers %q, want set:lang:en", got)
 	}
-	if got := Welcome("en", true).Keyboard.InlineKeyboard[0][0].CallbackData; got != "set:lang:de" {
+	if got := Welcome("en", true).Keyboard.InlineKeyboard[1][0].CallbackData; got != "set:lang:de" {
 		t.Errorf("English welcome offers %q, want set:lang:de", got)
 	}
 }

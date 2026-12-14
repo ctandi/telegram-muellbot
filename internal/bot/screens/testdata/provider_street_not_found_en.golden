@@ -1,0 +1,23 @@
+{
+  "Text": "I can't find this street at the waste company either.\n\nPlease check the postcode, or try a street nearby.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "✏️ Enter again",
+          "callback_data": "wiz:retype"
+        },
+        {
+          "text": "🔢 Other postcode",
+          "callback_data": "wiz:zip"
+        }
+      ],
+      [
+        {
+          "text": "✖️ Cancel",
+          "callback_data": "wiz:cancel"
+        }
+      ]
+    ]
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "Text": "🗑️ Which bins do you have?\nTap a bin to switch it on or off.\n\n🟡 Packaging (yellow bin): emptied by Remondis",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "✅ ⚫ General waste",
+          "callback_data": "wiz:bin:residual"
+        },
+        {
+          "text": "✅ 🟤 Organic waste",
+          "callback_data": "wiz:bin:bio"
+        }
+      ],
+      [
+        {
+          "text": "⬜ 🔵 Paper",
+          "callback_data": "wiz:bin:paper"
+        },
+        {
+          "text": "✅ 🟡 Packaging (yellow bin)",
+          "callback_data": "wiz:bin:packaging"
+        }
+      ],
+      [
+        {
+          "text": "Next »",
+          "callback_data": "wiz:binsdone"
+        }
+      ],
+      [
+        {
+          "text": "✖️ Cancel",
+          "callback_data": "wiz:cancel"
+        }
+      ]
+    ]
+  }
+}

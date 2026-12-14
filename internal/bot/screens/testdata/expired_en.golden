@@ -1,0 +1,13 @@
+{
+  "Text": "Expired – please start again.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "📍 Start again",
+          "callback_data": "wiz:start"
+        }
+      ]
+    ]
+  }
+}

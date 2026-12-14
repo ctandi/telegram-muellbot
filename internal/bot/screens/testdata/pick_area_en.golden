@@ -1,0 +1,25 @@
+{
+  "Text": "The postcode 30823 covers several places. Where do you live?",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "Garbsen",
+          "callback_data": "wiz:area:0"
+        }
+      ],
+      [
+        {
+          "text": "Seelze",
+          "callback_data": "wiz:area:1"
+        }
+      ],
+      [
+        {
+          "text": "✖️ Cancel",
+          "callback_data": "wiz:cancel"
+        }
+      ]
+    ]
+  }
+}

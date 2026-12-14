@@ -1,0 +1,19 @@
+{
+  "Text": "🏙️ What is the postcode of your place?\n\nThis is optional, you can skip it.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "Skip",
+          "callback_data": "cr:skip"
+        }
+      ],
+      [
+        {
+          "text": "✖️ Cancel",
+          "callback_data": "wiz:cancel"
+        }
+      ]
+    ]
+  }
+}

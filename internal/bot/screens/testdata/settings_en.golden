@@ -1,0 +1,57 @@
+{
+  "Text": "⚙️ Settings\n\nLanguage: English\n\nFollow up when nobody presses \"Rausgestellt\" (taken out):\nStop following up after:\n✅ No more reminders after that\n(meaning: after somebody pressed \"Rausgestellt\")",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "🌐 Language",
+          "callback_data": "s:lang"
+        }
+      ],
+      [
+        {
+          "text": "30 min",
+          "callback_data": "s:nag:30"
+        },
+        {
+          "text": "✅ 1 h",
+          "callback_data": "s:nag:60"
+        },
+        {
+          "text": "2 h",
+          "callback_data": "s:nag:120"
+        },
+        {
+          "text": "Off",
+          "callback_data": "s:nag:0"
+        }
+      ],
+      [
+        {
+          "text": "21:00",
+          "callback_data": "s:until:1260"
+        },
+        {
+          "text": "✅ 22:00",
+          "callback_data": "s:until:1320"
+        },
+        {
+          "text": "23:00",
+          "callback_data": "s:until:1380"
+        }
+      ],
+      [
+        {
+          "text": "✅ No more reminders after that",
+          "callback_data": "s:skip"
+        }
+      ],
+      [
+        {
+          "text": "« Back",
+          "callback_data": "m:home"
+        }
+      ]
+    ]
+  }
+}

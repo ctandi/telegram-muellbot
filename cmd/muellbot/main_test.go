@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"github.com/ctandi/telegram-muellbot/internal/coverage"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -112,5 +113,52 @@ func TestVersionAndUnknownCommand(t *testing.T) {
 	}
 	if code := run([]string{"dance"}, env(nil), &out, &errOut); code != 2 || !strings.Contains(errOut.String(), "dance") {
 		t.Errorf("unknown command: code %d, stderr %q", code, errOut.String())
+	}
+}
+
+// Every data source named in coverage.toml must be a provider the program really has,
+// otherwise a user in that area would fail halfway through the setup.
+func TestEveryCoverageSourceIsAProvider(t *testing.T) {
+	cov, err := coverage.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	providers := newProviders(nil)
+	for _, a := range cov.Areas() {
+		for _, bin := range a.Bins {
+			for _, o := range bin.Options {
+				if _, ok := providers[o.Source]; !ok {
+					t.Errorf("area %s: bin %s names the unknown source %q", a.ID, bin.Type.Key(), o.Source)
+				}
+			}
+		}
+	}
+}
+
+func TestSeedCommandCreatesAndRemovesFakeChats(t *testing.T) {
+	db := filepath.Join(t.TempDir(), "seed.db")
+	var out, errOut bytes.Buffer
+	if code := run([]string{"seed", "--chats", "50", "--db", db}, env(nil), &out, &errOut); code != 0 {
+		t.Fatalf("seed: code %d, stderr %q", code, errOut.String())
+	}
+	st, err := store.Open(context.Background(), db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, _ := st.CountChats(context.Background())
+	st.Close()
+	if c.Private != 50 {
+		t.Fatalf("chats after seed = %+v", c)
+	}
+	if code := run([]string{"seed", "--clean", "--db", db}, env(nil), &out, &errOut); code != 0 {
+		t.Fatalf("clean: code %d, stderr %q", code, errOut.String())
+	}
+	st, _ = store.Open(context.Background(), db)
+	defer st.Close()
+	if c, _ := st.CountChats(context.Background()); c.Total != 0 {
+		t.Errorf("chats after clean = %+v", c)
+	}
+	if code := run([]string{"seed", "--chats", "0", "--db", db}, env(nil), &out, &errOut); code != 2 {
+		t.Errorf("--chats 0: code %d, want 2", code)
 	}
 }

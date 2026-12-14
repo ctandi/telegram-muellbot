@@ -1,0 +1,45 @@
+{
+  "Text": "⏰ Deine Erinnerungen\n\n1. Am Vortag, 15–16 Uhr · alle Tonnen\n2. Am Abholtag, 6–7 Uhr · ⚫ 🟡\n\nIch melde mich immer irgendwann innerhalb des Zeitfensters.\n\n⏸️ Pausiert bis auf Weiteres",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "➕ Neue Erinnerung",
+          "callback_data": "rem:new"
+        }
+      ],
+      [
+        {
+          "text": "✏️ 1",
+          "callback_data": "rem:edit:1"
+        },
+        {
+          "text": "🗑️ 1",
+          "callback_data": "rem:del:1"
+        }
+      ],
+      [
+        {
+          "text": "✏️ 2",
+          "callback_data": "rem:edit:2"
+        },
+        {
+          "text": "🗑️ 2",
+          "callback_data": "rem:del:2"
+        }
+      ],
+      [
+        {
+          "text": "▶️ Fortsetzen",
+          "callback_data": "pause:resume"
+        }
+      ],
+      [
+        {
+          "text": "« Zurück",
+          "callback_data": "m:home"
+        }
+      ]
+    ]
+  }
+}

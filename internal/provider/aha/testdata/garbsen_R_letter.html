@@ -1,0 +1,332 @@
+<div id="kalendertarget"></div>
+    <h2>
+        Abfuhrkalender
+    </h2>
+    <form action="#kalendertarget" method="POST" name="abfuhrkalender" id="abfuhrkalender">
+        <div class="form-text">
+            <label form="gemeinde">Gemeinde:</label>
+            <select name="gemeinde" id="gemeinde" onchange="this.form.submit()" class="form-control">
+                
+                    <option value="Barsinghausen" 
+                        >Barsinghausen</option>
+                
+                    <option value="Burgdorf" 
+                        >Burgdorf</option>
+                
+                    <option value="Burgwedel" 
+                        >Burgwedel</option>
+                
+                    <option value="Garbsen" selected="selected"
+                        >Garbsen</option>
+                
+                    <option value="Gehrden" 
+                        >Gehrden</option>
+                
+                    <option value="Hannover" 
+                        >Hannover</option>
+                
+                    <option value="Hemmingen" 
+                        >Hemmingen</option>
+                
+                    <option value="Isernhagen" 
+                        >Isernhagen</option>
+                
+                    <option value="Laatzen" 
+                        >Laatzen</option>
+                
+                    <option value="Langenhagen" 
+                        >Langenhagen</option>
+                
+                    <option value="Lehrte" 
+                        >Lehrte</option>
+                
+                    <option value="Neustadt a. Rbge." 
+                        >Neustadt a. Rbge.</option>
+                
+                    <option value="Pattensen" 
+                        >Pattensen</option>
+                
+                    <option value="Ronnenberg" 
+                        >Ronnenberg</option>
+                
+                    <option value="Seelze" 
+                        >Seelze</option>
+                
+                    <option value="Sehnde" 
+                        >Sehnde</option>
+                
+                    <option value="Springe" 
+                        >Springe</option>
+                
+                    <option value="Uetze" 
+                        >Uetze</option>
+                
+                    <option value="Wedemark" 
+                        >Wedemark</option>
+                
+                    <option value="Wennigsen" 
+                        >Wennigsen</option>
+                
+                    <option value="Wunstorf" 
+                        >Wunstorf</option>
+                
+            </select>
+            <input type="hidden" name="aktuelle_gemeinde" value="Garbsen">
+        </div>
+        
+
+
+        <div class="form-text mt-3">
+            <label class="d-block">Anfangsbuchstabe Ihrer Straße:</label>
+
+                <input type="hidden" name="von" id="von" value="R">
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('A')">A</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('B')">B</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('C')">C</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('D')">D</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('E')">E</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('F')">F</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('G')">G</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('H')">H</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('I')">I</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('J')">J</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('K')">K</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('L')">L</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('M')">M</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('N')">N</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('O')">O</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('P')">P</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('Q')">Q</a>
+                        
+                
+                    
+                            <a class="btn btn-secondary me-2 mb-2" onclick="submitFormWithExtraValue('R')">R</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('S')">S</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('T')">T</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('U')">U</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('V')">V</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('W')">W</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('X')">X</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('Y')">Y</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('Z')">Z</a>
+                        
+                
+        </div>
+        <script>
+            function submitFormWithExtraValue(wert) {
+                // Setze den Wert des versteckten Feldes
+                document.getElementById('von').value = wert;
+
+                // Sende das Formular ab
+                document.getElementById('abfuhrkalender').submit();
+            }
+        </script>
+        <div class="form-text mt-3">
+            <label for="strasse">Straße:</label>
+            <select name="strasse" id="strasse" class="form-control">
+                
+                    <option value='64058@Rahlfsweg / Berenbostel@Berenbostel' 
+                        >Rahlfsweg / Berenbostel</option>
+                
+                    <option value='64076@Raiffeisenstr. / Berenbostel@Berenbostel' 
+                        >Raiffeisenstr. / Berenbostel</option>
+                
+                    <option value='64822@Rapsweg / Osterwald Ue@Osterwald Ue' 
+                        >Rapsweg / Osterwald Ue</option>
+                
+                    <option value='64383@Rathausplatz / Garbsen-Mitte@Garbsen-Mitte' 
+                        >Rathausplatz / Garbsen-Mitte</option>
+                
+                    <option value='64077@Rehbockstr. / Berenbostel@Berenbostel' 
+                        >Rehbockstr. / Berenbostel</option>
+                
+                    <option value='64319@Rehkamp / Havelse@Havelse' 
+                        >Rehkamp / Havelse</option>
+                
+                    <option value='64223@Rehre / Alt-Garbsen@Alt-Garbsen' 
+                        >Rehre / Alt-Garbsen</option>
+                
+                    <option value='64395@Resser Str. / Heitlingen@Heitlingen' 
+                        >Resser Str. / Heitlingen</option>
+                
+                    <option value='64320@Ricklinger Stadtweg / Havelse@Havelse' 
+                        >Ricklinger Stadtweg / Havelse</option>
+                
+                    <option value='64268@Rigelhof / Auf Der Horst@Auf Der Horst' 
+                        >Rigelhof / Auf Der Horst</option>
+                
+                    <option value='64476@Ringstr. / Osterwald Oe@Osterwald Oe' 
+                        >Ringstr. / Osterwald Oe</option>
+                
+                    <option value='64524@Ritterspornweg / Osterwald Ue@Osterwald Ue' 
+                        >Ritterspornweg / Osterwald Ue</option>
+                
+                    <option value='64024@Robert-Hesse-Str. / Berenbostel@Berenbostel' 
+                        >Robert-Hesse-Str. / Berenbostel</option>
+                
+                    <option value='64477@Robert-Koch-Str. / Osterwald Oe@Osterwald Oe' 
+                        >Robert-Koch-Str. / Osterwald Oe</option>
+                
+                    <option value='64565@Robinstr. / Schloß Ricklingen@Schloß Ricklingen' 
+                        >Robinstr. / Schloß Ricklingen</option>
+                
+                    <option value='64224@Röddinger Str. / Alt-Garbsen@Alt-Garbsen' 
+                        >Röddinger Str. / Alt-Garbsen</option>
+                
+                    <option value='64566@Rodenstr. / Schloß Ricklingen@Schloß Ricklingen' 
+                        >Rodenstr. / Schloß Ricklingen</option>
+                
+                    <option value='64805@Roggenkamp / Meyenfeld@Meyenfeld' 
+                        >Roggenkamp / Meyenfeld</option>
+                
+                    <option value='64819@Röhrsgasse / Osterwald Oe@Osterwald Oe' 
+                        >Röhrsgasse / Osterwald Oe</option>
+                
+                    <option value='64442@Röntgenstr. / Meyenfeld@Meyenfeld' 
+                        >Röntgenstr. / Meyenfeld</option>
+                
+                    <option value='64078@Rosenstr. / Berenbostel@Berenbostel' 
+                        >Rosenstr. / Berenbostel</option>
+                
+                    <option value='64225@Rostocker Str. / Alt-Garbsen@Alt-Garbsen' 
+                        >Rostocker Str. / Alt-Garbsen</option>
+                
+                    <option value='64079@Rote Reihe / Berenbostel@Berenbostel' 
+                        >Rote Reihe / Berenbostel</option>
+                
+                    <option value='64371@Rotkäppchenweg / Garbsen-Mitte@Garbsen-Mitte' 
+                        >Rotkäppchenweg / Garbsen-Mitte</option>
+                
+                    <option value='64372@Rübezahlhof / Garbsen-Mitte@Garbsen-Mitte' 
+                        >Rübezahlhof / Garbsen-Mitte</option>
+                
+                    <option value='64080@Rudolf-Harbig-Weg / Berenbostel@Berenbostel' 
+                        >Rudolf-Harbig-Weg / Berenbostel</option>
+                
+                    <option value='64808@Rudolf-Wittrock-Str. / Havelse@Havelse' 
+                        >Rudolf-Wittrock-Str. / Havelse</option>
+                
+                    <option value='64081@Rudolfstr. / Berenbostel@Berenbostel' 
+                        >Rudolfstr. / Berenbostel</option>
+                
+                    <option value='64321@Runde Str. / Havelse@Havelse' 
+                        >Runde Str. / Havelse</option>
+                
+            </select>
+        </div>
+        <div class="row mt-3">
+            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                <div class="form-text">
+                    <label for="hausnr">Hausnummer:</label>
+                    <input name="hausnr" id="hausnr" type="text" value="" required="required" class="form-control" />
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                <div class="form-text">
+                    <label for="hausnraddon">Hausnummerzusatz (z.B. "b"):</label>
+                    <input name="hausnraddon" id="hausnraddon" type="text" value="" class="form-control" />
+                </div>
+            </div>
+        </div>
+        <div class="form-text mt-3">
+            
+                    
+                            <p></p>
+                        
+
+                
+        </div>
+        <div class="mt-4">
+            <button class='btnsuchen btn btn-primary mr-3 mb-2' type='submit' name='anzeigen' value='Suchen'>Termine anzeigen</button>
+            
+        </div>
+    </form>
+        <div id="suchergebnistarget"></div>
+        
+        
+        
+        
+
+    </div>
+
+</div>
+
+
+<div id="c4738" class="container frame frame-default frame-type-text layout-0"><p><strong>6 Uhr:</strong> Bitte stellen Sie Ihre <strong>Altpapiertonne</strong> und Ihre <strong>Gelbe Tonne für Leichtverpackungen</strong> am Abholtag bis morgens um 6 Uhr am Fahrbahnrand bereit.</p><p>&nbsp;</p></div>
+
+
+		

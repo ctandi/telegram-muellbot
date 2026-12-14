@@ -1,0 +1,13 @@
+{
+  "Text": "🏙️ Welche Stadt oder Gemeinde wünschst du dir?",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "✖️ Abbrechen",
+          "callback_data": "wiz:cancel"
+        }
+      ]
+    ]
+  }
+}

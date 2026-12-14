@@ -1,0 +1,23 @@
+{
+  "Text": "Auch beim Entsorger finde ich diese Straße nicht.\n\nPrüfe bitte die Postleitzahl oder versuche es mit einer Straße in der Nähe.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "✏️ Neu eingeben",
+          "callback_data": "wiz:retype"
+        },
+        {
+          "text": "🔢 Andere PLZ",
+          "callback_data": "wiz:zip"
+        }
+      ],
+      [
+        {
+          "text": "✖️ Abbrechen",
+          "callback_data": "wiz:cancel"
+        }
+      ]
+    ]
+  }
+}

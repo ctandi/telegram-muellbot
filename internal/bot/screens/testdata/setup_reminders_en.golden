@@ -1,0 +1,43 @@
+{
+  "Text": "⏰ When should I remind you?\nYou can choose several time windows. I message you at some point inside the window.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "✅ 🌆 Evening before 18–19",
+          "callback_data": "wiz:preset:0"
+        }
+      ],
+      [
+        {
+          "text": "⬜ 🏠 Day before 15–16",
+          "callback_data": "wiz:preset:1"
+        }
+      ],
+      [
+        {
+          "text": "⬜ 🌅 Morning 6–7",
+          "callback_data": "wiz:preset:2"
+        }
+      ],
+      [
+        {
+          "text": "⚙️ Other time window",
+          "callback_data": "wiz:remother"
+        }
+      ],
+      [
+        {
+          "text": "Next »",
+          "callback_data": "wiz:remdone"
+        }
+      ],
+      [
+        {
+          "text": "✖️ Cancel",
+          "callback_data": "wiz:cancel"
+        }
+      ]
+    ]
+  }
+}

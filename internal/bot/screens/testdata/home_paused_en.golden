@@ -1,0 +1,43 @@
+{
+  "Text": "🗑️ Tonnen-Ticker · Trammplatz 2, Hannover\nNext pickup: Today (Mon, 14.01.) ⚫ General waste · 🟡 Packaging (yellow bin) (moved)\n⏸️ Paused until 28.12.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "📅 Dates",
+          "callback_data": "m:dates:date"
+        },
+        {
+          "text": "⏰ Reminders",
+          "callback_data": "m:rem"
+        }
+      ],
+      [
+        {
+          "text": "🗑️ Bins",
+          "callback_data": "m:bins"
+        },
+        {
+          "text": "📍 Address",
+          "callback_data": "m:addr"
+        }
+      ],
+      [
+        {
+          "text": "▶️ Resume",
+          "callback_data": "pause:resume"
+        },
+        {
+          "text": "⚙️ Settings",
+          "callback_data": "m:settings"
+        }
+      ],
+      [
+        {
+          "text": "❓ Help",
+          "callback_data": "m:help"
+        }
+      ]
+    ]
+  }
+}

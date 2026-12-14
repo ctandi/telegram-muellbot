@@ -1,0 +1,25 @@
+{
+  "Text": "🔍 Found in the waste company's list – did you mean:",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "Lister Meile",
+          "callback_data": "wiz:psug:0"
+        }
+      ],
+      [
+        {
+          "text": "✏️ Enter again",
+          "callback_data": "wiz:retype"
+        }
+      ],
+      [
+        {
+          "text": "✖️ Cancel",
+          "callback_data": "wiz:cancel"
+        }
+      ]
+    ]
+  }
+}

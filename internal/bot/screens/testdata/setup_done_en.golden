@@ -1,0 +1,13 @@
+{
+  "Text": "🎉 All set! I now know the pickup dates for Trammplatz 2, Hannover and will remind you in your time windows.\n\nYou can change everything in the menu.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "🏠 Menu",
+          "callback_data": "m:home"
+        }
+      ]
+    ]
+  }
+}

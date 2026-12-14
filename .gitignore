@@ -20,3 +20,6 @@ dist/
 
 # Local test stack: contains the TEST bot token
 docker-compose.test.yml
+
+# Downloaded source data of `make coverage-data` (55 MB, rebuilt on demand)
+.cache/

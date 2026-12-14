@@ -5,6 +5,7 @@
 //	muellbot               start the bot (this is what the Docker container runs)
 //	muellbot healthcheck   exit 0 if the running bot is healthy, 1 if not (used by Docker)
 //	muellbot version       print the version
+//	muellbot seed          fill the database with fake chats for load tests (see seed.go)
 package main
 
 import (
@@ -15,14 +16,23 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"sync"
 	"syscall"
 	"time"
 
 	"github.com/ctandi/telegram-muellbot/internal/bot"
 	"github.com/ctandi/telegram-muellbot/internal/config"
+	"github.com/ctandi/telegram-muellbot/internal/coverage"
 	"github.com/ctandi/telegram-muellbot/internal/health"
+	"github.com/ctandi/telegram-muellbot/internal/housekeeping"
+	"github.com/ctandi/telegram-muellbot/internal/provider"
+	"github.com/ctandi/telegram-muellbot/internal/provider/aha"
+	"github.com/ctandi/telegram-muellbot/internal/refresher"
+	"github.com/ctandi/telegram-muellbot/internal/scheduler"
+	"github.com/ctandi/telegram-muellbot/internal/sender"
 	"github.com/ctandi/telegram-muellbot/internal/store"
+	"github.com/ctandi/telegram-muellbot/internal/streets"
 	"github.com/ctandi/telegram-muellbot/internal/web"
 )
 
@@ -42,8 +52,10 @@ func run(args []string, lookup config.Lookup, stdout, stderr io.Writer) int {
 		case "version":
 			fmt.Fprintln(stdout, version)
 			return 0
+		case "seed":
+			return seed(args[1:], lookup, stdout, stderr)
 		default:
-			fmt.Fprintf(stderr, "unknown command %q (use: healthcheck, version, or no argument to start the bot)\n", args[0])
+			fmt.Fprintf(stderr, "unknown command %q (use: healthcheck, version, seed, or no argument to start the bot)\n", args[0])
 			return 2
 		}
 	}
@@ -80,10 +92,58 @@ func serve(lookup config.Lookup, stdout, stderr io.Writer) int {
 	}
 	hl := health.New(time.Now)
 
-	b, err := bot.New(cfg.TelegramToken, st, hl, log, cfg.DefaultTZ, bot.Options{})
+	// The supported areas and the street index are embedded in the program; a broken file
+	// is a build mistake, so fail right at the start.
+	cov, err := coverage.Load()
+	if err != nil {
+		log.Error("cannot load the coverage registry", "err", err)
+		return 1
+	}
+	idx, err := streets.Load()
+	if err != nil {
+		log.Error("cannot load the street index", "err", err)
+		return 1
+	}
+	providers := newProviders(st)
+	var ref *refresher.Refresher // created below; the bot only calls it later, when a user finishes setup
+
+	b, err := bot.New(cfg.TelegramToken, st, hl, log, cfg.DefaultTZ, bot.Options{
+		Coverage: cov, Streets: idx, Providers: providers,
+		OnNewSchedule: func(ctx context.Context, key string) {
+			if err := ref.Replan(ctx, key); err != nil {
+				log.Warn("cannot plan the next refresh", "err", "database")
+			}
+		},
+	})
 	if err != nil {
 		log.Error("cannot create the bot", "err", err)
 		return 1
+	}
+
+	// The send queue: menus and wizard steps (people waiting) go before mass reminders, Telegram's
+	// rate limits are respected, and a chat that blocked the bot is switched off (PLAN.md §4.5, §6).
+	snd := sender.New(b.API(), sender.Options{
+		Loc: loc,
+		OnForbidden: func(chatID int64) {
+			if err := st.DeactivateChat(ctx, chatID); err != nil {
+				log.Warn("cannot deactivate a chat", "err", "database")
+			}
+			log.Debug("chat cannot be reached any more", "chat", chatID)
+		},
+		OnCount: func(key string) {
+			if err := st.AddStat(context.Background(), time.Now().In(loc).Format("2006-01-02"), key, 1); err != nil {
+				log.Warn("cannot count", "key", key, "err", "database")
+			}
+		},
+	})
+	b.UseSender(snd)
+	sched := scheduler.New(scheduler.Deps{Store: st, Out: snd, Log: log, Loc: loc, Beat: hl.Tick})
+	// Keeps the stored pickup dates fresh, spread out over days so the city websites are never hammered.
+	ref = refresher.New(refresher.Deps{Store: st, Providers: providers, Log: log, Loc: loc})
+	housekeepingDeps := housekeeping.Deps{
+		Store: st, Log: log, Loc: loc, Keep: 7,
+		// Backups sit next to the database, so they live in the same dataset (and its ZFS snapshots).
+		BackupDir: filepath.Join(filepath.Dir(cfg.DBPath), "backups"),
 	}
 
 	log.Info("starting", "version", version, "db", cfg.DBPath, "web", cfg.WebAddr)
@@ -102,9 +162,27 @@ func serve(lookup config.Lookup, stdout, stderr io.Writer) int {
 	}()
 
 	wg.Add(1)
-	go func() { // stand-in for the scheduler of milestone M2: a heartbeat for the health check
+	go func() { // the send queue: ends when runCtx is cancelled, after the messages in flight
 		defer wg.Done()
-		heartbeat(runCtx, hl)
+		snd.Run(runCtx)
+	}()
+
+	wg.Add(1)
+	go func() { // the reminder scheduler; its steps are also the health check's heartbeat
+		defer wg.Done()
+		sched.Run(runCtx)
+	}()
+
+	wg.Add(1)
+	go func() { // refreshes pickup dates in the background (night window, per-city limits)
+		defer wg.Done()
+		ref.Run(runCtx)
+	}()
+
+	wg.Add(1)
+	go func() { // nightly cleanup and backup
+		defer wg.Done()
+		housekeeping.Run(runCtx, housekeepingDeps)
 	}()
 
 	if cfg.WebAddr != "" {
@@ -130,22 +208,6 @@ func serve(lookup config.Lookup, stdout, stderr io.Writer) int {
 	log.Info("shutting down")
 	wg.Wait()
 	return exit
-}
-
-// heartbeat tells the health check that the scheduler loop is alive. In
-// milestone M2 the real scheduler takes over this job.
-func heartbeat(ctx context.Context, hl *health.Health) {
-	hl.Tick()
-	t := time.NewTicker(30 * time.Second)
-	defer t.Stop()
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case <-t.C:
-			hl.Tick()
-		}
-	}
 }
 
 // healthcheck is what Docker runs every 30 seconds (see the HEALTHCHECK line in the
@@ -187,4 +249,13 @@ func healthcheck(lookup config.Lookup, stderr io.Writer) int {
 		return 1
 	}
 	return 0
+}
+
+// newProviders creates every city adapter, by provider ID. New providers (M5) are added here.
+// A test checks that each data source named in the coverage registry exists in this list.
+func newProviders(cache provider.StreetCache) map[string]provider.Provider {
+	return map[string]provider.Provider{
+		// The database keeps aha's street lists between restarts (table street_cache).
+		aha.ProviderID: aha.New(aha.Options{Cache: cache}),
+	}
 }

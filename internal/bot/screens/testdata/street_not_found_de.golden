@@ -1,0 +1,29 @@
+{
+  "Text": "Die Straße habe ich in 30159 nicht gefunden.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "✏️ Neu eingeben",
+          "callback_data": "wiz:retype"
+        }
+      ],
+      [
+        {
+          "text": "🔢 Andere PLZ",
+          "callback_data": "wiz:zip"
+        },
+        {
+          "text": "🤷 Trotzdem suchen",
+          "callback_data": "wiz:search"
+        }
+      ],
+      [
+        {
+          "text": "✖️ Abbrechen",
+          "callback_data": "wiz:cancel"
+        }
+      ]
+    ]
+  }
+}

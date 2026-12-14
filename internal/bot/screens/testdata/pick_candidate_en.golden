@@ -1,0 +1,25 @@
+{
+  "Text": "I found several matching addresses. Which one is yours?",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "Zabelweg 1 (Ost)",
+          "callback_data": "wiz:cand:0"
+        }
+      ],
+      [
+        {
+          "text": "Zabelweg 1 (West)",
+          "callback_data": "wiz:cand:1"
+        }
+      ],
+      [
+        {
+          "text": "✖️ Cancel",
+          "callback_data": "wiz:cancel"
+        }
+      ]
+    ]
+  }
+}

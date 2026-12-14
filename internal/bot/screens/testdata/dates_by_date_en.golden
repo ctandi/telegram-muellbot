@@ -1,0 +1,29 @@
+{
+  "Text": "📅 The next 14 days\n\nToday (Mon, 14.01.)\n⚫ General waste · 🟡 Packaging (yellow bin) (moved)\n\nTomorrow (Tue, 15.01.)\n🟤 Organic waste\n\nIn 3 days (Thu, 17.01.)\n🔵 Paper · 🗑️ Sperrmüll\n\nWed, 30.01.\n⚫ General waste",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "By bin",
+          "callback_data": "m:dates:bin"
+        }
+      ],
+      [
+        {
+          "text": "⏭️ Next pickups",
+          "callback_data": "m:next"
+        },
+        {
+          "text": "📆 Next 7 days",
+          "callback_data": "m:week"
+        }
+      ],
+      [
+        {
+          "text": "« Back",
+          "callback_data": "m:home"
+        }
+      ]
+    ]
+  }
+}

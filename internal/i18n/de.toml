@@ -2,22 +2,251 @@
 # Nur einfache Zeilen der Form  schluessel = "Text"  verwenden, keine verschachtelten Tabellen.
 # Platzhalter stehen in geschweiften Klammern, z. B. {name}.
 
-welcome_text = """👋 Hallo! Ich bin Tonnen-Ticker. Ich erinnere dich rechtzeitig, wann welche Tonne an die Straße muss.
-
-Ich bin noch im Aufbau: Bald kannst du hier deine Adresse einrichten und deine Erinnerungen auswählen. Bis dahin kannst du schon einmal die Sprache wählen."""
+# ---- Begrüßung, Hilfe, Befehle --------------------------------------------
+welcome_text = """👋 Hallo! Ich bin Tonnen-Ticker. Ich erinnere dich rechtzeitig, wann welche Tonne an die Straße muss."""
+welcome_group_note = "In Gruppen folgt die Einrichtung bald. Schreib mir solange privat, um deine Adresse einzurichten."
+welcome_back = "👋 Schön, dass du wieder da bist! Hier ist dein Menü."
 
 help_text = """🗑️ Tonnen-Ticker
 
 Ich erinnere dich an die Müllabfuhr.
 
 Befehle:
-/start – Begrüßung und Sprache
-/help – diese Hilfe
+/start – Einrichtung oder Menü
+/menue – Menü
+/naechste – nächste Abholungen
+/woche – die nächsten 7 Tage
+/erinnerungen – Erinnerungen verwalten
+/tonnen – Tonnen auswählen
+/pause – Erinnerungen pausieren
+/fortsetzen – Pause beenden
+/einstellungen – Einstellungen
+/adresse – Adresse ändern
+/hilfe – diese Hilfe
 
-Weitere Funktionen (Adresse, Erinnerungen, Termine) folgen bald."""
+Die englischen Namen (z. B. /help) funktionieren auch.
+
+Deine Stadt fehlt? Tippe auf „Stadt wünschen“.
+
+Straßendaten © OpenStreetMap-Mitwirkende, ODbL, via OpenPLZ."""
 
 button_switch_lang = "🇬🇧 English"
 toast_lang_changed = "Sprache: Deutsch ✓"
 
-cmd_start = "Begrüßung und Sprache"
+cmd_start = "Einrichtung oder Menü"
 cmd_help = "Hilfe anzeigen"
+cmd_menu = "Menü öffnen"
+cmd_next = "Nächste Abholungen"
+cmd_week = "Die nächsten 7 Tage"
+cmd_bins = "Tonnen auswählen"
+cmd_address = "Adresse ändern"
+
+bot_description = "Ich erinnere dich rechtzeitig, wann welche Tonne an die Straße muss. Tippe auf „Start“, um deine Adresse einzurichten."
+bot_short_description = "Erinnerungen an die Müllabfuhr"
+
+# ---- Allgemeine Buttons ---------------------------------------------------
+btn_cancel = "✖️ Abbrechen"
+btn_back = "« Zurück"
+btn_continue = "Weiter »"
+btn_menu = "🏠 Menü"
+btn_retry = "🔄 Nochmal versuchen"
+btn_retype = "✏️ Neu eingeben"
+btn_other_zip = "🔢 Andere PLZ"
+btn_not_listed = "🤷 Nicht dabei"
+btn_search_anyway = "🤷 Trotzdem suchen"
+btn_yes_ok = "✅ Ja, passt"
+btn_change = "✏️ Ändern"
+btn_wish_city = "🏙️ Stadt wünschen"
+btn_skip = "Überspringen"
+btn_restart = "📍 Neu starten"
+btn_setup = "📍 Adresse einrichten"
+btn_dates = "📅 Termine"
+btn_bins = "🗑️ Tonnen"
+btn_address = "📍 Adresse"
+btn_language = "🌐 Sprache"
+btn_by_date = "Nach Datum"
+btn_by_bin = "Nach Tonne"
+btn_page_prev = "‹ Zurück"
+btn_page_next = "Weiter ›"
+
+# ---- Einrichtung ----------------------------------------------------------
+ask_zip = """📍 Wie lautet deine Postleitzahl?
+
+Schreib mir die 5 Ziffern, zum Beispiel 30159."""
+zip_invalid = "Das sieht nicht nach einer Postleitzahl aus. Bitte schreib genau 5 Ziffern, zum Beispiel 30159."
+zip_unknown = """Hier bin ich mit {zip} leider noch nicht unterwegs.
+
+Wenn du möchtest, merke ich mir deine Stadt. Ich kann aber nichts versprechen."""
+pick_area = "Die Postleitzahl {zip} gehört zu mehreren Orten. Wo wohnst du?"
+pick_bins = """🗑️ Welche Tonnen hast du?
+Tippe auf eine Tonne, um sie an- oder auszuschalten."""
+bins_operator_line = "{emoji} {name}: geleert von {operator}"
+ask_address = """🏠 Wie lautet deine Adresse in {area} ({zip})?
+
+Straße und Hausnummer in einer Nachricht, zum Beispiel: Musterstraße 12a
+Kleine Tippfehler sind kein Problem."""
+ask_number = """Welche Hausnummer hast du in der {street}?
+
+Zum Beispiel: 12 oder 12a"""
+suggest_title = "🔍 Meintest du:"
+suggest_none = "Die Straße habe ich in {zip} nicht gefunden."
+suggest_zip_note = "(Postleitzahl in Klammern)"
+provider_search_title = "🔍 In der Liste des Entsorgers gefunden – meintest du:"
+provider_search_none = """Auch beim Entsorger finde ich diese Straße nicht.
+
+Prüfe bitte die Postleitzahl oder versuche es mit einer Straße in der Nähe."""
+resolving = "⏳ Ich frage die Termine ab …"
+address_not_found = """Diese Adresse kenne ich beim Entsorger nicht. Vielleicht gibt es die Hausnummer nicht.
+
+Bitte gib sie noch einmal ein."""
+pick_candidate = "Ich habe mehrere passende Adressen gefunden. Welche ist deine?"
+pick_option = "Bitte wähle:"
+step_ladeort = "📍 Wo stehen deine Tonnen? Wähle deinen Abholplatz:"
+confirm_title = """📍 {address}
+
+Die nächsten Abholungen:"""
+confirm_empty = "Ich habe für diese Adresse noch keine Termine gefunden."
+confirm_question = "Stimmt das?"
+setup_done = """🎉 Fertig! Ich kenne jetzt deine Termine für {address} und erinnere dich zu deinen Zeitfenstern.
+
+Im Menü kannst du alles ändern."""
+setup_error = """😕 Das hat gerade nicht geklappt. Der Entsorger antwortet nicht richtig.
+
+Bitte versuche es gleich noch einmal."""
+session_expired = "Abgelaufen – bitte neu starten."
+toast_expired = "Abgelaufen – bitte neu starten"
+toast_no_session = "Das ist nicht mehr aktuell"
+
+prompt_zip = "Deine Postleitzahl"
+prompt_address = "Straße und Hausnummer"
+prompt_number = "Hausnummer"
+prompt_city = "Stadt oder Gemeinde"
+prompt_zip_optional = "Postleitzahl (optional)"
+reply_hint_zip = "Bitte antworte mit deiner Postleitzahl 👇"
+reply_hint_address = "Bitte antworte mit Straße und Hausnummer 👇"
+reply_hint_number = "Bitte antworte mit deiner Hausnummer 👇"
+reply_hint_city = "Bitte antworte mit dem Namen deiner Stadt 👇"
+
+# ---- Daten und Termine ----------------------------------------------------
+date_today = "Heute"
+date_tomorrow = "Morgen"
+date_in_days = "In {n} Tagen"
+date_shifted = "verschoben"
+wd_0 = "So"
+wd_1 = "Mo"
+wd_2 = "Di"
+wd_3 = "Mi"
+wd_4 = "Do"
+wd_5 = "Fr"
+wd_6 = "Sa"
+
+# ---- Menü -----------------------------------------------------------------
+home_title = "🗑️ Tonnen-Ticker · {address}"
+home_next = "Nächste Abholung: {when}"
+home_nothing = "Noch keine Termine bekannt."
+dates_title = "📅 Die nächsten 14 Tage"
+dates_by_bin_title = "📅 Die nächsten Termine pro Tonne"
+dates_empty = "In den nächsten 14 Tagen ist keine Abholung geplant."
+next_title = "🗑️ Die nächsten Abholungen:"
+week_title = "🗑️ Die nächsten 7 Tage:"
+week_empty = "In den nächsten 7 Tagen ist keine Abholung."
+nothing_known = "Ich kenne noch keine Termine."
+bins_title = """🗑️ Welche Tonnen sollen berücksichtigt werden?
+Tippe auf eine Tonne, um sie an- oder auszuschalten."""
+needs_setup = "Richte zuerst deine Adresse ein: /start"
+toast_saved = "Gespeichert ✓"
+toast_one_bin = "Mindestens eine Tonne muss aktiv bleiben"
+menu_group_hint = "In Gruppen ist die Einrichtung noch nicht möglich."
+
+# ---- Stadt wünschen -------------------------------------------------------
+city_ask_zip = """🏙️ Welche Postleitzahl hat dein Ort?
+
+Das ist freiwillig, du kannst auch überspringen."""
+city_ask_city = "🏙️ Welche Stadt oder Gemeinde wünschst du dir?"
+city_invalid = "Das habe ich nicht verstanden. Bitte schreib den Namen deiner Stadt oder Gemeinde."
+city_thanks_one = "Danke! Ich habe deinen Wunsch für {city} notiert. Du bist die oder der Erste, die oder der sich {city} wünscht."
+city_thanks_many = "Danke! Ich habe deinen Wunsch notiert. {count} Leute wünschen sich bereits {city}."
+city_limit = "Du hast heute schon mehrere Städte gewünscht. Versuche es morgen wieder."
+
+# ---- Erinnerungsnachricht / Reminder message ----
+reminder_today = "🗑️ Heute ist Abholung ({date}):"
+reminder_tomorrow = "🗑️ Morgen ist Abholung ({date}):"
+reminder_on = "🗑️ Abholung am {date}:"
+
+# ---- Erinnerungen ----
+btn_reminders = "⏰ Erinnerungen"
+btn_pause = "⏸️ Pause"
+btn_settings = "⚙️ Einstellungen"
+btn_new_reminder = "➕ Neue Erinnerung"
+btn_all_bins = "Alle Tonnen"
+btn_save = "💾 Speichern"
+btn_resume = "▶️ Fortsetzen"
+reminders_title = "⏰ Deine Erinnerungen"
+reminders_empty = "Du hast noch keine Erinnerung. Tippe auf „Neue Erinnerung“."
+reminders_hint = "Ich melde mich immer irgendwann innerhalb des Zeitfensters."
+reminder_line = "{n}. {when}, {from}–{to} Uhr · {bins}"
+day_before = "Am Vortag"
+day_of = "Am Abholtag"
+bins_all = "alle Tonnen"
+rem_pick_day = "⏰ Wann soll ich dich erinnern?"
+rem_pick_window = "⏰ {when}: In welchem Zeitfenster? (Uhr)"
+rem_window_note = "Die Abfuhr beginnt oft schon ab 6 Uhr – der Vorabend ist sicherer."
+rem_pick_bins = "⏰ {when}, zwischen {from} und {to} Uhr. An welche Tonnen soll ich erinnern?"
+window_text = "zwischen {from} und {to} Uhr"
+toast_reminder_saved = "Gespeichert ✓ {when} zwischen {from} und {to} Uhr"
+toast_reminder_deleted = "Gelöscht ✓"
+toast_too_many = "Mehr als 5 Erinnerungen gehen nicht"
+setup_reminders = """⏰ Wann soll ich dich erinnern?
+Du kannst mehrere Zeitfenster wählen. Ich melde mich irgendwann innerhalb des Fensters."""
+preset_evening = "🌆 Vorabend 18–19 Uhr"
+preset_day = "🏠 Vortag 15–16 Uhr"
+preset_morning = "🌅 Morgens 6–7 Uhr"
+btn_other_window = "⚙️ Anderes Zeitfenster"
+toast_choose_one = "Wähle mindestens ein Zeitfenster"
+
+# ---- Pause ----
+pause_title = "⏸️ Wie lange soll ich pausieren?"
+pause_active = "⏸️ Pausiert bis {date}"
+pause_forever = "⏸️ Pausiert bis auf Weiteres"
+btn_pause_3d = "3 Tage"
+btn_pause_1w = "1 Woche"
+btn_pause_2w = "2 Wochen"
+btn_pause_inf = "Bis auf Weiteres"
+toast_paused = "Pausiert ⏸️"
+toast_resumed = "Weiter geht's ▶️"
+
+# ---- Einstellungen ----
+settings_title = "⚙️ Einstellungen"
+settings_lang = "Sprache: Deutsch"
+settings_nag = "Nachfassen, wenn niemand „Rausgestellt“ drückt:"
+settings_nag_off = "Aus"
+settings_until = "Nicht mehr nachfassen nach:"
+settings_skip_on = "✅ Danach keine weiteren Erinnerungen"
+settings_skip_off = "⬜ Danach keine weiteren Erinnerungen"
+settings_skip_note = "(gemeint ist: nachdem jemand „Rausgestellt“ gedrückt hat)"
+btn_nag_30 = "30 Min"
+btn_nag_60 = "1 Std"
+btn_nag_120 = "2 Std"
+btn_nag_off = "Aus"
+home_paused = "⏸️ Pausiert bis {date}"
+cmd_reminders = "Erinnerungen verwalten"
+cmd_settings = "Einstellungen"
+cmd_pause = "Erinnerungen pausieren"
+cmd_resume = "Erinnerungen fortsetzen"
+
+# Namen der Befehle im Menü von Telegram (nur a–z, Ziffern, _ erlaubt; keine Umlaute).
+cmdname_start = "start"
+cmdname_menu = "menue"
+cmdname_next = "naechste"
+cmdname_week = "woche"
+cmdname_reminders = "erinnerungen"
+cmdname_bins = "tonnen"
+cmdname_pause = "pause"
+cmdname_resume = "fortsetzen"
+cmdname_settings = "einstellungen"
+cmdname_address = "adresse"
+cmdname_help = "hilfe"
+
+btn_help = "❓ Hilfe"
+btn_next = "⏭️ Nächste Abholungen"
+btn_week = "📆 Nächste 7 Tage"

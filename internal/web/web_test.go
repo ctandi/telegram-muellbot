@@ -157,3 +157,45 @@ func TestFormatUptime(t *testing.T) {
 		}
 	}
 }
+
+// Requested cities are listed with counts only. Nobody who asked can be recognised.
+func TestIndexListsCityRequestsWithoutWhoAsked(t *testing.T) {
+	srv, h, _, st := newTestServer(t)
+	h.TelegramCheck(nil)
+	h.Tick()
+	ctx := context.Background()
+	for _, id := range []int64{111222333, 444555666} {
+		st.UpsertChat(ctx, id, "private", "de", "Europe/Berlin")
+		if _, _, err := st.AddCityRequest(ctx, id, "musterstadt", "Musterstadt <b>", "12345"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	_, body := get(t, srv, "/")
+	for _, want := range []string{"Städtewünsche", "Musterstadt &lt;b&gt;", "12345", "<td>2</td>", "offen"} {
+		if !strings.Contains(body, want) {
+			t.Errorf("page should contain %q", want)
+		}
+	}
+	for _, secret := range []string{"111222333", "444555666"} {
+		if strings.Contains(body, secret) {
+			t.Errorf("page leaks a chat id %q", secret)
+		}
+	}
+	if !strings.Contains(body, "OpenStreetMap") {
+		t.Error("the page footer must credit OpenStreetMap (ODbL)")
+	}
+}
+
+func TestTodayCountersAreShownAsTotalsOnly(t *testing.T) {
+	srv, _, _, st := newTestServer(t)
+	today := time.Now().In(time.UTC).Format("2006-01-02")
+	if err := st.AddStat(context.Background(), today, "reminders_sent", 7); err != nil {
+		t.Fatal(err)
+	}
+	rec := httptest.NewRecorder()
+	srv.Handler().ServeHTTP(rec, httptest.NewRequest("GET", "/", nil))
+	body := rec.Body.String()
+	if !strings.Contains(body, "Erinnerungen gesendet") || !strings.Contains(body, "<td>7</td>") {
+		t.Errorf("today's counters are missing:\n%s", body)
+	}
+}

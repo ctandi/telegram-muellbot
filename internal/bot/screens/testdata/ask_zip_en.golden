@@ -1,0 +1,13 @@
+{
+  "Text": "📍 What is your postcode?\n\nSend me the 5 digits, for example 30159.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "✖️ Cancel",
+          "callback_data": "wiz:cancel"
+        }
+      ]
+    ]
+  }
+}

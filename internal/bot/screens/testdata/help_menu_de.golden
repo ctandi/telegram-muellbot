@@ -1,0 +1,19 @@
+{
+  "Text": "🗑️ Tonnen-Ticker\n\nIch erinnere dich an die Müllabfuhr.\n\nBefehle:\n/start – Einrichtung oder Menü\n/menue – Menü\n/naechste – nächste Abholungen\n/woche – die nächsten 7 Tage\n/erinnerungen – Erinnerungen verwalten\n/tonnen – Tonnen auswählen\n/pause – Erinnerungen pausieren\n/fortsetzen – Pause beenden\n/einstellungen – Einstellungen\n/adresse – Adresse ändern\n/hilfe – diese Hilfe\n\nDie englischen Namen (z. B. /help) funktionieren auch.\n\nDeine Stadt fehlt? Tippe auf „Stadt wünschen“.\n\nStraßendaten © OpenStreetMap-Mitwirkende, ODbL, via OpenPLZ.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "🏙️ Stadt wünschen",
+          "callback_data": "cr:begin"
+        }
+      ],
+      [
+        {
+          "text": "🏠 Menü",
+          "callback_data": "m:home"
+        }
+      ]
+    ]
+  }
+}

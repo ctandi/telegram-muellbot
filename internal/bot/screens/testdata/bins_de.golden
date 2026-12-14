@@ -1,0 +1,33 @@
+{
+  "Text": "🗑️ Welche Tonnen sollen berücksichtigt werden?\nTippe auf eine Tonne, um sie an- oder auszuschalten.\n\n🟡 Gelbe Tonne / Gelber Sack: geleert von Remondis",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "✅ ⚫ Restmüll",
+          "callback_data": "m:bin:residual"
+        },
+        {
+          "text": "✅ 🟤 Biotonne",
+          "callback_data": "m:bin:bio"
+        }
+      ],
+      [
+        {
+          "text": "⬜ 🔵 Papier",
+          "callback_data": "m:bin:paper"
+        },
+        {
+          "text": "✅ 🟡 Gelbe Tonne / Gelber Sack",
+          "callback_data": "m:bin:packaging"
+        }
+      ],
+      [
+        {
+          "text": "« Zurück",
+          "callback_data": "m:home"
+        }
+      ]
+    ]
+  }
+}

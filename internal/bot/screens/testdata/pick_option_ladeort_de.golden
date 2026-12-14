@@ -1,0 +1,67 @@
+{
+  "Text": "📍 Wo stehen deine Tonnen? Wähle deinen Abholplatz:",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "Abholplatz A",
+          "callback_data": "wiz:opt:0"
+        }
+      ],
+      [
+        {
+          "text": "Abholplatz B",
+          "callback_data": "wiz:opt:1"
+        }
+      ],
+      [
+        {
+          "text": "Abholplatz C",
+          "callback_data": "wiz:opt:2"
+        }
+      ],
+      [
+        {
+          "text": "Abholplatz D",
+          "callback_data": "wiz:opt:3"
+        }
+      ],
+      [
+        {
+          "text": "Abholplatz E",
+          "callback_data": "wiz:opt:4"
+        }
+      ],
+      [
+        {
+          "text": "Abholplatz F",
+          "callback_data": "wiz:opt:5"
+        }
+      ],
+      [
+        {
+          "text": "Abholplatz G",
+          "callback_data": "wiz:opt:6"
+        }
+      ],
+      [
+        {
+          "text": "Abholplatz H",
+          "callback_data": "wiz:opt:7"
+        }
+      ],
+      [
+        {
+          "text": "Weiter ›",
+          "callback_data": "wiz:page:1"
+        }
+      ],
+      [
+        {
+          "text": "✖️ Abbrechen",
+          "callback_data": "wiz:cancel"
+        }
+      ]
+    ]
+  }
+}

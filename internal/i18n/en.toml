@@ -1,23 +1,252 @@
 # English texts. Every key must also exist in de.toml (a test checks this).
-# Only simple  key = "text"  lines are allowed, no nested tables.
-# Placeholders go in curly braces, e.g. {name}.
+# Use only simple  key = "text"  lines, no nested tables.
+# Placeholders are written in curly braces, e.g. {name}.
 
-welcome_text = """👋 Hello! I'm Tonnen-Ticker. I remind you in good time which bin has to go out to the street.
-
-I'm still being built: soon you'll be able to set up your address and choose your reminders here. Until then you can already pick your language."""
+# ---- Welcome, help, commands ----------------------------------------------
+welcome_text = """👋 Hello! I'm Tonnen-Ticker. I remind you in good time which bin has to go out to the street."""
+welcome_group_note = "Setting up groups is coming soon. For now, message me privately to set up your address."
+welcome_back = "👋 Nice to see you again! Here is your menu."
 
 help_text = """🗑️ Tonnen-Ticker
 
-I remind you about your waste collection.
+I remind you about the bin collection.
 
 Commands:
-/start – welcome and language
+/start – setup or menu
+/menu – menu
+/next – next pickups
+/week – the next 7 days
+/reminders – manage reminders
+/bins – choose bins
+/pause – pause reminders
+/resume – end the pause
+/settings – settings
+/address – change address
 /help – this help
 
-More features (address, reminders, pickup dates) are coming soon."""
+The German names (e.g. /hilfe) work too.
+
+Your city is missing? Tap "Request my city".
+
+Street data © OpenStreetMap contributors, ODbL, via OpenPLZ."""
 
 button_switch_lang = "🇩🇪 Deutsch"
 toast_lang_changed = "Language: English ✓"
 
-cmd_start = "Welcome and language"
+cmd_start = "Setup or menu"
 cmd_help = "Show help"
+cmd_menu = "Open the menu"
+cmd_next = "Next pickups"
+cmd_week = "The next 7 days"
+cmd_bins = "Choose bins"
+cmd_address = "Change address"
+
+bot_description = "I remind you in good time which bin has to go out to the street. Tap \"Start\" to set up your address."
+bot_short_description = "Bin collection reminders"
+
+# ---- Common buttons -------------------------------------------------------
+btn_cancel = "✖️ Cancel"
+btn_back = "« Back"
+btn_continue = "Next »"
+btn_menu = "🏠 Menu"
+btn_retry = "🔄 Try again"
+btn_retype = "✏️ Enter again"
+btn_other_zip = "🔢 Other postcode"
+btn_not_listed = "🤷 Not listed"
+btn_search_anyway = "🤷 Search anyway"
+btn_yes_ok = "✅ Yes, correct"
+btn_change = "✏️ Change"
+btn_wish_city = "🏙️ Request my city"
+btn_skip = "Skip"
+btn_restart = "📍 Start again"
+btn_setup = "📍 Set up address"
+btn_dates = "📅 Dates"
+btn_bins = "🗑️ Bins"
+btn_address = "📍 Address"
+btn_language = "🌐 Language"
+btn_by_date = "By date"
+btn_by_bin = "By bin"
+btn_page_prev = "‹ Back"
+btn_page_next = "Next ›"
+
+# ---- Setup ----------------------------------------------------------------
+ask_zip = """📍 What is your postcode?
+
+Send me the 5 digits, for example 30159."""
+zip_invalid = "That doesn't look like a postcode. Please send exactly 5 digits, for example 30159."
+zip_unknown = """I'm sorry, I'm not active in {zip} yet.
+
+If you like, I can note your city. I can't promise anything, though."""
+pick_area = "The postcode {zip} covers several places. Where do you live?"
+pick_bins = """🗑️ Which bins do you have?
+Tap a bin to switch it on or off."""
+bins_operator_line = "{emoji} {name}: emptied by {operator}"
+ask_address = """🏠 What is your address in {area} ({zip})?
+
+Street and house number in one message, for example: Musterstraße 12a
+Small typos are fine."""
+ask_number = """What is your house number on {street}?
+
+For example: 12 or 12a"""
+suggest_title = "🔍 Did you mean:"
+suggest_none = "I couldn't find that street in {zip}."
+suggest_zip_note = "(postcode in brackets)"
+provider_search_title = "🔍 Found in the waste company's list – did you mean:"
+provider_search_none = """I can't find this street at the waste company either.
+
+Please check the postcode, or try a street nearby."""
+resolving = "⏳ Looking up the pickup dates …"
+address_not_found = """The waste company doesn't know this address. Maybe the house number doesn't exist.
+
+Please enter it again."""
+pick_candidate = "I found several matching addresses. Which one is yours?"
+pick_option = "Please choose:"
+step_ladeort = "📍 Where are your bins placed? Choose your collection point:"
+confirm_title = """📍 {address}
+
+The next pickups:"""
+confirm_empty = "I haven't found any pickup dates for this address yet."
+confirm_question = "Is this correct?"
+setup_done = """🎉 All set! I now know the pickup dates for {address} and will remind you in your time windows.
+
+You can change everything in the menu."""
+setup_error = """😕 That didn't work just now. The waste company's website isn't answering properly.
+
+Please try again in a moment."""
+session_expired = "Expired – please start again."
+toast_expired = "Expired – please start again"
+toast_no_session = "That is no longer current"
+
+prompt_zip = "Your postcode"
+prompt_address = "Street and house number"
+prompt_number = "House number"
+prompt_city = "City or town"
+prompt_zip_optional = "Postcode (optional)"
+reply_hint_zip = "Please reply with your postcode 👇"
+reply_hint_address = "Please reply with street and house number 👇"
+reply_hint_number = "Please reply with your house number 👇"
+reply_hint_city = "Please reply with the name of your city 👇"
+
+# ---- Dates and pickups ----------------------------------------------------
+date_today = "Today"
+date_tomorrow = "Tomorrow"
+date_in_days = "In {n} days"
+date_shifted = "moved"
+wd_0 = "Sun"
+wd_1 = "Mon"
+wd_2 = "Tue"
+wd_3 = "Wed"
+wd_4 = "Thu"
+wd_5 = "Fri"
+wd_6 = "Sat"
+
+# ---- Menu -----------------------------------------------------------------
+home_title = "🗑️ Tonnen-Ticker · {address}"
+home_next = "Next pickup: {when}"
+home_nothing = "No pickup dates known yet."
+dates_title = "📅 The next 14 days"
+dates_by_bin_title = "📅 The next dates per bin"
+dates_empty = "No pickup is planned in the next 14 days."
+next_title = "🗑️ The next pickups:"
+week_title = "🗑️ The next 7 days:"
+week_empty = "There is no pickup in the next 7 days."
+nothing_known = "I don't know any pickup dates yet."
+bins_title = """🗑️ Which bins should I consider?
+Tap a bin to switch it on or off."""
+needs_setup = "Please set up your address first: /start"
+toast_saved = "Saved ✓"
+toast_one_bin = "At least one bin has to stay on"
+menu_group_hint = "Setting up groups is not possible yet."
+
+# ---- Request a city -------------------------------------------------------
+city_ask_zip = """🏙️ What is the postcode of your place?
+
+This is optional, you can skip it."""
+city_ask_city = "🏙️ Which city or town would you like me to support?"
+city_invalid = "I didn't understand that. Please send the name of your city or town."
+city_thanks_one = "Thanks! I noted your wish for {city}. You are the first to ask for {city}."
+city_thanks_many = "Thanks! I noted your wish. {count} people already asked for {city}."
+city_limit = "You already requested several cities today. Please try again tomorrow."
+
+# ---- Erinnerungsnachricht / Reminder message ----
+reminder_today = "🗑️ Pickup today ({date}):"
+reminder_tomorrow = "🗑️ Pickup tomorrow ({date}):"
+reminder_on = "🗑️ Pickup on {date}:"
+
+# ---- Reminders ----
+btn_reminders = "⏰ Reminders"
+btn_pause = "⏸️ Pause"
+btn_settings = "⚙️ Settings"
+btn_new_reminder = "➕ New reminder"
+btn_all_bins = "All bins"
+btn_save = "💾 Save"
+btn_resume = "▶️ Resume"
+reminders_title = "⏰ Your reminders"
+reminders_empty = "You have no reminder yet. Tap \"New reminder\"."
+reminders_hint = "I always message you at some point inside the time window."
+reminder_line = "{n}. {when}, {from}–{to} · {bins}"
+day_before = "The day before"
+day_of = "On pickup day"
+bins_all = "all bins"
+rem_pick_day = "⏰ When should I remind you?"
+rem_pick_window = "⏰ {when}: Which time window?"
+rem_window_note = "Collection often starts as early as 6 am – the evening before is safer."
+rem_pick_bins = "⏰ {when}, between {from} and {to}. Which bins should I remind you of?"
+window_text = "between {from} and {to}"
+toast_reminder_saved = "Saved ✓ {when} between {from} and {to}"
+toast_reminder_deleted = "Deleted ✓"
+toast_too_many = "More than 5 reminders are not possible"
+setup_reminders = """⏰ When should I remind you?
+You can choose several time windows. I message you at some point inside the window."""
+preset_evening = "🌆 Evening before 18–19"
+preset_day = "🏠 Day before 15–16"
+preset_morning = "🌅 Morning 6–7"
+btn_other_window = "⚙️ Other time window"
+toast_choose_one = "Choose at least one time window"
+
+# ---- Pause ----
+pause_title = "⏸️ How long should I pause?"
+pause_active = "⏸️ Paused until {date}"
+pause_forever = "⏸️ Paused until further notice"
+btn_pause_3d = "3 days"
+btn_pause_1w = "1 week"
+btn_pause_2w = "2 weeks"
+btn_pause_inf = "Until further notice"
+toast_paused = "Paused ⏸️"
+toast_resumed = "Back on ▶️"
+
+# ---- Settings ----
+settings_title = "⚙️ Settings"
+settings_lang = "Language: English"
+settings_nag = "Follow up when nobody presses \"Rausgestellt\" (taken out):"
+settings_nag_off = "Off"
+settings_until = "Stop following up after:"
+settings_skip_on = "✅ No more reminders after that"
+settings_skip_off = "⬜ No more reminders after that"
+settings_skip_note = "(meaning: after somebody pressed \"Rausgestellt\")"
+btn_nag_30 = "30 min"
+btn_nag_60 = "1 h"
+btn_nag_120 = "2 h"
+btn_nag_off = "Off"
+home_paused = "⏸️ Paused until {date}"
+cmd_reminders = "Manage reminders"
+cmd_settings = "Settings"
+cmd_pause = "Pause reminders"
+cmd_resume = "Resume reminders"
+
+# Names of the commands in Telegram's menu (a–z, digits and _ only).
+cmdname_start = "start"
+cmdname_menu = "menu"
+cmdname_next = "next"
+cmdname_week = "week"
+cmdname_reminders = "reminders"
+cmdname_bins = "bins"
+cmdname_pause = "pause"
+cmdname_resume = "resume"
+cmdname_settings = "settings"
+cmdname_address = "address"
+cmdname_help = "help"
+
+btn_help = "❓ Help"
+btn_next = "⏭️ Next pickups"
+btn_week = "📆 Next 7 days"

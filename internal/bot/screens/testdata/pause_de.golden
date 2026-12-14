@@ -1,0 +1,33 @@
+{
+  "Text": "⏸️ Wie lange soll ich pausieren?",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "3 Tage",
+          "callback_data": "pause:3d"
+        },
+        {
+          "text": "1 Woche",
+          "callback_data": "pause:1w"
+        },
+        {
+          "text": "2 Wochen",
+          "callback_data": "pause:2w"
+        }
+      ],
+      [
+        {
+          "text": "Bis auf Weiteres",
+          "callback_data": "pause:inf"
+        }
+      ],
+      [
+        {
+          "text": "« Zurück",
+          "callback_data": "m:home"
+        }
+      ]
+    ]
+  }
+}

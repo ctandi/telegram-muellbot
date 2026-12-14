@@ -1,0 +1,17 @@
+{
+  "Text": "🗑️ Die nächsten Abholungen:\n\nHeute (Mo, 14.01.)\n⚫ Restmüll · 🟡 Gelbe Tonne / Gelber Sack (verschoben)\n\nMorgen (Di, 15.01.)\n🟤 Biotonne",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "📅 Termine",
+          "callback_data": "m:dates:date"
+        },
+        {
+          "text": "🏠 Menü",
+          "callback_data": "m:home"
+        }
+      ]
+    ]
+  }
+}

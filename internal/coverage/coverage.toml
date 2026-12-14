@@ -1,0 +1,485 @@
+# The coverage registry (PLAN.md section 3.6): which areas the bot serves, and for each
+# bin who empties it and which data source (provider) delivers the dates.
+#
+# Edit this file by hand. The postal codes are NOT here: `make coverage-data` writes them
+# into zips.gen.toml (area id -> PLZ list) so that your comments in this file survive.
+#
+# Fields
+#   id             unique, stable (stored in the database later, never rename it)
+#   name           the municipality as the street index spells it ("Locality" column)
+#   regional_keys  official municipality keys (Amtlicher Gemeindeschluessel); `make coverage-data`
+#                  uses them to cut the street index and the PLZ list out of the OpenPLZ data
+#   provider_params  presets for the provider, so its wizard skips questions (aha: gemeinde)
+#   bin.type       residual | bio | paper | packaging | glass | christmas_tree | leaves
+#   bin.options    one entry = no question to the user; several = the user chooses (hint helps)
+#
+# Every area must have residual, paper and packaging (checked when the bot starts and in tests).
+
+# --- Hannover (city): aha does everything ---
+[[area]]
+id = "hannover"
+name = "Hannover"
+regional_keys = ["03241001"]
+provider_params = { gemeinde = "Hannover" }
+
+  [[area.bin]]
+  type = "residual"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "bio"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "paper"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "packaging"
+  options = [{ operator = "aha", source = "aha" }]
+
+# --- The other 20 municipalities of Region Hannover ---
+# aha empties residual, bio and paper. The yellow bin is emptied by Remondis (PLAN.md 3.8),
+# but aha's calendar contains Remondis's exact dates, so the data source is still "aha".
+# provider_params.gemeinde is the exact text of aha's <select id="gemeinde"> (checked
+# 2026-12-14); note that it differs from the official name for two towns.
+
+[[area]]
+id = "region-hannover-barsinghausen"
+name = "Barsinghausen"
+regional_keys = ["03241002"]
+provider_params = { gemeinde = "Barsinghausen" }
+
+  [[area.bin]]
+  type = "residual"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "bio"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "paper"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "packaging"
+  options = [{ operator = "Remondis", source = "aha" }]
+
+[[area]]
+id = "region-hannover-burgdorf"
+name = "Burgdorf"
+regional_keys = ["03241003"]
+provider_params = { gemeinde = "Burgdorf" }
+
+  [[area.bin]]
+  type = "residual"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "bio"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "paper"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "packaging"
+  options = [{ operator = "Remondis", source = "aha" }]
+
+[[area]]
+id = "region-hannover-burgwedel"
+name = "Burgwedel"
+regional_keys = ["03241004"]
+provider_params = { gemeinde = "Burgwedel" }
+
+  [[area.bin]]
+  type = "residual"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "bio"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "paper"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "packaging"
+  options = [{ operator = "Remondis", source = "aha" }]
+
+[[area]]
+id = "region-hannover-garbsen"
+name = "Garbsen"
+regional_keys = ["03241005"]
+provider_params = { gemeinde = "Garbsen" }
+
+  [[area.bin]]
+  type = "residual"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "bio"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "paper"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "packaging"
+  options = [{ operator = "Remondis", source = "aha" }]
+
+[[area]]
+id = "region-hannover-gehrden"
+name = "Gehrden"
+regional_keys = ["03241006"]
+provider_params = { gemeinde = "Gehrden" }
+
+  [[area.bin]]
+  type = "residual"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "bio"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "paper"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "packaging"
+  options = [{ operator = "Remondis", source = "aha" }]
+
+[[area]]
+id = "region-hannover-hemmingen"
+name = "Hemmingen"
+regional_keys = ["03241007"]
+provider_params = { gemeinde = "Hemmingen" }
+
+  [[area.bin]]
+  type = "residual"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "bio"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "paper"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "packaging"
+  options = [{ operator = "Remondis", source = "aha" }]
+
+[[area]]
+id = "region-hannover-isernhagen"
+name = "Isernhagen"
+regional_keys = ["03241008"]
+provider_params = { gemeinde = "Isernhagen" }
+
+  [[area.bin]]
+  type = "residual"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "bio"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "paper"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "packaging"
+  options = [{ operator = "Remondis", source = "aha" }]
+
+[[area]]
+id = "region-hannover-laatzen"
+name = "Laatzen"
+regional_keys = ["03241009"]
+provider_params = { gemeinde = "Laatzen" }
+
+  [[area.bin]]
+  type = "residual"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "bio"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "paper"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "packaging"
+  options = [{ operator = "Remondis", source = "aha" }]
+
+[[area]]
+id = "region-hannover-langenhagen"
+name = "Langenhagen"
+regional_keys = ["03241010"]
+provider_params = { gemeinde = "Langenhagen" }
+
+  [[area.bin]]
+  type = "residual"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "bio"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "paper"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "packaging"
+  options = [{ operator = "Remondis", source = "aha" }]
+
+[[area]]
+id = "region-hannover-lehrte"
+name = "Lehrte"
+regional_keys = ["03241011"]
+provider_params = { gemeinde = "Lehrte" }
+
+  [[area.bin]]
+  type = "residual"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "bio"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "paper"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "packaging"
+  options = [{ operator = "Remondis", source = "aha" }]
+
+[[area]]
+id = "region-hannover-neustadt-am-ruebenberge"
+name = "Neustadt am Rübenberge"
+regional_keys = ["03241012"]
+provider_params = { gemeinde = "Neustadt a. Rbge." }
+
+  [[area.bin]]
+  type = "residual"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "bio"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "paper"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "packaging"
+  options = [{ operator = "Remondis", source = "aha" }]
+
+[[area]]
+id = "region-hannover-pattensen"
+name = "Pattensen"
+regional_keys = ["03241013"]
+provider_params = { gemeinde = "Pattensen" }
+
+  [[area.bin]]
+  type = "residual"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "bio"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "paper"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "packaging"
+  options = [{ operator = "Remondis", source = "aha" }]
+
+[[area]]
+id = "region-hannover-ronnenberg"
+name = "Ronnenberg"
+regional_keys = ["03241014"]
+provider_params = { gemeinde = "Ronnenberg" }
+
+  [[area.bin]]
+  type = "residual"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "bio"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "paper"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "packaging"
+  options = [{ operator = "Remondis", source = "aha" }]
+
+[[area]]
+id = "region-hannover-seelze"
+name = "Seelze"
+regional_keys = ["03241015"]
+provider_params = { gemeinde = "Seelze" }
+
+  [[area.bin]]
+  type = "residual"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "bio"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "paper"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "packaging"
+  options = [{ operator = "Remondis", source = "aha" }]
+
+[[area]]
+id = "region-hannover-sehnde"
+name = "Sehnde"
+regional_keys = ["03241016"]
+provider_params = { gemeinde = "Sehnde" }
+
+  [[area.bin]]
+  type = "residual"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "bio"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "paper"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "packaging"
+  options = [{ operator = "Remondis", source = "aha" }]
+
+[[area]]
+id = "region-hannover-springe"
+name = "Springe"
+regional_keys = ["03241017"]
+provider_params = { gemeinde = "Springe" }
+
+  [[area.bin]]
+  type = "residual"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "bio"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "paper"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "packaging"
+  options = [{ operator = "Remondis", source = "aha" }]
+
+[[area]]
+id = "region-hannover-uetze"
+name = "Uetze"
+regional_keys = ["03241018"]
+provider_params = { gemeinde = "Uetze" }
+
+  [[area.bin]]
+  type = "residual"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "bio"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "paper"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "packaging"
+  options = [{ operator = "Remondis", source = "aha" }]
+
+[[area]]
+id = "region-hannover-wedemark"
+name = "Wedemark"
+regional_keys = ["03241019"]
+provider_params = { gemeinde = "Wedemark" }
+
+  [[area.bin]]
+  type = "residual"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "bio"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "paper"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "packaging"
+  options = [{ operator = "Remondis", source = "aha" }]
+
+[[area]]
+id = "region-hannover-wennigsen"
+name = "Wennigsen (Deister)"
+regional_keys = ["03241020"]
+provider_params = { gemeinde = "Wennigsen" }
+
+  [[area.bin]]
+  type = "residual"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "bio"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "paper"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "packaging"
+  options = [{ operator = "Remondis", source = "aha" }]
+
+[[area]]
+id = "region-hannover-wunstorf"
+name = "Wunstorf"
+regional_keys = ["03241021"]
+provider_params = { gemeinde = "Wunstorf" }
+
+  [[area.bin]]
+  type = "residual"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "bio"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "paper"
+  options = [{ operator = "aha", source = "aha" }]
+
+  [[area.bin]]
+  type = "packaging"
+  options = [{ operator = "Remondis", source = "aha" }]

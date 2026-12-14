@@ -39,6 +39,32 @@
   </section>
 
   <section>
+    <h2>Heute</h2>
+    {{if .Today}}
+    <table>
+      {{range .Today}}<tr><th>{{.Label}}</th><td>{{.Count}}</td></tr>
+      {{end}}
+    </table>
+    {{end}}
+  </section>
+
+  <section>
+    <h2>Städtewünsche</h2>
+    {{if not .RequestsOK}}
+    <p class="bad-text">Die Wünsche konnten nicht aus der Datenbank gelesen werden.</p>
+    {{else if .Requests}}
+    <table>
+      <tr><th>Stadt</th><th>PLZ</th><th>Wünsche</th><th>Zuletzt</th><th>Status</th></tr>
+      {{range .Requests}}
+      <tr><td>{{.City}}</td><td>{{.ZIP}}</td><td>{{.Count}}</td><td>{{.Last}}</td><td>{{.Status}}</td></tr>
+      {{end}}
+    </table>
+    {{else}}
+    <p class="muted">Noch niemand hat sich eine Stadt gewünscht.</p>
+    {{end}}
+  </section>
+
+  <section>
     <h2>Letzte Probleme</h2>
     {{if .Problems}}
     <ul class="problems">
@@ -51,7 +77,7 @@
     {{end}}
   </section>
 
-  <footer class="muted">Version {{.Version}} · läuft seit {{.Uptime}} · Stand {{.Now}} · aktualisiert sich selbst alle 60 Sekunden</footer>
+  <footer class="muted">Version {{.Version}} · läuft seit {{.Uptime}} · Stand {{.Now}} · aktualisiert sich selbst alle 60 Sekunden<br>Straßendaten © OpenStreetMap-Mitwirkende, ODbL, via OpenPLZ</footer>
 </main>
 </body>
 </html>

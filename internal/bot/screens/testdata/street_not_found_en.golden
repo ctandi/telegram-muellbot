@@ -1,0 +1,29 @@
+{
+  "Text": "I couldn't find that street in 30159.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "✏️ Enter again",
+          "callback_data": "wiz:retype"
+        }
+      ],
+      [
+        {
+          "text": "🔢 Other postcode",
+          "callback_data": "wiz:zip"
+        },
+        {
+          "text": "🤷 Search anyway",
+          "callback_data": "wiz:search"
+        }
+      ],
+      [
+        {
+          "text": "✖️ Cancel",
+          "callback_data": "wiz:cancel"
+        }
+      ]
+    ]
+  }
+}

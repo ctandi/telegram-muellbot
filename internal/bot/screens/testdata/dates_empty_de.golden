@@ -1,0 +1,29 @@
+{
+  "Text": "📅 Die nächsten 14 Tage\n\nIn den nächsten 14 Tagen ist keine Abholung geplant.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "Nach Tonne",
+          "callback_data": "m:dates:bin"
+        }
+      ],
+      [
+        {
+          "text": "⏭️ Nächste Abholungen",
+          "callback_data": "m:next"
+        },
+        {
+          "text": "📆 Nächste 7 Tage",
+          "callback_data": "m:week"
+        }
+      ],
+      [
+        {
+          "text": "« Zurück",
+          "callback_data": "m:home"
+        }
+      ]
+    ]
+  }
+}

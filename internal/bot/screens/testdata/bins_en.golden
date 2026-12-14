@@ -1,0 +1,33 @@
+{
+  "Text": "🗑️ Which bins should I consider?\nTap a bin to switch it on or off.\n\n🟡 Packaging (yellow bin): emptied by Remondis",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "✅ ⚫ General waste",
+          "callback_data": "m:bin:residual"
+        },
+        {
+          "text": "✅ 🟤 Organic waste",
+          "callback_data": "m:bin:bio"
+        }
+      ],
+      [
+        {
+          "text": "⬜ 🔵 Paper",
+          "callback_data": "m:bin:paper"
+        },
+        {
+          "text": "✅ 🟡 Packaging (yellow bin)",
+          "callback_data": "m:bin:packaging"
+        }
+      ],
+      [
+        {
+          "text": "« Back",
+          "callback_data": "m:home"
+        }
+      ]
+    ]
+  }
+}

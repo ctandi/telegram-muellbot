@@ -1,0 +1,25 @@
+{
+  "Text": "Die Postleitzahl 30823 gehört zu mehreren Orten. Wo wohnst du?",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "Garbsen",
+          "callback_data": "wiz:area:0"
+        }
+      ],
+      [
+        {
+          "text": "Seelze",
+          "callback_data": "wiz:area:1"
+        }
+      ],
+      [
+        {
+          "text": "✖️ Abbrechen",
+          "callback_data": "wiz:cancel"
+        }
+      ]
+    ]
+  }
+}

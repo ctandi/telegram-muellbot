@@ -1,0 +1,43 @@
+{
+  "Text": "⏰ The day before, between 15 and 16. Which bins should I remind you of?",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "✅ ⚫ General waste",
+          "callback_data": "rem:bin:residual"
+        },
+        {
+          "text": "✅ 🟤 Organic waste",
+          "callback_data": "rem:bin:bio"
+        }
+      ],
+      [
+        {
+          "text": "⬜ 🔵 Paper",
+          "callback_data": "rem:bin:paper"
+        },
+        {
+          "text": "✅ 🟡 Packaging (yellow bin)",
+          "callback_data": "rem:bin:packaging"
+        }
+      ],
+      [
+        {
+          "text": "All bins",
+          "callback_data": "rem:all"
+        },
+        {
+          "text": "💾 Save",
+          "callback_data": "rem:save"
+        }
+      ],
+      [
+        {
+          "text": "« Back",
+          "callback_data": "rem:off:m1"
+        }
+      ]
+    ]
+  }
+}

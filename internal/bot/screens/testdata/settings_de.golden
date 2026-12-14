@@ -1,0 +1,57 @@
+{
+  "Text": "⚙️ Einstellungen\n\nSprache: Deutsch\n\nNachfassen, wenn niemand „Rausgestellt“ drückt:\nNicht mehr nachfassen nach:\n✅ Danach keine weiteren Erinnerungen\n(gemeint ist: nachdem jemand „Rausgestellt“ gedrückt hat)",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "🌐 Sprache",
+          "callback_data": "s:lang"
+        }
+      ],
+      [
+        {
+          "text": "30 Min",
+          "callback_data": "s:nag:30"
+        },
+        {
+          "text": "✅ 1 Std",
+          "callback_data": "s:nag:60"
+        },
+        {
+          "text": "2 Std",
+          "callback_data": "s:nag:120"
+        },
+        {
+          "text": "Aus",
+          "callback_data": "s:nag:0"
+        }
+      ],
+      [
+        {
+          "text": "21:00",
+          "callback_data": "s:until:1260"
+        },
+        {
+          "text": "✅ 22:00",
+          "callback_data": "s:until:1320"
+        },
+        {
+          "text": "23:00",
+          "callback_data": "s:until:1380"
+        }
+      ],
+      [
+        {
+          "text": "✅ Danach keine weiteren Erinnerungen",
+          "callback_data": "s:skip"
+        }
+      ],
+      [
+        {
+          "text": "« Zurück",
+          "callback_data": "m:home"
+        }
+      ]
+    ]
+  }
+}

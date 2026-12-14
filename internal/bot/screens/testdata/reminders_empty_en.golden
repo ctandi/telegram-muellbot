@@ -1,0 +1,25 @@
+{
+  "Text": "⏰ Your reminders\n\nYou have no reminder yet. Tap \"New reminder\".",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "➕ New reminder",
+          "callback_data": "rem:new"
+        }
+      ],
+      [
+        {
+          "text": "⏸️ Pause",
+          "callback_data": "m:pause"
+        }
+      ],
+      [
+        {
+          "text": "« Back",
+          "callback_data": "m:home"
+        }
+      ]
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "Text": "⏰ On pickup day: Which time window?\n\nCollection often starts as early as 6 am – the evening before is safer.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "5–6",
+          "callback_data": "rem:win:5"
+        },
+        {
+          "text": "6–7",
+          "callback_data": "rem:win:6"
+        },
+        {
+          "text": "7–8",
+          "callback_data": "rem:win:7"
+        }
+      ],
+      [
+        {
+          "text": "8–9",
+          "callback_data": "rem:win:8"
+        }
+      ],
+      [
+        {
+          "text": "« Back",
+          "callback_data": "rem:new"
+        }
+      ]
+    ]
+  }
+}

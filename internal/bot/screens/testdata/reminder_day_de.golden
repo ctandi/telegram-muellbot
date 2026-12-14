@@ -1,0 +1,23 @@
+{
+  "Text": "⏰ Wann soll ich dich erinnern?",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "Am Vortag",
+          "callback_data": "rem:off:m1"
+        },
+        {
+          "text": "Am Abholtag",
+          "callback_data": "rem:off:0"
+        }
+      ],
+      [
+        {
+          "text": "« Zurück",
+          "callback_data": "m:rem"
+        }
+      ]
+    ]
+  }
+}

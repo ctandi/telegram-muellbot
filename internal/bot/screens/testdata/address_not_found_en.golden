@@ -1,0 +1,23 @@
+{
+  "Text": "The waste company doesn't know this address. Maybe the house number doesn't exist.\n\nPlease enter it again.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "✏️ Enter again",
+          "callback_data": "wiz:retype"
+        },
+        {
+          "text": "🔢 Other postcode",
+          "callback_data": "wiz:zip"
+        }
+      ],
+      [
+        {
+          "text": "✖️ Cancel",
+          "callback_data": "wiz:cancel"
+        }
+      ]
+    ]
+  }
+}

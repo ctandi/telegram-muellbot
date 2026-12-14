@@ -1,0 +1,13 @@
+{
+  "Text": "🎉 Fertig! Ich kenne jetzt deine Termine für Trammplatz 2, Hannover und erinnere dich zu deinen Zeitfenstern.\n\nIm Menü kannst du alles ändern.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "🏠 Menü",
+          "callback_data": "m:home"
+        }
+      ]
+    ]
+  }
+}

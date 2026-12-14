@@ -1,0 +1,29 @@
+{
+  "Text": "📅 The next 14 days\n\nNo pickup is planned in the next 14 days.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "By bin",
+          "callback_data": "m:dates:bin"
+        }
+      ],
+      [
+        {
+          "text": "⏭️ Next pickups",
+          "callback_data": "m:next"
+        },
+        {
+          "text": "📆 Next 7 days",
+          "callback_data": "m:week"
+        }
+      ],
+      [
+        {
+          "text": "« Back",
+          "callback_data": "m:home"
+        }
+      ]
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "Text": "📍 Wie lautet deine Postleitzahl?\n\nSchreib mir die 5 Ziffern, zum Beispiel 30159.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "✖️ Abbrechen",
+          "callback_data": "wiz:cancel"
+        }
+      ]
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "Text": "Danke! Ich habe deinen Wunsch notiert. 4 Leute wünschen sich bereits Musterstadt.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "🔢 Andere PLZ",
+          "callback_data": "wiz:zip"
+        },
+        {
+          "text": "« Zurück",
+          "callback_data": "wiz:cancel"
+        }
+      ]
+    ]
+  }
+}

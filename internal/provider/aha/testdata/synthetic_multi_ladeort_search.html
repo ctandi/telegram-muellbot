@@ -1,0 +1,20 @@
+<div id="kalendertarget"></div>
+<!-- SYNTHETIC, written by hand. A house number with several collection points was
+     never found on the live website, so this is the layout PLAN.md 3.4 describes
+     ("<select name=ladeort>"). It is NOT a recording. If a real one turns up,
+     replace this file with it. -->
+<form action="#kalendertarget" method="POST" name="abfuhrkalender" id="abfuhrkalender">
+    <select name="strasse" id="strasse" class="form-control">
+        <option value='02105@Opernplatz / Mitte@Mitte' selected="selected">Opernplatz / Mitte</option>
+    </select>
+    <input name="hausnr" id="hausnr" type="text" value="7" required="required" class="form-control" />
+    <div class="form-text mt-3">
+        <label>Abholplatz:</label>
+        <select name="ladeort" class="form-control">
+            <option value="">Bitte wählen</option>
+            <option value="02105-0007 ">Opernplatz 7, Vorderhaus</option>
+            <option value="02105-0107 ">Opernplatz 7, Hinterhaus</option>
+        </select>
+    </div>
+    <button class='btnsuchen btn btn-primary mr-3 mb-2' type='submit' name='anzeigen' value='Suchen'>Termine anzeigen</button>
+</form>

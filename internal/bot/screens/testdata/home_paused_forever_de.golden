@@ -1,0 +1,43 @@
+{
+  "Text": "🗑️ Tonnen-Ticker · Trammplatz 2, Hannover\nNoch keine Termine bekannt.\n⏸️ Pausiert bis auf Weiteres",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "📅 Termine",
+          "callback_data": "m:dates:date"
+        },
+        {
+          "text": "⏰ Erinnerungen",
+          "callback_data": "m:rem"
+        }
+      ],
+      [
+        {
+          "text": "🗑️ Tonnen",
+          "callback_data": "m:bins"
+        },
+        {
+          "text": "📍 Adresse",
+          "callback_data": "m:addr"
+        }
+      ],
+      [
+        {
+          "text": "▶️ Fortsetzen",
+          "callback_data": "pause:resume"
+        },
+        {
+          "text": "⚙️ Einstellungen",
+          "callback_data": "m:settings"
+        }
+      ],
+      [
+        {
+          "text": "❓ Hilfe",
+          "callback_data": "m:help"
+        }
+      ]
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "Text": "⏰ Wann soll ich dich erinnern?\nDu kannst mehrere Zeitfenster wählen. Ich melde mich irgendwann innerhalb des Fensters.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "✅ 🌆 Vorabend 18–19 Uhr",
+          "callback_data": "wiz:preset:0"
+        }
+      ],
+      [
+        {
+          "text": "⬜ 🏠 Vortag 15–16 Uhr",
+          "callback_data": "wiz:preset:1"
+        }
+      ],
+      [
+        {
+          "text": "⬜ 🌅 Morgens 6–7 Uhr",
+          "callback_data": "wiz:preset:2"
+        }
+      ],
+      [
+        {
+          "text": "⚙️ Anderes Zeitfenster",
+          "callback_data": "wiz:remother"
+        }
+      ],
+      [
+        {
+          "text": "Weiter »",
+          "callback_data": "wiz:remdone"
+        }
+      ],
+      [
+        {
+          "text": "✖️ Abbrechen",
+          "callback_data": "wiz:cancel"
+        }
+      ]
+    ]
+  }
+}

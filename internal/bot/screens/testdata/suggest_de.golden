@@ -1,0 +1,35 @@
+{
+  "Text": "🔍 Meintest du:",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "Lister Meile 20",
+          "callback_data": "wiz:sug:0"
+        }
+      ],
+      [
+        {
+          "text": "Listerstraße 20 (30163)",
+          "callback_data": "wiz:sug:1"
+        }
+      ],
+      [
+        {
+          "text": "✏️ Neu eingeben",
+          "callback_data": "wiz:retype"
+        },
+        {
+          "text": "🤷 Nicht dabei",
+          "callback_data": "wiz:notlisted"
+        }
+      ],
+      [
+        {
+          "text": "✖️ Abbrechen",
+          "callback_data": "wiz:cancel"
+        }
+      ]
+    ]
+  }
+}

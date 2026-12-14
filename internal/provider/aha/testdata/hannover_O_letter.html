@@ -1,0 +1,443 @@
+<div id="kalendertarget"></div>
+    <h2>
+        Abfuhrkalender
+    </h2>
+    <form action="#kalendertarget" method="POST" name="abfuhrkalender" id="abfuhrkalender">
+        <div class="form-text">
+            <label form="gemeinde">Gemeinde:</label>
+            <select name="gemeinde" id="gemeinde" onchange="this.form.submit()" class="form-control">
+                
+                    <option value="Barsinghausen" 
+                        >Barsinghausen</option>
+                
+                    <option value="Burgdorf" 
+                        >Burgdorf</option>
+                
+                    <option value="Burgwedel" 
+                        >Burgwedel</option>
+                
+                    <option value="Garbsen" 
+                        >Garbsen</option>
+                
+                    <option value="Gehrden" 
+                        >Gehrden</option>
+                
+                    <option value="Hannover" selected="selected"
+                        >Hannover</option>
+                
+                    <option value="Hemmingen" 
+                        >Hemmingen</option>
+                
+                    <option value="Isernhagen" 
+                        >Isernhagen</option>
+                
+                    <option value="Laatzen" 
+                        >Laatzen</option>
+                
+                    <option value="Langenhagen" 
+                        >Langenhagen</option>
+                
+                    <option value="Lehrte" 
+                        >Lehrte</option>
+                
+                    <option value="Neustadt a. Rbge." 
+                        >Neustadt a. Rbge.</option>
+                
+                    <option value="Pattensen" 
+                        >Pattensen</option>
+                
+                    <option value="Ronnenberg" 
+                        >Ronnenberg</option>
+                
+                    <option value="Seelze" 
+                        >Seelze</option>
+                
+                    <option value="Sehnde" 
+                        >Sehnde</option>
+                
+                    <option value="Springe" 
+                        >Springe</option>
+                
+                    <option value="Uetze" 
+                        >Uetze</option>
+                
+                    <option value="Wedemark" 
+                        >Wedemark</option>
+                
+                    <option value="Wennigsen" 
+                        >Wennigsen</option>
+                
+                    <option value="Wunstorf" 
+                        >Wunstorf</option>
+                
+            </select>
+            <input type="hidden" name="aktuelle_gemeinde" value="Hannover">
+        </div>
+        
+
+
+        <div class="form-text mt-3">
+            <label class="d-block">Anfangsbuchstabe Ihrer Straße:</label>
+
+                <input type="hidden" name="von" id="von" value="O">
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('A')">A</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('B')">B</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('C')">C</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('D')">D</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('E')">E</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('F')">F</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('G')">G</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('H')">H</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('I')">I</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('J')">J</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('K')">K</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('L')">L</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('M')">M</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('N')">N</a>
+                        
+                
+                    
+                            <a class="btn btn-secondary me-2 mb-2" onclick="submitFormWithExtraValue('O')">O</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('P')">P</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('Q')">Q</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('R')">R</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('S')">S</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('T')">T</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('U')">U</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('V')">V</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('W')">W</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('X')">X</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('Y')">Y</a>
+                        
+                
+                    
+                            <a class="btn bg-light text-dark me-2 mb-2" onclick="submitFormWithExtraValue('Z')">Z</a>
+                        
+                
+        </div>
+        <script>
+            function submitFormWithExtraValue(wert) {
+                // Setze den Wert des versteckten Feldes
+                document.getElementById('von').value = wert;
+
+                // Sende das Formular ab
+                document.getElementById('abfuhrkalender').submit();
+            }
+        </script>
+        <div class="form-text mt-3">
+            <label for="strasse">Straße:</label>
+            <select name="strasse" id="strasse" class="form-control">
+                
+                    <option value='02083@Obentrautstr. / Stöcken@Stöcken' 
+                        >Obentrautstr. / Stöcken</option>
+                
+                    <option value='02084@Obere Reihe / Bornum@Bornum' 
+                        >Obere Reihe / Bornum</option>
+                
+                    <option value='02085@Obere Ziegelei / Ahlem@Ahlem' 
+                        >Obere Ziegelei / Ahlem</option>
+                
+                    <option value='02086@Oberstr. / Nordstadt@Nordstadt' 
+                        >Oberstr. / Nordstadt</option>
+                
+                    <option value='03255@Odensehof / Wettbergen@Wettbergen' 
+                        >Odensehof / Wettbergen</option>
+                
+                    <option value='02087@Odenwaldstr. / Sahlkamp@Sahlkamp' 
+                        >Odenwaldstr. / Sahlkamp</option>
+                
+                    <option value='02088@Odeonstr. / Mitte@Mitte' 
+                        >Odeonstr. / Mitte</option>
+                
+                    <option value='02090@Oderstr. / Anderten@Anderten' 
+                        >Oderstr. / Anderten</option>
+                
+                    <option value='02089@Oderstr. / Döhren@Döhren' 
+                        >Oderstr. / Döhren</option>
+                
+                    <option value='02091@Oehlkersweg / Mittelfeld@Mittelfeld' 
+                        >Oehlkersweg / Mittelfeld</option>
+                
+                    <option value='02092@Oeltzenstr. / Calenberger Neustadt@Calenberger Neustadt' 
+                        >Oeltzenstr. / Calenberger Neustadt</option>
+                
+                    <option value='02093@Oertzeweg / Leinhausen@Leinhausen' 
+                        >Oertzeweg / Leinhausen</option>
+                
+                    <option value='02095@Oesterleystr. / Südstadt@Südstadt' 
+                        >Oesterleystr. / Südstadt</option>
+                
+                    <option value='03233@Offenbachstr. / Misburg-Nord@Misburg-Nord' 
+                        >Offenbachstr. / Misburg-Nord</option>
+                
+                    <option value='03244@Offensteinstr. / Linden-Nord@Linden-Nord' 
+                        >Offensteinstr. / Linden-Nord</option>
+                
+                    <option value='02096@Ohebruchstr. / Stöcken@Stöcken' 
+                        >Ohebruchstr. / Stöcken</option>
+                
+                    <option value='02097@Ohedamm@' 
+                        >Ohedamm</option>
+                
+                    <option value='02098@Ohefeldweg / Anderten@Anderten' 
+                        >Ohefeldweg / Anderten</option>
+                
+                    <option value='03663@Oheriedentrift / Bemerode@Bemerode' 
+                        >Oheriedentrift / Bemerode</option>
+                
+                    <option value='02099@Ohestr. / Calenberger Neustadt@Calenberger Neustadt' 
+                        >Ohestr. / Calenberger Neustadt</option>
+                
+                    <option value='00540@Ohlauer Str. / Ahlem@Ahlem' 
+                        >Ohlauer Str. / Ahlem</option>
+                
+                    <option value='00692@Ohlendorfer Weg / Oberricklingen@Oberricklingen' 
+                        >Ohlendorfer Weg / Oberricklingen</option>
+                
+                    <option value='00977@Oisseler Str.@' 
+                        >Oisseler Str.</option>
+                
+                    <option value='02100@Okerweg / Leinhausen@Leinhausen' 
+                        >Okerweg / Leinhausen</option>
+                
+                    <option value='02101@Olbersstr. / Döhren@Döhren' 
+                        >Olbersstr. / Döhren</option>
+                
+                    <option value='03382@Olbrichtstr. / Wettbergen@Wettbergen' 
+                        >Olbrichtstr. / Wettbergen</option>
+                
+                    <option value='02102@Oldekopstr. / Bothfeld@Bothfeld' 
+                        >Oldekopstr. / Bothfeld</option>
+                
+                    <option value='03455@Oldenburger Allee / Lahe@Lahe' 
+                        >Oldenburger Allee / Lahe</option>
+                
+                    <option value='03429@Oleanderweg / Misburg-Nord@Misburg-Nord' 
+                        >Oleanderweg / Misburg-Nord</option>
+                
+                    <option value='02103@Omptedastr. / Vahrenwald@Vahrenwald' 
+                        >Omptedastr. / Vahrenwald</option>
+                
+                    <option value='02104@Onnengaweg / Stöcken@Stöcken' 
+                        >Onnengaweg / Stöcken</option>
+                
+                    <option value='02105@Opernplatz / Mitte@Mitte' 
+                        >Opernplatz / Mitte</option>
+                
+                    <option value='02106@Oppelner Weg / Mittelfeld@Mittelfeld' 
+                        >Oppelner Weg / Mittelfeld</option>
+                
+                    <option value='02107@Oppenbornstr. / Kirchrode@Kirchrode' 
+                        >Oppenbornstr. / Kirchrode</option>
+                
+                    <option value='03807@Orchideenweg / Herrenhausen@Herrenhausen' 
+                        >Orchideenweg / Herrenhausen</option>
+                
+                    <option value='03925@Orli-Wald-Allee / Südstadt@Südstadt' 
+                        >Orli-Wald-Allee / Südstadt</option>
+                
+                    <option value='02108@Ortmannweg / Herrenhausen@Herrenhausen' 
+                        >Ortmannweg / Herrenhausen</option>
+                
+                    <option value='03681@Ortskamp / Bemerode@Bemerode' 
+                        >Ortskamp / Bemerode</option>
+                
+                    <option value='02109@Oskar-Winter-Str. / List@List' 
+                        >Oskar-Winter-Str. / List</option>
+                
+                    <option value='02110@Osnabrücker Str. / Leinhausen@Leinhausen' 
+                        >Osnabrücker Str. / Leinhausen</option>
+                
+                    <option value='02111@Ossietzkyring / Mühlenberg@Mühlenberg' 
+                        >Ossietzkyring / Mühlenberg</option>
+                
+                    <option value='02112@Ostafrikastr. / Badenstedt@Badenstedt' 
+                        >Ostafrikastr. / Badenstedt</option>
+                
+                    <option value='02094@Östbergweg / Kirchrode@Kirchrode' 
+                        >Östbergweg / Kirchrode</option>
+                
+                    <option value='03982@Osterbrückenweg / Ricklingen@Ricklingen' 
+                        >Osterbrückenweg / Ricklingen</option>
+                
+                    <option value='02114@Osterfelddamm@' 
+                        >Osterfelddamm</option>
+                
+                    <option value='02115@Osterforth / Bothfeld@Bothfeld' 
+                        >Osterforth / Bothfeld</option>
+                
+                    <option value='03230@Ostergrube / Anderten@Anderten' 
+                        >Ostergrube / Anderten</option>
+                
+                    <option value='02116@Ostermannstr. / Südstadt@Südstadt' 
+                        >Ostermannstr. / Südstadt</option>
+                
+                    <option value='02117@Ostermeierstr. / Bemerode@Bemerode' 
+                        >Ostermeierstr. / Bemerode</option>
+                
+                    <option value='02118@Osteroder Weg / Burg@Burg' 
+                        >Osteroder Weg / Burg</option>
+                
+                    <option value='02119@Osterstr. / Mitte@Mitte' 
+                        >Osterstr. / Mitte</option>
+                
+                    <option value='02120@Osterwalder Wende / Stöcken@Stöcken' 
+                        >Osterwalder Wende / Stöcken</option>
+                
+                    <option value='02121@Ostfeldstr. / Kirchrode@Kirchrode' 
+                        >Ostfeldstr. / Kirchrode</option>
+                
+                    <option value='02122@Ostlandstr. / Bemerode@Bemerode' 
+                        >Ostlandstr. / Bemerode</option>
+                
+                    <option value='02124@Ostwender Str. / Oststadt@Oststadt' 
+                        >Ostwender Str. / Oststadt</option>
+                
+                    <option value='02125@Ottenshof / Kirchrode@Kirchrode' 
+                        >Ottenshof / Kirchrode</option>
+                
+                    <option value='02126@Ottenstr. / Linden-Nord@Linden-Nord' 
+                        >Ottenstr. / Linden-Nord</option>
+                
+                    <option value='02127@Otternplan / Sahlkamp@Sahlkamp' 
+                        >Otternplan / Sahlkamp</option>
+                
+                    <option value='02128@Otto-Blum-Hof / Herrenhausen@Herrenhausen' 
+                        >Otto-Blum-Hof / Herrenhausen</option>
+                
+                    <option value='02129@Otto-Brenner-Str. / Mitte@Mitte' 
+                        >Otto-Brenner-Str. / Mitte</option>
+                
+                    <option value='03595@Otto-Rheinhold-Weg / Vahrenwald@Vahrenwald' 
+                        >Otto-Rheinhold-Weg / Vahrenwald</option>
+                
+                    <option value='03259@Otto-Wels-Str. / Linden-Nord@Linden-Nord' 
+                        >Otto-Wels-Str. / Linden-Nord</option>
+                
+                    <option value='02130@Ottostr. / Waldheim@Waldheim' 
+                        >Ottostr. / Waldheim</option>
+                
+                    <option value='02131@Ottweilerstr. / Kirchrode@Kirchrode' 
+                        >Ottweilerstr. / Kirchrode</option>
+                
+                    <option value='02132@Overbeckstr. / List@List' 
+                        >Overbeckstr. / List</option>
+                
+                    <option value='02133@Owiedenfeldstr. / Anderten@Anderten' 
+                        >Owiedenfeldstr. / Anderten</option>
+                
+            </select>
+        </div>
+        <div class="row mt-3">
+            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                <div class="form-text">
+                    <label for="hausnr">Hausnummer:</label>
+                    <input name="hausnr" id="hausnr" type="text" value="" required="required" class="form-control" />
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                <div class="form-text">
+                    <label for="hausnraddon">Hausnummerzusatz (z.B. "b"):</label>
+                    <input name="hausnraddon" id="hausnraddon" type="text" value="" class="form-control" />
+                </div>
+            </div>
+        </div>
+        <div class="form-text mt-3">
+            
+                    
+                            <p></p>
+                        
+
+                
+        </div>
+        <div class="mt-4">
+            <button class='btnsuchen btn btn-primary mr-3 mb-2' type='submit' name='anzeigen' value='Suchen'>Termine anzeigen</button>
+            
+        </div>
+    </form>
+        <div id="suchergebnistarget"></div>
+        
+        
+        
+        
+
+    </div>
+
+</div>
+
+
+<div id="c4738" class="container frame frame-default frame-type-text layout-0"><p><strong>6 Uhr:</strong> Bitte stellen Sie Ihre <strong>Altpapiertonne</strong> und Ihre <strong>Gelbe Tonne für Leichtverpackungen</strong> am Abholtag bis morgens um 6 Uhr am Fahrbahnrand bereit.</p><p>&nbsp;</p></div>
+
+
+		

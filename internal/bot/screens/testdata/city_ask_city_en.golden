@@ -1,0 +1,13 @@
+{
+  "Text": "🏙️ Which city or town would you like me to support?",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "✖️ Cancel",
+          "callback_data": "wiz:cancel"
+        }
+      ]
+    ]
+  }
+}

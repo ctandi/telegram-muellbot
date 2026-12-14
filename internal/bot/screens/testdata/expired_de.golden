@@ -1,0 +1,13 @@
+{
+  "Text": "Abgelaufen – bitte neu starten.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "📍 Neu starten",
+          "callback_data": "wiz:start"
+        }
+      ]
+    ]
+  }
+}

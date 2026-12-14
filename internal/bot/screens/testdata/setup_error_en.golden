@@ -1,0 +1,19 @@
+{
+  "Text": "😕 That didn't work just now. The waste company's website isn't answering properly.\n\nPlease try again in a moment.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "🔄 Try again",
+          "callback_data": "wiz:retry"
+        }
+      ],
+      [
+        {
+          "text": "✖️ Cancel",
+          "callback_data": "wiz:cancel"
+        }
+      ]
+    ]
+  }
+}

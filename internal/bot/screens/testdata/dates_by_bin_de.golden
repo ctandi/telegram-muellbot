@@ -1,0 +1,29 @@
+{
+  "Text": "📅 Die nächsten Termine pro Tonne\n\n⚫ Restmüll\nHeute (Mo, 14.01.)\nMi, 30.01.\n\n🔵 Papier\nIn 3 Tagen (Do, 17.01.)",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "Nach Datum",
+          "callback_data": "m:dates:date"
+        }
+      ],
+      [
+        {
+          "text": "⏭️ Nächste Abholungen",
+          "callback_data": "m:next"
+        },
+        {
+          "text": "📆 Nächste 7 Tage",
+          "callback_data": "m:week"
+        }
+      ],
+      [
+        {
+          "text": "« Zurück",
+          "callback_data": "m:home"
+        }
+      ]
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "Text": "I didn't understand that. Please send the name of your city or town.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "✖️ Cancel",
+          "callback_data": "wiz:cancel"
+        }
+      ]
+    ]
+  }
+}

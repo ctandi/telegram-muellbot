@@ -1,0 +1,17 @@
+{
+  "Text": "🗑️ Die nächsten 7 Tage:\n\nIn den nächsten 7 Tagen ist keine Abholung.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "📅 Termine",
+          "callback_data": "m:dates:date"
+        },
+        {
+          "text": "🏠 Menü",
+          "callback_data": "m:home"
+        }
+      ]
+    ]
+  }
+}

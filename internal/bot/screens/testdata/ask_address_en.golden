@@ -1,0 +1,13 @@
+{
+  "Text": "🏠 What is your address in Hannover (30159)?\n\nStreet and house number in one message, for example: Musterstraße 12a\nSmall typos are fine.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "✖️ Cancel",
+          "callback_data": "wiz:cancel"
+        }
+      ]
+    ]
+  }
+}

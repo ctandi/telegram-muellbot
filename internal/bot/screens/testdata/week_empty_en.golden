@@ -1,0 +1,17 @@
+{
+  "Text": "🗑️ The next 7 days:\n\nThere is no pickup in the next 7 days.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "📅 Dates",
+          "callback_data": "m:dates:date"
+        },
+        {
+          "text": "🏠 Menu",
+          "callback_data": "m:home"
+        }
+      ]
+    ]
+  }
+}

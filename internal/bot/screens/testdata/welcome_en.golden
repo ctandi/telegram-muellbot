@@ -1,7 +1,13 @@
 {
-  "Text": "👋 Hello! I'm Tonnen-Ticker. I remind you in good time which bin has to go out to the street.\n\nI'm still being built: soon you'll be able to set up your address and choose your reminders here. Until then you can already pick your language.",
+  "Text": "👋 Hello! I'm Tonnen-Ticker. I remind you in good time which bin has to go out to the street.",
   "Keyboard": {
     "inline_keyboard": [
+      [
+        {
+          "text": "📍 Set up address",
+          "callback_data": "wiz:start"
+        }
+      ],
       [
         {
           "text": "🇩🇪 Deutsch",

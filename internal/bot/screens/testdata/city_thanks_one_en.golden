@@ -1,0 +1,17 @@
+{
+  "Text": "Thanks! I noted your wish for Musterstadt. You are the first to ask for Musterstadt.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "🔢 Other postcode",
+          "callback_data": "wiz:zip"
+        },
+        {
+          "text": "« Back",
+          "callback_data": "wiz:cancel"
+        }
+      ]
+    ]
+  }
+}

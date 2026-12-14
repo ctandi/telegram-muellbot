@@ -1,0 +1,39 @@
+{
+  "Text": "⏸️ Paused until 28.12.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "▶️ Resume",
+          "callback_data": "pause:resume"
+        }
+      ],
+      [
+        {
+          "text": "3 days",
+          "callback_data": "pause:3d"
+        },
+        {
+          "text": "1 week",
+          "callback_data": "pause:1w"
+        },
+        {
+          "text": "2 weeks",
+          "callback_data": "pause:2w"
+        }
+      ],
+      [
+        {
+          "text": "Until further notice",
+          "callback_data": "pause:inf"
+        }
+      ],
+      [
+        {
+          "text": "« Back",
+          "callback_data": "m:home"
+        }
+      ]
+    ]
+  }
+}

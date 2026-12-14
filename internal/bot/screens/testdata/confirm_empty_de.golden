@@ -1,0 +1,17 @@
+{
+  "Text": "📍 Trammplatz 2, 30159 Hannover\n\nDie nächsten Abholungen:\n\nIch habe für diese Adresse noch keine Termine gefunden.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "✅ Ja, passt",
+          "callback_data": "wiz:ok"
+        },
+        {
+          "text": "✏️ Ändern",
+          "callback_data": "wiz:change"
+        }
+      ]
+    ]
+  }
+}

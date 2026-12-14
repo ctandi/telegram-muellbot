@@ -1,0 +1,17 @@
+{
+  "Text": "📍 Trammplatz 2, 30159 Hannover\n\nThe next pickups:\n\nI haven't found any pickup dates for this address yet.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "✅ Yes, correct",
+          "callback_data": "wiz:ok"
+        },
+        {
+          "text": "✏️ Change",
+          "callback_data": "wiz:change"
+        }
+      ]
+    ]
+  }
+}

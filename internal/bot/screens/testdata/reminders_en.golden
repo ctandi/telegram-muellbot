@@ -1,0 +1,45 @@
+{
+  "Text": "⏰ Your reminders\n\n1. The day before, 15–16 · all bins\n2. On pickup day, 6–7 · ⚫ 🟡\n\nI always message you at some point inside the time window.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "➕ New reminder",
+          "callback_data": "rem:new"
+        }
+      ],
+      [
+        {
+          "text": "✏️ 1",
+          "callback_data": "rem:edit:1"
+        },
+        {
+          "text": "🗑️ 1",
+          "callback_data": "rem:del:1"
+        }
+      ],
+      [
+        {
+          "text": "✏️ 2",
+          "callback_data": "rem:edit:2"
+        },
+        {
+          "text": "🗑️ 2",
+          "callback_data": "rem:del:2"
+        }
+      ],
+      [
+        {
+          "text": "⏸️ Pause",
+          "callback_data": "m:pause"
+        }
+      ],
+      [
+        {
+          "text": "« Back",
+          "callback_data": "m:home"
+        }
+      ]
+    ]
+  }
+}

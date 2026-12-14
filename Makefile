@@ -24,7 +24,7 @@ GO    = $(DOCKER_GO) go
 GOFMT = $(DOCKER_GO) gofmt
 endif
 
-.PHONY: help test vet fmt lint build run docker tidy golden
+.PHONY: help test vet fmt lint build run docker tidy golden coverage-data fixtures
 
 help: ## Show this list
 	@grep -E '^[a-z]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-8s %s\n", $$1, $$2}'
@@ -72,3 +72,14 @@ tidy: | $(CACHE_DIR) ## Tidy go.mod / go.sum
 
 golden: | $(CACHE_DIR) ## Rewrite the golden files of the bot screens after an intended change
 	$(GO) test ./internal/bot/screens -update
+
+# Rebuilds the street index and the postal-code lists from the public OpenPLZ data
+# (needs internet on the first run; the 55 MB download is cached in ./.cache).
+# Review the git diff afterwards and commit it. Add -refresh via ARGS="-refresh" to download again.
+coverage-data: | $(CACHE_DIR) ## Rebuild street index + postal codes from OpenPLZ (see PLAN.md 3.9)
+	$(GO) run ./cmd/coverage-data $(ARGS)
+
+# Re-records the aha test fixtures from the live website (about 10 requests, one per
+# second). Only needed when aha changes its page; review the git diff afterwards.
+fixtures: | $(CACHE_DIR) ## Re-record the aha test fixtures from the live website
+	$(GO) run ./cmd/aha-fixtures

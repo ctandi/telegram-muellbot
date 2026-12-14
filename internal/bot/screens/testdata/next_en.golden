@@ -1,0 +1,17 @@
+{
+  "Text": "🗑️ The next pickups:\n\nToday (Mon, 14.01.)\n⚫ General waste · 🟡 Packaging (yellow bin) (moved)\n\nTomorrow (Tue, 15.01.)\n🟤 Organic waste",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "📅 Dates",
+          "callback_data": "m:dates:date"
+        },
+        {
+          "text": "🏠 Menu",
+          "callback_data": "m:home"
+        }
+      ]
+    ]
+  }
+}

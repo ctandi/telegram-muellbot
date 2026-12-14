@@ -1,0 +1,19 @@
+{
+  "Text": "😕 Das hat gerade nicht geklappt. Der Entsorger antwortet nicht richtig.\n\nBitte versuche es gleich noch einmal.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "🔄 Nochmal versuchen",
+          "callback_data": "wiz:retry"
+        }
+      ],
+      [
+        {
+          "text": "✖️ Abbrechen",
+          "callback_data": "wiz:cancel"
+        }
+      ]
+    ]
+  }
+}

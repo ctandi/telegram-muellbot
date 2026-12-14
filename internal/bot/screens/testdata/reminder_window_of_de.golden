@@ -1,0 +1,33 @@
+{
+  "Text": "⏰ Am Abholtag: In welchem Zeitfenster? (Uhr)\n\nDie Abfuhr beginnt oft schon ab 6 Uhr – der Vorabend ist sicherer.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "5–6",
+          "callback_data": "rem:win:5"
+        },
+        {
+          "text": "6–7",
+          "callback_data": "rem:win:6"
+        },
+        {
+          "text": "7–8",
+          "callback_data": "rem:win:7"
+        }
+      ],
+      [
+        {
+          "text": "8–9",
+          "callback_data": "rem:win:8"
+        }
+      ],
+      [
+        {
+          "text": "« Zurück",
+          "callback_data": "rem:new"
+        }
+      ]
+    ]
+  }
+}

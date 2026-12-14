@@ -1,0 +1,39 @@
+{
+  "Text": "🗑️ Welche Tonnen hast du?\nTippe auf eine Tonne, um sie an- oder auszuschalten.\n\n🟡 Gelbe Tonne / Gelber Sack: geleert von Remondis",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "✅ ⚫ Restmüll",
+          "callback_data": "wiz:bin:residual"
+        },
+        {
+          "text": "✅ 🟤 Biotonne",
+          "callback_data": "wiz:bin:bio"
+        }
+      ],
+      [
+        {
+          "text": "⬜ 🔵 Papier",
+          "callback_data": "wiz:bin:paper"
+        },
+        {
+          "text": "✅ 🟡 Gelbe Tonne / Gelber Sack",
+          "callback_data": "wiz:bin:packaging"
+        }
+      ],
+      [
+        {
+          "text": "Weiter »",
+          "callback_data": "wiz:binsdone"
+        }
+      ],
+      [
+        {
+          "text": "✖️ Abbrechen",
+          "callback_data": "wiz:cancel"
+        }
+      ]
+    ]
+  }
+}

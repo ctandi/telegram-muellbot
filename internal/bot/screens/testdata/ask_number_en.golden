@@ -1,0 +1,13 @@
+{
+  "Text": "What is your house number on Lister Meile?\n\nFor example: 12 or 12a",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "✖️ Cancel",
+          "callback_data": "wiz:cancel"
+        }
+      ]
+    ]
+  }
+}

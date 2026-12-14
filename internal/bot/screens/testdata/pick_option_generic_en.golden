@@ -1,0 +1,25 @@
+{
+  "Text": "Please choose:",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "Abholplatz A",
+          "callback_data": "wiz:opt:0"
+        }
+      ],
+      [
+        {
+          "text": "Abholplatz B",
+          "callback_data": "wiz:opt:1"
+        }
+      ],
+      [
+        {
+          "text": "✖️ Cancel",
+          "callback_data": "wiz:cancel"
+        }
+      ]
+    ]
+  }
+}

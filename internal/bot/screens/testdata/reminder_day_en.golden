@@ -1,0 +1,23 @@
+{
+  "Text": "⏰ When should I remind you?",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "The day before",
+          "callback_data": "rem:off:m1"
+        },
+        {
+          "text": "On pickup day",
+          "callback_data": "rem:off:0"
+        }
+      ],
+      [
+        {
+          "text": "« Back",
+          "callback_data": "m:rem"
+        }
+      ]
+    ]
+  }
+}

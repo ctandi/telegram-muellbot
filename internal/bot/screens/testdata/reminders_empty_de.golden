@@ -1,0 +1,25 @@
+{
+  "Text": "⏰ Deine Erinnerungen\n\nDu hast noch keine Erinnerung. Tippe auf „Neue Erinnerung“.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "➕ Neue Erinnerung",
+          "callback_data": "rem:new"
+        }
+      ],
+      [
+        {
+          "text": "⏸️ Pause",
+          "callback_data": "m:pause"
+        }
+      ],
+      [
+        {
+          "text": "« Zurück",
+          "callback_data": "m:home"
+        }
+      ]
+    ]
+  }
+}

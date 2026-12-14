@@ -1,0 +1,13 @@
+{
+  "Text": "🏠 Wie lautet deine Adresse in Hannover (30159)?\n\nStraße und Hausnummer in einer Nachricht, zum Beispiel: Musterstraße 12a\nKleine Tippfehler sind kein Problem.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "✖️ Abbrechen",
+          "callback_data": "wiz:cancel"
+        }
+      ]
+    ]
+  }
+}

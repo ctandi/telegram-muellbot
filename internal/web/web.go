@@ -163,15 +163,43 @@ type problemView struct {
 	Message string
 }
 
+// cityRequestView is one line of the list of requested cities. Only the city, the postal
+// code and counts: nobody can be recognised from it (PLAN.md §8.1).
+type cityRequestView struct {
+	City   string
+	ZIP    string
+	Count  int
+	Last   string
+	Status string
+}
+
 type indexView struct {
-	Version  string
-	Uptime   string
-	Now      string
-	Healthy  bool
-	Checks   []health.Check
-	Chats    store.ChatCounts
-	ChatsOK  bool
-	Problems []problemView
+	Requests   []cityRequestView
+	RequestsOK bool
+	Version    string
+	Uptime     string
+	Now        string
+	Healthy    bool
+	Checks     []health.Check
+	Chats      store.ChatCounts
+	ChatsOK    bool
+	Problems   []problemView
+	Today      []statView // today's counters: totals only, never anything about single chats
+}
+
+type statView struct {
+	Label string
+	Count int
+}
+
+// todayStats are the counters shown under "Heute" (stats_daily keys and their labels).
+var todayStats = []struct{ Key, Label string }{
+	{"reminders_sent", "Erinnerungen gesendet"},
+	{"reminders_late", "davon außerhalb des Zeitfensters"},
+	{"reminders_dropped_late", "zu spät, nicht mehr gesendet"},
+	{"reminders_dropped_queue", "verworfen (Warteschlange voll)"},
+	{"tg_429", "Telegram: „zu schnell“ (429)"},
+	{"tg_403", "Telegram: Chat nicht erreichbar (403)"},
 }
 
 func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
@@ -187,6 +215,23 @@ func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 		Chats:   chats,
 		ChatsOK: err == nil,
 	}
+	if reqs, err := s.d.Store.CityRequestSummaries(r.Context()); err == nil {
+		view.RequestsOK = true
+		for _, c := range reqs {
+			view.Requests = append(view.Requests, cityRequestView{
+				City: c.City, ZIP: c.ZIP, Count: c.Count, Status: statusLabel(c.Status),
+				Last: time.Unix(c.Last, 0).In(s.d.Location).Format("02.01.2006"),
+			})
+		}
+	}
+	today := time.Now().In(s.d.Location).Format("2006-01-02")
+	for _, st := range todayStats {
+		n, err := s.d.Store.Stat(r.Context(), today, st.Key)
+		if err != nil {
+			continue
+		}
+		view.Today = append(view.Today, statView{Label: st.Label, Count: n})
+	}
 	for _, e := range s.d.Ring.Entries() {
 		view.Problems = append(view.Problems, problemView{
 			Time:    e.Time.In(s.d.Location).Format("02.01. 15:04:05"),
@@ -201,6 +246,19 @@ func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 		// Headers are already sent, so all that is left is to note it.
 		http.Error(w, "template error", http.StatusInternalServerError)
 	}
+}
+
+// statusLabel translates a city request status for the page.
+func statusLabel(s string) string {
+	switch s {
+	case "planned":
+		return "geplant"
+	case "done":
+		return "erledigt"
+	case "declined":
+		return "abgelehnt"
+	}
+	return "offen"
 }
 
 // formatUptime turns a duration into "2 Tage 3 Std 5 Min".

@@ -405,6 +405,7 @@ A high "Nicht dabei" rate means the index needs updating.
 Using the bot should feel effortless. These rules apply to every screen:
 
 - **Tap, don't type.** Everything works through inline keyboards. Typing is only needed where it can't be avoided: the PLZ, the street with house number, and a city request.
+- **Every command is also a button, and every command has a German name.** Whatever a command does must be reachable by tapping, starting at the home menu (decided by the owner on 2026-12-14). Reminder pause/resume sits in the home menu *and* on the reminders screen. Commands are registered under their English name and a German one (`/menue`, `/naechste`, `/woche`, `/erinnerungen`, `/tonnen`, `/pause`, `/fortsetzen`, `/einstellungen`, `/adresse`, `/hilfe`); the German menu shows the German names, and both sets always work. Telegram only allows `a–z`, digits and `_` in command names, so no umlauts. The names live in the texts as `cmdname_<key>`. `TestEveryCommandIsReachableFromTheMenu` guards the first rule: add every new command to it.
 - **One message per flow.** Wizards and menus edit the *same* message (`editMessageText`/`editMessageReplyMarkup`) instead of posting new ones, so the chat stays tidy.
   - **Exception, text steps:** Telegram can't add a `ForceReply` by editing a message. So a text step (PLZ, address, city request) sends a **new** short prompt with `ForceReply`, and stores its `prompt_msg_id` in the session's `state_json`.
   - The answer is matched to the session by `(chat_id, user_id)`; there's at most one active session per user and chat.
@@ -1137,8 +1138,8 @@ The file has **no `${...}` variables** (Portainer doesn't read `.env` files). Ev
 | # | Status | Milestone | Content |
 |---|---|---|---|
 | M0 | ✅ done | Skeleton | Go module, config, slog + ring buffer, SQLite + migrations, **minimal web server** (`/healthz` and a bare status page: version, uptime, health checks, number of chats), Dockerfile, compose, CI (test, vet, GHCR push) |
-| M1 | ⬜ open | First provider + menu + setup | UI basics (callback router, screens, wizard sessions, paging, ForceReply), ICS parser, **coverage registry** with the Region Hannover areas and PLZ (§3.6), **street index + fuzzy matching + "Meintest du" screen** with the `make coverage-data` tool (§3.9), `chat_sources`, **Hannover (aha)** adapter with fixtures and street cache, including the HTML table for the year change, PLZ-first setup wizard (§4.2), home menu, Termine, `/next`, `/week`, **city requests** (bot flow + list on the status page), i18n de/en, bot descriptions and command menus |
-| M2 | ⬜ open | Reminders | Scheduler, several reminders with **time windows and fixed slots**, bin selection, catch-up, sender queue with priorities and jitter, pause, settings screen, **refresh planner** (spreading, probe, budget, circuit breaker, §3.5), nightly housekeeping and backup (§5.6), `seed` command plus benchmarks and query-plan tests (§5.7) |
+| M1 | ✅ done (live test pending, see §11.5) | First provider + menu + setup | UI basics (callback router, screens, wizard sessions, paging, ForceReply), ICS parser, **coverage registry** with the Region Hannover areas and PLZ (§3.6), **street index + fuzzy matching + "Meintest du" screen** with the `make coverage-data` tool (§3.9), `chat_sources`, **Hannover (aha)** adapter with fixtures and street cache, including the HTML table for the year change, PLZ-first setup wizard (§4.2), home menu, Termine, `/next`, `/week`, **city requests** (bot flow + list on the status page), i18n de/en, bot descriptions and command menus |
+| M2 | ✅ done (live test pending, see §11.7) | Reminders | Scheduler, several reminders with **time windows and fixed slots**, bin selection, catch-up, sender queue with priorities and jitter, pause, settings screen, **refresh planner** (spreading, probe, budget, circuit breaker, §3.5), nightly housekeeping and backup (§5.6), `seed` command plus benchmarks and query-plan tests (§5.7) |
 | M3 | ⬜ open | Done, snooze, follow-ups | Reminder message with buttons, message edit, snooze, follow-ups, only the newest message active, skip-after-done |
 | M4 | ⬜ open | Groups + rotation | Group setup, admin checks, copy settings into a group (deep link), rotation panel, mentions, rotation per pickup date |
 | M5 | ⬜ open | More cities + several services | **Hamburg** (SRH), **Braunschweig** (ALBA + **Cederbaum** as a bulk provider), the service choice and "Weiß nicht" flow with `Resolve` (§3.6), merged lines for two sources, nightly live tests including the coverage check (§3.8) |
@@ -1275,6 +1276,91 @@ Go libraries: add them with `go get <module>@latest`, then **read the downloaded
 - Texts: only through `i18n.T(lang, key, "name", value)`. The tests fail if a key exists in only one language.
 - Bot tests: build a rig like `newRig` in `internal/bot/bot_test.go` (fake Telegram + temporary database).
 - Migrations: add `internal/store/migrations/000N_name.sql`. Never edit 0001. Keep §5.3 in the plan in sync as long as it is the reference.
+
+### 11.5 M1 task list (Hannover, setup wizard, menu, city requests)
+
+Decided on 2026-12-14: the owner approved starting without a separate OK and wants few manual tests (CLAUDE.md). Test address for fixtures: **Neues Rathaus, Trammplatz 2, 30159 Hannover** (public). Dates are kept as `"YYYY-MM-DD"` strings (the database format), not `civil.Date`, to avoid a dependency.
+
+**Packages and contracts (written first, so parts can be built in parallel):** `internal/waste` (types, bits, emoji), `internal/provider` (interface and shared types, §3.1), `internal/coverage` (registry types).
+
+1. **`internal/streets` + `internal/coverage` + `make coverage-data`** (§3.6, §3.9): downloader/filter for the OpenPLZ `streets.csv`, `streets.csv.gz` and `zips.gen.toml`, the registry loader with the 21 Region-Hannover areas (Hannover city + 20 municipalities), normalization, Kölner Phonetik, Jaro-Winkler/trigram scoring, the decision logic (exact / suggestions / none / widen to the municipality), the test corpus and a benchmark.
+2. **`internal/ics` + `internal/provider/aha`** (§3.4): ICS parser, aha adapter (`Resolve`, `NextStep` for the Ladeort, `SearchStreets`, `Fetch`) with the street-list cache, the HTML table fallback for the year change, offline fixtures from the public address, `make fixtures`, a `live` build-tag test.
+3. **Store:** `addresses`, `pickups`, `chat_sources`, `wizard_sessions`, `city_requests`, `street_cache`, chat setup fields; `EXPLAIN QUERY PLAN` tests for the hot queries (pickups per address and day range; wizard session by user; city request counts).
+4. **UI basics (`internal/bot`):** callback router (`<area>:<action>[:<arg>]`), screens as pure functions with golden tests, wizard sessions (30 min expiry, expired buttons), selective ForceReply text steps, paging, friendly dates.
+5. **Setup wizard** (§4.2 steps 1–6 and 8; step 7, reminders, comes with M2): PLZ, bins, street + house number with "Meintest du", Ladeort choice, confirm screen. Reminder windows are only *offered* from M2 on.
+6. **Home menu, Termine** (by date / by bin), `/next`, `/week`, `/menu`, `/address`, `/bins`.
+7. **City requests** (§4.8) and the list on the status page (counts per city only).
+8. **Bot descriptions and command menus** (de/en), `/help` with the OSM credit.
+9. **Docs:** update `docs/01-botfather.md` if commands changed; README.
+
+**Done when:** all automated tests pass (`make test`), the image builds, a scripted conversation against the fake Telegram server goes from `/start` through PLZ, address and confirm to the menu and `/next` with the fixture data, and a PLZ outside the coverage leads to a stored city request that shows up on the status page. *Live Telegram and live aha are checked together in one owner test round after M2.*
+
+**M1 result (2026-12-14).** Built and tested offline: `make test` passes (all packages), the image is 18.4 MB and starts with the embedded street index and registry. The conversation `/start` → PLZ → bins → address → "Trotzdem suchen" → aha street list → confirm → menu → `/next` runs in `internal/bot/e2e_test.go` with the **real** coverage registry, street index and aha adapter against the recorded aha pages (only Telegram and the website are fake). The owner's live test with a real bot and the live aha site is planned as one round after M2 (CLAUDE.md: few manual tests).
+
+**Differences from the plan, and facts the next milestones need:**
+- **Test address:** the Neues Rathaus (Trammplatz 2) is **not in aha's street list** and also not in the OpenStreetMap extract. The fixtures use **Opernplatz 1, 30159 Hannover** (and Rathausplatz 1, Garbsen for the Remondis note). Trammplatz is used in tests as the "street missing everywhere" example.
+- **Real streets can be missing from the index** (Opernplatz 1 in 30159 is one). The "Trotzdem suchen" path into the provider's own list therefore matters in practice, not just in theory.
+- **aha schedule identity:** the Key is `aha:<gemeinde key>:<ladeort without trailing space>`, e.g. `aha:hannover:02105-0001`. aha's Ladeort ids follow the house number (`-0001` for No. 1, `-0002` for No. 2), so **neighbours share a schedule far less often than §3.5 assumed.** Plan the refresh load for roughly one fetch per address, not per street. The multi-Ladeort question (`<select name="ladeort">`) never appeared in about 15 live tries; its handling is tested only against a hand-written fixture.
+- **aha details:** Params are `gemeinde, von, strasse (full ID@Label@Ortsteil), hausnr, hausnraddon, ladeort`. `Resolve` returns an empty Key; the Key exists after `NextStep`. `Fetch` makes 2 requests (page + ICS). Table labels carry suffixes ("Restabfall 660/1.100 Liter"), so the label mapping matches on prefix. The ICS covers only the rest of the current year and includes today; the table dates bridge into January. The adapter logs nothing; warn about `waste.Other` at the call site (M2 refresh code).
+- **`NextStep` returns `(Step, Address, error)`** (3 values), not the 2 values written in §3.1. `provider.go` is the reference.
+- **Street matching values** (measured on the real index with ~17,500 generated typos and 3,000 random strings): `SuggestThreshold` 0.75, **`WidenThreshold` 0.92 (plan: 0.85)**, phonetic bonus **0.05 (plan: 0.10)**, plus a trigram gate (JW capped at 0.6 below trigram 0.25) and a minimum key length of 3. One match takes ~0.3 ms. Result carries `Widened` and `RegionalKey`.
+- **Dates are `"YYYY-MM-DD"` strings**, not `civil.Date`. Session expiry uses the bot's clock (`SessionByUser/ByMessage/DeleteExpiredSessions` take `now`).
+- **Private chats only in M1.** Groups get a short hint and `/next`, `/week`, `/menu` once someone has set the chat up; group setup, admin checks and ForceReply with `selective` come with M4.
+- **Setup step 7 (reminders) is not in the wizard yet:** the "done" screen says reminders come with the next update. M2 adds the step.
+- **Bin choices:** `chats.types_mask` (what the chat wants) and `chat_sources.types_mask` (what a schedule provides) are intersected when pickups are read (`Store.ChatPickups`).
+- **Only Region Hannover** (21 areas) is in the registry and index. Hamburg and Braunschweig need entries in `coverage.toml` plus `make coverage-data` in M5.
+- **New dev commands:** `make coverage-data` (downloads the 55 MB OpenPLZ file into `./.cache/`, rewrites `streets.csv.gz` and `zips.gen.toml`, deterministic; `ARGS=-refresh` forces a new download) and `make fixtures` (re-records the aha pages, ~10 requests, one per second). `go test -tags live ./internal/provider/aha` checks the real site.
+- **M2 must add:** the nightly cleanup of expired wizard sessions (`DeleteExpiredSessions`) and of addresses with `unused_since` set (the wizard stores a new address's dates before the chat is linked), and the sender queue's handling of blocked chats (`403`).
+
+### 11.6 M2 task list (reminders, scheduler, refresh planner, housekeeping)
+
+Decided while planning M2 (2026-12-14):
+- **One time zone for the scheduler:** all reminder times are minutes since midnight in `DEFAULT_TZ` (Europe/Berlin). `chats.tz` stays in the schema but is not used yet (everybody is in Germany).
+- **The reminder message has no buttons yet** (M3 adds "Rausgestellt", snooze and follow-ups). The follow-up settings (interval, until, skip-after-done) can already be set, so M3 only has to use them.
+- **Catch-up needs no cursor for correctness:** `reminder_log` prevents duplicates. The cursor (`meta.scheduler_cursor`) only decides *which minutes* are looked at, so a reminder created at 18:30 for the 15–16 window does not fire "for the past".
+- **Sender:** all `sendMessage` calls go through one queue with two priorities (§6). Edits and callback answers go directly (they are not the rate-limited kind of traffic in practice).
+
+Parts, with owners as built:
+1. **Store, reminders:** `reminders` (max 5 per chat), FNV-1a slot (§4.5), due-reminders query (cursor window, `reminder_log` check, source/chat/reminder masks, pause), `reminder_log` insert-before-send, `scheduler_cursor`, pause (`paused_until`), settings fields.
+2. **`internal/scheduler`:** minute loop (30 s tick), catch-up (≤ 24 h back, late until 09:00 on the pickup day), one message per reminder and pickup day listing every bin, stats counters (`reminders_sent`, `reminders_late`), heartbeat for the health check (replaces the M0 stand-in ticker).
+3. **`internal/sender`:** two priorities, ~25 msg/s overall, 1 msg/s per chat, 20/min per group, 429 pauses the queue, 403 marks the chat inactive, metrics (oldest waiting age, p95 delay, sent outside the window, peak per minute).
+4. **Bot UI:** reminders screen (list, add, edit, delete), setup step 7 (presets, "other window"), pause screen, settings screen (language, follow-up interval and cut-off, skip-after-done), home menu buttons, `/reminders` `/settings` `/pause` `/resume`, command menu update.
+5. **`internal/refresher`** (§3.5): `next_refresh_at` spreading (`horizon`, `verify`, `retry` with backoff, `wait`), probe for block providers (aha), daily budget (300) and per-provider pacing (aha 1 request / 5 s), night window 01:00–05:00 for routine fetches, circuit breaker (3 different addresses failing → 6 h pause), change detection (`schedule_changed`), unknown labels warned once.
+6. **`internal/housekeeping`** (§5.6): nightly 03:30 cleanup, hourly cleanup of sessions and copy tokens, `VACUUM INTO` backup (keep 7), `PRAGMA optimize`.
+7. **Performance and spreading tests** (§5.7): `muellbot seed --chats N`, benchmarks (due reminders < 20 ms at 10,000 chats), `EXPLAIN QUERY PLAN` tests for every hot query, spreading tests with a fake clock (100 Hamburg addresses over ≥ 5 days; 500 waiting aha addresses → 0 fetches until the probe sees news, then spread over 5–10 days; 10,000 reminders in one window → no minute above 3 %).
+
+**Done when:** `make test` passes; a scripted conversation sets up a reminder, a fake clock advances to its slot and the fake Telegram receives the reminder text exactly once (also after a simulated restart); the spreading and performance tests pass; the image builds and starts. *Live check with the real bot comes in the owner test round after M2.*
+
+### 11.7 M2 result and notes for the next milestones
+
+Built (2026-12-14): reminders in time windows with fixed slots, setup step 7 (presets), pause, settings, scheduler with catch-up, send queue, refresh planner and refresher, housekeeping and backup, `muellbot seed`, "Heute" block on the status page. `make lint` and `make test` pass; the image is 19 MB and starts and stops cleanly. **`docker-compose.yml` did not change**, so nothing has to be copied into Portainer.
+
+**Differences from the plan and things learned:**
+- **Slow query found by the load test (§5.7):** the due-reminders query started from the `pickups_day` index and looked at every address's pickups of the day for every reminder (minutes of CPU at 10,000 chats). It now uses `CROSS JOIN` to force reminder → chat → its address → that address's pickups: about 2 ms. Keep the `CROSS JOIN` and its comment; `TestDueRemindersStayFastWith10000Chats` guards it (limit 100 ms, goal 20 ms).
+- **Shutdown must not lose reminders:** the scheduler logs a reminder *before* sending. If the queue is stopped while the message still waits, `OnDone(ErrStopped)` removes the log row **and moves the scheduler cursor back** to just before the slot (removing the row alone would not help, because the scan only looks at minutes after the cursor).
+- **Housekeeping:** deleting a chat (CASCADE) does not set `addresses.unused_since`, so the chat-delete step marks addresses that lose their last follower first; they are removed 30 days later. `reminder_log` and `pickup_notices` have no index on their date column: their nightly delete scans the table. That is fine up to millions of rows; add an index in a numbered migration if it ever gets slow.
+- **Backup:** `VACUUM INTO` is refused on the read-only pool, so `Backup` takes one reader connection, makes it writable for the copy and switches it back (or discards it). Backups are written to `<folder of the database>/backups/muellbot-YYYY-MM-DD.db`, 7 are kept. On a fresh start after 03:30 the nightly job runs right away.
+- **Send queue:** 403 calls `OnForbidden` once per message (the callback, `DeactivateChat`, is idempotent). 429 pauses the whole queue. Bulk messages are retried 3 times on network or 5xx errors; interactive ones never. Menus and wizard steps go through the queue as `Interactive` (before reminders); edits and callback answers go directly.
+- **Refresher decisions (new, not in §3.5):**
+  - **21-day margin (`MinNewData`):** a waiting aha address counts as "newer data is out" only if the provider's published end is ≥ 21 days beyond the address's own end. aha's web page also shows the next 3 dates, which creep a few days past the end of the year's file; without the margin every creep would wake all waiting addresses.
+  - **Verify vs. horizon window:** if a 28–42-day verify would reach into the horizon window, the planner goes straight to a spread horizon fetch (rolling providers) or to "wait" (block providers), instead of a verify squeezed to the window start, which would pile up.
+  - **Spread length:** if at least a day of the horizon window is left, the spread uses what is left; otherwise `clamp(days_left − 4, 1, 10)` days. Planned moments in windows ≥ 2 days are placed inside the 01:00–05:00 night window up front.
+  - **Probe:** the address with the most followers; every 3–5 days, daily when ≤ 14 days of data are left, every 6 h when ≤ 2 are left. `published_until` (never goes backwards) lives in `provider_state`. A release check also runs at the first tick after every start, so a restart cannot strand addresses in "wait".
+  - **Budget:** the daily budget counts every background fetch, including retries. Counters are `stats_daily` keys `fetches_<provider>`, `fetch_ok_<provider>`, `fetch_fail_<provider>` and `schedule_changed`. `ApplyFetchOK` replaces only pickups from today on (catch-up reminders may still need yesterday's).
+  - **Not built yet:** bulk providers (`BulkFetcher`, Cederbaum) come with **M5**. The status page can read `GetProviderState` (pause, consecutive fails, published_until, last probe) in **M6**.
+- **Refresher wiring:** the wizard reports each new schedule through `bot.Options.OnNewSchedule`, and `main.go` calls `Refresher.Replan` (SavePickups alone only plans "28–42 days ahead", which can be after the dates end). Tests with a fake clock prove both spreading scenarios of §3.5 (100 rolling addresses spread over ≥ 5 days and fetched ≥ 3 days before the dates run out; 500 waiting aha addresses cause 0 fetches until the probe sees news, then spread over 5–10 days, most urgent first), the night window, the daily budget, the circuit breaker and change detection.
+- **Settings screen** already shows the follow-up options ("Nachfassen", "Nicht mehr nachfassen nach", "Danach keine weiteren Erinnerungen"), but nothing uses them until **M3**.
+- **Groups** do not get `/reminders`, `/settings`, `/pause` or `/resume` before **M4** (the handlers ignore them there).
+- **Status page:** only the "Heute" counters were added (`reminders_sent`, `reminders_late`, `reminders_dropped_late`, `reminders_dropped_queue`, `tg_429`, `tg_403`). The full dashboard (send queue age, p95 delay, WAL size, last backup, refresh plan) is **M6**; `sender.Stats()`, `store.WALSize` and `meta.last_backup_at` are ready for it.
+- **Load tool:** `muellbot seed --chats N` / `--clean` (fake chat IDs from 4·10¹⁵ upwards, never real people). Never run it against the live database.
+
+**Owner test round after M2 (one round, bot + aha live):**
+1. Start the test stack (`docker compose -f docker-compose.test.yml up --build`), send `/start` to the test bot, and set up your address. At the new last step choose "🌆 Vorabend 18–19 Uhr" (or any window) and press "Weiter".
+2. Open `/reminders`: add a second reminder, change it, delete it.
+3. To see a reminder arrive without waiting: pick the window that contains the **current hour**, for the **day before a pickup**. Reminders fire at the chat's fixed minute inside the window, so wait for that minute (the list does not show it; the bot sends within the hour). Check the message text and that it arrives once.
+4. Try `/pause` → "3 Tage", look at the menu line, then `/resume`.
+5. Open http://localhost:8095: the "Heute" block shows the reminder counters; the log must show no addresses or names.
+6. Stop with `Ctrl+C` and start again: no duplicate reminder.
 
 ## 12. Open questions
 

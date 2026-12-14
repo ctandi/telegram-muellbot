@@ -1,0 +1,19 @@
+{
+  "Text": "🏙️ Welche Postleitzahl hat dein Ort?\n\nDas ist freiwillig, du kannst auch überspringen.",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "Überspringen",
+          "callback_data": "cr:skip"
+        }
+      ],
+      [
+        {
+          "text": "✖️ Abbrechen",
+          "callback_data": "wiz:cancel"
+        }
+      ]
+    ]
+  }
+}

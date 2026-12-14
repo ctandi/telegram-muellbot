@@ -47,4 +47,4 @@ You do **not** need to set the list of commands (`/start`, `/help`, …). The pr
 
 `/mybots` → **Tonnen-Ticker** → **Edit Bot** → **Edit Botpic**, then send a square picture (at least 512 × 512 pixels works well).
 
-The bot's description text is set by the program itself in a later version.
+The bot's description text (shown before someone presses Start) is also set by the program itself, in German and English.

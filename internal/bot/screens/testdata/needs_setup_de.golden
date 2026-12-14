@@ -1,0 +1,13 @@
+{
+  "Text": "Richte zuerst deine Adresse ein: /start",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "📍 Adresse einrichten",
+          "callback_data": "wiz:start"
+        }
+      ]
+    ]
+  }
+}

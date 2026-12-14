@@ -1,13 +1,12 @@
 // Package bot connects the program to Telegram: it receives messages and
 // button presses, and answers them with the screens from the screens package.
 //
-// In milestone M0 the bot only knows /start, /help and the language button.
-// The real setup wizard, menus and reminders come with later milestones.
+// Since milestone M1 the bot has the setup wizard (wizard.go), the menu and the date
+// screens (menu.go) and the "request a city" flow (cityreq.go). Since M2 it also has the reminders, pause and settings screens (remind.go).
 package bot
 
 import (
 	"context"
-	"errors"
 	"log/slog"
 	"strings"
 	"sync"
@@ -17,10 +16,25 @@ import (
 	"github.com/go-telegram/bot/models"
 
 	"github.com/ctandi/telegram-muellbot/internal/bot/screens"
+	"github.com/ctandi/telegram-muellbot/internal/coverage"
 	"github.com/ctandi/telegram-muellbot/internal/health"
 	"github.com/ctandi/telegram-muellbot/internal/i18n"
+	"github.com/ctandi/telegram-muellbot/internal/provider"
+	"github.com/ctandi/telegram-muellbot/internal/sender"
 	"github.com/ctandi/telegram-muellbot/internal/store"
+	"github.com/ctandi/telegram-muellbot/internal/streets"
 )
+
+// Coverage is the registry of supported areas (internal/coverage).
+type Coverage interface {
+	ByZIP(zip string) []coverage.Area
+	ByID(id string) (coverage.Area, bool)
+}
+
+// StreetMatcher checks typed text against the street index (internal/streets).
+type StreetMatcher interface {
+	Match(zip string, regionalKeys []string, input string) streets.Result
+}
 
 const (
 	// How often the bot asks Telegram "getMe", to prove the connection works
@@ -34,10 +48,17 @@ const (
 // Bot is the Telegram side of the program.
 type Bot struct {
 	api       *tg.Bot
+	snd       *sender.Sender // nil = send directly (tests); set once before Run
 	store     *store.Store
 	health    *health.Health
 	log       *slog.Logger
 	defaultTZ string
+
+	cov           Coverage
+	streets       StreetMatcher
+	providers     map[string]provider.Provider
+	clock         func() time.Time // nil = real time; tests set it
+	onNewSchedule func(ctx context.Context, addressKey string)
 
 	mu            sync.Mutex
 	lastPollLog   time.Time
@@ -53,12 +74,23 @@ type Options struct {
 	// Synchronous makes handlers finish before ProcessUpdate returns. Only tests set it:
 	// normally handlers run in parallel, so one slow chat can't hold up the others.
 	Synchronous bool
+
+	// What the setup wizard needs. All three are required for the wizard to work.
+	Coverage  Coverage
+	Streets   StreetMatcher
+	Providers map[string]provider.Provider // by provider ID, e.g. "aha"
+	// Clock replaces time.Now. Only tests set it.
+	Clock func() time.Time
+	// OnNewSchedule is called after the wizard stored a freshly fetched schedule, so the refresh
+	// planner can plan its next fetch (the wizard itself only knows "28–42 days"). May be nil.
+	OnNewSchedule func(ctx context.Context, addressKey string)
 }
 
 // New creates the bot. It does not contact Telegram yet: if Telegram is
 // unreachable at startup, the bot should keep retrying rather than crash.
 func New(token string, st *store.Store, hl *health.Health, log *slog.Logger, defaultTZ string, opts Options) (*Bot, error) {
-	b := &Bot{store: st, health: hl, log: log, defaultTZ: defaultTZ}
+	b := &Bot{store: st, health: hl, log: log, defaultTZ: defaultTZ,
+		cov: opts.Coverage, streets: opts.Streets, providers: opts.Providers, clock: opts.Clock, onNewSchedule: opts.OnNewSchedule}
 
 	tgOpts := []tg.Option{
 		// Without this, New() would call getMe itself and fail when Telegram is down.
@@ -66,8 +98,9 @@ func New(token string, st *store.Store, hl *health.Health, log *slog.Logger, def
 		tg.WithSkipGetMe(),
 		tg.WithErrorsHandler(b.onPollError),
 		// The library's default handler PRINTS every update it doesn't know, including
-		// message text and user names. That would break our privacy rules, so ignore them.
-		tg.WithDefaultHandler(func(context.Context, *tg.Bot, *models.Update) {}),
+		// message text and user names. That would break our privacy rules, so we replace it
+		// with our own: it uses typed text only as a wizard answer and never logs it.
+		tg.WithDefaultHandler(b.onOther),
 		tg.WithAllowedUpdates(tg.AllowedUpdates{"message", "callback_query"}),
 	}
 	if opts.ServerURL != "" {
@@ -84,9 +117,20 @@ func New(token string, st *store.Store, hl *health.Health, log *slog.Logger, def
 
 	// MatchTypeCommandStartOnly accepts "/start" and "/start@TonnenTickerBot" (as sent in groups),
 	// but not "/startfoo". The @name part works once getMe has succeeded.
-	api.RegisterHandler(tg.HandlerTypeMessageText, "start", tg.MatchTypeCommandStartOnly, b.onStart)
-	api.RegisterHandler(tg.HandlerTypeMessageText, "help", tg.MatchTypeCommandStartOnly, b.onHelp)
-	api.RegisterHandler(tg.HandlerTypeCallbackQueryData, screens.CallbackLangPrefix, tg.MatchTypePrefix, b.onLangButton)
+	// Every command works under its English and its German name (/help and /hilfe), in either
+	// language: the German menu just shows the German names (see registerCommands).
+	handlers := map[string]tg.HandlerFunc{"start": b.onStart, "help": b.onHelp, "address": b.onAddress}
+	for _, key := range commandKeys {
+		h, ok := handlers[key]
+		if !ok {
+			h = b.onCommand(key)
+		}
+		for _, name := range commandNames(key) {
+			api.RegisterHandler(tg.HandlerTypeMessageText, name, tg.MatchTypeCommandStartOnly, h)
+		}
+	}
+	// One router for all buttons: the part before the first ":" says which area handles it.
+	api.RegisterHandler(tg.HandlerTypeCallbackQueryData, "", tg.MatchTypePrefix, b.onCallback)
 	return b, nil
 }
 
@@ -137,31 +181,74 @@ func (b *Bot) checkConnection(ctx context.Context) {
 	}
 }
 
-// registerCommands sets the "/" menu in Telegram's apps, per language, so the
-// owner doesn't have to type the list into BotFather by hand.
-// Users whose Telegram is neither German nor English get the English menu.
+// commandKeys are all commands, by their English name. The names shown in Telegram's menu come from
+// the texts (cmdname_<key>), so the German menu can show /hilfe while /help keeps working.
+var commandKeys = []string{"start", "menu", "next", "week", "reminders", "bins", "pause", "resume", "settings", "address", "help"}
+
+// commandNames are the names a command answers to (English and German, without duplicates).
+func commandNames(key string) []string {
+	en, de := i18n.T("en", "cmdname_"+key), i18n.T("de", "cmdname_"+key)
+	if en == de {
+		return []string{en}
+	}
+	return []string{en, de}
+}
+
+// registerCommands sets the "/" menu and the bot descriptions in Telegram's apps, per
+// language, so the owner doesn't have to type them into BotFather by hand.
+// Users whose Telegram is neither German nor English get the English texts.
 func (b *Bot) registerCommands(ctx context.Context) {
-	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
+	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
+	cmd := func(lang string, names ...string) []models.BotCommand {
+		out := make([]models.BotCommand, 0, len(names))
+		for _, n := range names {
+			out = append(out, models.BotCommand{Command: i18n.T(lang, "cmdname_"+n), Description: i18n.T(lang, "cmd_"+n)})
+		}
+		return out
+	}
 	for _, c := range []struct{ telegramLang, textLang string }{
 		{"de", "de"}, {"en", "en"}, {"", "en"}, // "" = everybody else
 	} {
-		_, err := b.api.SetMyCommands(ctx, &tg.SetMyCommandsParams{
-			Commands: []models.BotCommand{
-				{Command: "start", Description: i18n.T(c.textLang, "cmd_start")},
-				{Command: "help", Description: i18n.T(c.textLang, "cmd_help")},
-			},
-			LanguageCode: c.telegramLang,
-		})
-		if err != nil {
-			b.log.Warn("cannot set the command menu, will retry", "language", c.telegramLang, "err", err)
-			return // commandsReady stays false: the next connection check tries again
+		// Private chats get everything, groups only what works there (PLAN.md §4.1).
+		// Group settings commands come with the group milestone (M4).
+		calls := []error{
+			b.setCommands(ctx, c.telegramLang, &models.BotCommandScopeAllPrivateChats{},
+				cmd(c.textLang, "start", "menu", "next", "week", "reminders", "bins", "pause", "resume", "settings", "address", "help")),
+			b.setCommands(ctx, c.telegramLang, &models.BotCommandScopeAllGroupChats{},
+				cmd(c.textLang, "menu", "next", "week", "help")),
+		}
+		_, e1 := b.api.SetMyDescription(ctx, &tg.SetMyDescriptionParams{
+			Description: i18n.T(c.textLang, "bot_description"), LanguageCode: c.telegramLang})
+		_, e2 := b.api.SetMyShortDescription(ctx, &tg.SetMyShortDescriptionParams{
+			ShortDescription: i18n.T(c.textLang, "bot_short_description"), LanguageCode: c.telegramLang})
+		calls = append(calls, e1, e2)
+		for _, err := range calls {
+			if err != nil {
+				b.log.Warn("cannot set the command menu or description, will retry", "language", c.telegramLang, "err", err)
+				return // commandsReady stays false: the next connection check tries again
+			}
 		}
 	}
 	b.mu.Lock()
 	b.commandsReady = true
 	b.mu.Unlock()
-	b.log.Info("command menu registered")
+	// Read the German private-chat menu back, so the log shows what Telegram really stored
+	// (if an app doesn't show a command, this tells apart "not stored" from "the app caches").
+	attrs := []any{}
+	if got, err := b.api.GetMyCommands(ctx, &tg.GetMyCommandsParams{Scope: &models.BotCommandScopeAllPrivateChats{}, LanguageCode: "de"}); err == nil {
+		names := make([]string, 0, len(got))
+		for _, c := range got {
+			names = append(names, c.Command)
+		}
+		attrs = append(attrs, "private_de", strings.Join(names, ","))
+	}
+	b.log.Info("command menu registered", attrs...)
+}
+
+func (b *Bot) setCommands(ctx context.Context, lang string, scope models.BotCommandScope, cmds []models.BotCommand) error {
+	_, err := b.api.SetMyCommands(ctx, &tg.SetMyCommandsParams{Commands: cmds, Scope: scope, LanguageCode: lang})
+	return err
 }
 
 // onPollError receives the errors the library hits while polling.
@@ -192,88 +279,177 @@ func supportedChat(t models.ChatType) bool {
 	return t == models.ChatTypePrivate || t == models.ChatTypeGroup || t == models.ChatTypeSupergroup
 }
 
-func (b *Bot) onStart(ctx context.Context, _ *tg.Bot, u *models.Update) {
-	m := u.Message
-	if m == nil || m.From == nil || !supportedChat(m.Chat.Type) {
-		return
+// knownChat saves the chat (new chats get the language Telegram reports) and returns its language.
+func (b *Bot) knownChat(ctx context.Context, chat models.Chat, from *models.User) (string, bool) {
+	if from == nil || !supportedChat(chat.Type) {
+		return "", false
 	}
-	lang, err := b.store.UpsertChat(ctx, m.Chat.ID, string(m.Chat.Type), detectLang(m.From.LanguageCode), b.defaultTZ)
+	lang, err := b.store.UpsertChat(ctx, chat.ID, string(chat.Type), detectLang(from.LanguageCode), b.defaultTZ)
 	if err != nil {
 		b.log.Error("cannot save chat", "err", err)
+		return "", false
+	}
+	return lang, true
+}
+
+func (b *Bot) onStart(ctx context.Context, _ *tg.Bot, u *models.Update) {
+	m := u.Message
+	if m == nil {
 		return
 	}
-	b.send(ctx, m.Chat.ID, screens.Welcome(lang, m.Chat.Type == models.ChatTypePrivate))
+	lang, ok := b.knownChat(ctx, m.Chat, m.From)
+	if !ok {
+		return
+	}
+	private := m.Chat.Type == models.ChatTypePrivate
+	if chat, found, err := b.store.GetChat(ctx, m.Chat.ID); err == nil && found && chat.SetupDone {
+		b.sendScreen(ctx, m.Chat.ID, b.homeScreen(ctx, chat))
+		return
+	}
+	b.sendScreen(ctx, m.Chat.ID, screens.Welcome(lang, private))
 }
 
 func (b *Bot) onHelp(ctx context.Context, _ *tg.Bot, u *models.Update) {
 	m := u.Message
-	if m == nil || m.From == nil || !supportedChat(m.Chat.Type) {
+	if m == nil {
 		return
 	}
-	// /help works without /start: remember the chat the same way, so its language sticks.
-	lang, err := b.store.UpsertChat(ctx, m.Chat.ID, string(m.Chat.Type), detectLang(m.From.LanguageCode), b.defaultTZ)
-	if err != nil {
-		b.log.Error("cannot save chat", "err", err)
+	// /help works without /start: the chat is remembered the same way, so its language sticks.
+	lang, ok := b.knownChat(ctx, m.Chat, m.From)
+	if !ok {
 		return
 	}
-	b.send(ctx, m.Chat.ID, screens.Help(lang))
+	private := m.Chat.Type == models.ChatTypePrivate
+	chat, found, _ := b.store.GetChat(ctx, m.Chat.ID)
+	scr := screens.Help(lang, private && found && chat.SetupDone)
+	if !private {
+		scr.Keyboard = nil // requesting a city is a private-chat flow
+	}
+	b.sendScreen(ctx, m.Chat.ID, scr)
 }
 
-// onLangButton handles the "switch language" button.
-func (b *Bot) onLangButton(ctx context.Context, _ *tg.Bot, u *models.Update) {
+// onCommand makes the handler for /menu, /next, /week and /bins.
+func (b *Bot) onCommand(which string) tg.HandlerFunc {
+	return func(ctx context.Context, _ *tg.Bot, u *models.Update) {
+		m := u.Message
+		if m == nil {
+			return
+		}
+		if _, ok := b.knownChat(ctx, m.Chat, m.From); !ok {
+			return
+		}
+		private := m.Chat.Type == models.ChatTypePrivate
+		if which != "menu" && which != "next" && which != "week" && !private {
+			return // group settings come with M4
+		}
+		b.onMenuCommand(ctx, m.Chat.ID, private, which)
+	}
+}
+
+// onAddress answers /address: the wizard again, for a new address.
+func (b *Bot) onAddress(ctx context.Context, _ *tg.Bot, u *models.Update) {
+	m := u.Message
+	if m == nil || m.Chat.Type != models.ChatTypePrivate {
+		return
+	}
+	lang, ok := b.knownChat(ctx, m.Chat, m.From)
+	if !ok {
+		return
+	}
+	b.startSetup(ctx, src{chatID: m.Chat.ID, userID: m.From.ID, lang: lang, private: true}, 0)
+}
+
+// onOther receives everything no command or button handler wants. Typed text is used as an
+// answer to the wizard if the user has a session waiting for text. It is never logged.
+func (b *Bot) onOther(ctx context.Context, _ *tg.Bot, u *models.Update) {
+	m := u.Message
+	if m == nil || m.From == nil || m.Text == "" || strings.HasPrefix(m.Text, "/") || m.Chat.Type != models.ChatTypePrivate {
+		return
+	}
+	ss, ok, err := b.store.SessionByUser(ctx, m.Chat.ID, m.From.ID, b.now())
+	if err != nil {
+		b.log.Error("cannot read session", "err", err)
+		return
+	}
+	if !ok {
+		return
+	}
+	lang, _ := b.store.ChatLang(ctx, m.Chat.ID)
+	if lang == "" {
+		lang = detectLang(m.From.LanguageCode)
+	}
+	s := src{chatID: m.Chat.ID, userID: m.From.ID, msgID: m.ID, lang: lang, private: true}
+	switch ss.Flow {
+	case flowSetup:
+		b.onSetupText(ctx, s, ss, m.Text)
+	case flowCity:
+		b.onCityText(ctx, s, ss, m.Text)
+	}
+}
+
+// onCallback is the router for every button press.
+func (b *Bot) onCallback(ctx context.Context, _ *tg.Bot, u *models.Update) {
 	cq := u.CallbackQuery
 	if cq == nil {
 		return
 	}
-	toast := "" // shown briefly at the top of the user's screen
+	toast := ""
 	// Telegram shows a spinner on the button until the press is answered, so always answer.
-	defer func() {
-		_, err := b.api.AnswerCallbackQuery(ctx, &tg.AnswerCallbackQueryParams{CallbackQueryID: cq.ID, Text: toast})
-		if err != nil {
-			b.log.Debug("cannot answer button press", "err", err)
-		}
-	}()
+	defer func() { b.answer(ctx, cq.ID, toast) }()
 
-	lang := strings.TrimPrefix(cq.Data, screens.CallbackLangPrefix)
 	msg := cq.Message.Message // nil if the message is too old for Telegram to show it to us
-	if !i18n.Valid(lang) || msg == nil || msg.Chat.Type != models.ChatTypePrivate {
+	if msg == nil || !supportedChat(msg.Chat.Type) {
 		return
 	}
-	ok, err := b.store.SetLang(ctx, msg.Chat.ID, lang)
+	// A press from a chat we don't know (e.g. its data was deleted) changes nothing.
+	chat, found, err := b.store.GetChat(ctx, msg.Chat.ID)
+	if err != nil || !found {
+		return
+	}
+	lang := chat.Lang
+	s := src{chatID: msg.Chat.ID, userID: cq.From.ID, msgID: msg.ID, lang: lang, private: msg.Chat.Type == models.ChatTypePrivate}
+	data := cq.Data
+	switch {
+	case strings.HasPrefix(data, screens.CbLangPrefix):
+		toast = b.onLangButton(ctx, s, strings.TrimPrefix(data, screens.CbLangPrefix))
+	case strings.HasPrefix(data, "wiz:") && s.private:
+		toast = b.onWizardCallback(ctx, s, data)
+	case strings.HasPrefix(data, "cr:") && s.private:
+		b.onCityCallback(ctx, s, data)
+	case strings.HasPrefix(data, "rem:") && s.private:
+		toast = b.onReminderCallback(ctx, s, data)
+	case strings.HasPrefix(data, "pause:") && s.private:
+		toast = b.onPauseCallback(ctx, s, data)
+	case strings.HasPrefix(data, "s:") && s.private:
+		toast = b.onSettingsCallback(ctx, s, data)
+	case strings.HasPrefix(data, "m:"):
+		toast = b.onMenuCallback(ctx, s, data)
+	}
+}
+
+// onLangButton handles the "switch language" button of the welcome screen.
+func (b *Bot) onLangButton(ctx context.Context, s src, lang string) string {
+	if !i18n.Valid(lang) || !s.private {
+		return ""
+	}
+	ok, err := b.store.SetLang(ctx, s.chatID, lang)
 	if err != nil {
 		b.log.Error("cannot change language", "err", err)
-		return
+		return ""
 	}
 	if !ok {
-		return // unknown chat, e.g. the data was deleted: nothing to change
+		return "" // unknown chat, e.g. the data was deleted: nothing to change
 	}
-	scr := screens.Welcome(lang, true)
-	_, err = b.api.EditMessageText(ctx, &tg.EditMessageTextParams{
-		ChatID:      msg.Chat.ID,
-		MessageID:   msg.ID,
-		Text:        scr.Text,
-		ReplyMarkup: scr.Keyboard,
-	})
-	if err != nil && !strings.Contains(err.Error(), "message is not modified") {
-		b.log.Warn("cannot update message", "err", err)
-		return
-	}
-	toast = i18n.T(lang, "toast_lang_changed")
+	b.edit(ctx, s.chatID, s.msgID, screens.Welcome(lang, true))
+	return i18n.T(lang, "toast_lang_changed")
 }
 
-// send posts a screen into a chat.
-func (b *Bot) send(ctx context.Context, chatID int64, s screens.Screen) {
-	p := &tg.SendMessageParams{ChatID: chatID, Text: s.Text}
-	if s.Keyboard != nil {
-		p.ReplyMarkup = s.Keyboard
-	}
-	if _, err := b.api.SendMessage(ctx, p); err != nil {
-		// A user who blocked the bot causes "forbidden" errors. Marking such chats
-		// inactive belongs to the sender queue of milestone M2.
-		if errors.Is(err, tg.ErrorForbidden) {
-			b.log.Debug("chat cannot be reached", "chat", chatID)
-			return
-		}
-		b.log.Warn("cannot send message", "err", err)
-	}
-}
+// send posts a screen into a chat (kept for the tests of M0).
+func (b *Bot) send(ctx context.Context, chatID int64, s screens.Screen) { b.sendScreen(ctx, chatID, s) }
+
+// API is the Telegram client; the send queue needs it to send.
+func (b *Bot) API() *tg.Bot { return b.api }
+
+// UseSender makes every new message (menus, wizard steps) go through the send queue, where
+// people who are waiting for an answer are served before mass reminders. Call it before Run.
+func (b *Bot) UseSender(s *sender.Sender) { b.snd = s }

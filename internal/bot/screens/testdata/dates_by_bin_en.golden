@@ -1,0 +1,29 @@
+{
+  "Text": "📅 The next dates per bin\n\n⚫ General waste\nToday (Mon, 14.01.)\nWed, 30.01.\n\n🔵 Paper\nIn 3 days (Thu, 17.01.)",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "By date",
+          "callback_data": "m:dates:date"
+        }
+      ],
+      [
+        {
+          "text": "⏭️ Next pickups",
+          "callback_data": "m:next"
+        },
+        {
+          "text": "📆 Next 7 days",
+          "callback_data": "m:week"
+        }
+      ],
+      [
+        {
+          "text": "« Back",
+          "callback_data": "m:home"
+        }
+      ]
+    ]
+  }
+}

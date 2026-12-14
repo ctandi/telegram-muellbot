@@ -69,3 +69,19 @@ make test
 ```
 
 Both must finish without errors. The same two checks run on GitHub after you push, and the Docker image is only built if they pass.
+
+## Refreshing the built-in data (rarely needed)
+
+- `make coverage-data` downloads the public street list (OpenStreetMap, via OpenPLZ, about 55 MB, saved in `.cache/`) and rebuilds the small files the bot carries inside: the street index and the list of postal codes. Do this every few months, or when a city is added. Then run `make test` and commit the changed files.
+- `make fixtures` re-records the saved pages of the aha website that the tests use (about 10 requests, one per second). Do this when the tests say aha changed its page.
+
+## Trying the bot with lots of fake users
+
+To see how the bot and the status page behave with many chats, fill the **test database** with fake ones (they can never be real people, and the bot never writes to them):
+
+```bash
+docker compose -f docker-compose.test.yml run --rm muellbot seed --chats 10000
+docker compose -f docker-compose.test.yml run --rm muellbot seed --clean     # removes them again
+```
+
+Never run this against the live database on the NAS.

@@ -1,0 +1,29 @@
+{
+  "Text": "📅 Die nächsten 14 Tage\n\nHeute (Mo, 14.01.)\n⚫ Restmüll · 🟡 Gelbe Tonne / Gelber Sack (verschoben)\n\nMorgen (Di, 15.01.)\n🟤 Biotonne\n\nIn 3 Tagen (Do, 17.01.)\n🔵 Papier · 🗑️ Sperrmüll\n\nMi, 30.01.\n⚫ Restmüll",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "Nach Tonne",
+          "callback_data": "m:dates:bin"
+        }
+      ],
+      [
+        {
+          "text": "⏭️ Nächste Abholungen",
+          "callback_data": "m:next"
+        },
+        {
+          "text": "📆 Nächste 7 Tage",
+          "callback_data": "m:week"
+        }
+      ],
+      [
+        {
+          "text": "« Zurück",
+          "callback_data": "m:home"
+        }
+      ]
+    ]
+  }
+}

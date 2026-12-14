@@ -1,0 +1,43 @@
+{
+  "Text": "⏰ Am Vortag, zwischen 15 und 16 Uhr. An welche Tonnen soll ich erinnern?",
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "✅ ⚫ Restmüll",
+          "callback_data": "rem:bin:residual"
+        },
+        {
+          "text": "✅ 🟤 Biotonne",
+          "callback_data": "rem:bin:bio"
+        }
+      ],
+      [
+        {
+          "text": "⬜ 🔵 Papier",
+          "callback_data": "rem:bin:paper"
+        },
+        {
+          "text": "✅ 🟡 Gelbe Tonne / Gelber Sack",
+          "callback_data": "rem:bin:packaging"
+        }
+      ],
+      [
+        {
+          "text": "Alle Tonnen",
+          "callback_data": "rem:all"
+        },
+        {
+          "text": "💾 Speichern",
+          "callback_data": "rem:save"
+        }
+      ],
+      [
+        {
+          "text": "« Zurück",
+          "callback_data": "rem:off:m1"
+        }
+      ]
+    ]
+  }
+}

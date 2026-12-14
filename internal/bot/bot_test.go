@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -37,11 +38,14 @@ type fakeTelegram struct {
 	mu    sync.Mutex
 	calls []call
 	fail  map[string]bool // methods that should answer with an error
+
+	nextID int // message IDs handed out for sent messages
+	kbMsg  int // ID of the last sent message that has an inline keyboard (the one a user would press)
 }
 
 func newFakeTelegram(t *testing.T) *fakeTelegram {
 	t.Helper()
-	f := &fakeTelegram{fail: map[string]bool{}}
+	f := &fakeTelegram{fail: map[string]bool{}, nextID: 100}
 	f.srv = httptest.NewServer(http.HandlerFunc(f.serve))
 	t.Cleanup(f.srv.Close)
 	return f
@@ -61,6 +65,14 @@ func (f *fakeTelegram) serve(w http.ResponseWriter, r *http.Request) {
 	f.mu.Lock()
 	f.calls = append(f.calls, c)
 	failing := f.fail[method]
+	newID := 7
+	if method == "sendMessage" {
+		f.nextID++
+		newID = f.nextID
+		if strings.Contains(c.form["reply_markup"], "inline_keyboard") {
+			f.kbMsg = newID
+		}
+	}
 	f.mu.Unlock()
 
 	w.Header().Set("Content-Type", "application/json")
@@ -73,7 +85,7 @@ func (f *fakeTelegram) serve(w http.ResponseWriter, r *http.Request) {
 	case "getMe":
 		io.WriteString(w, `{"ok":true,"result":{"id":424242,"is_bot":true,"first_name":"Tonnen-Ticker","username":"TonnenTickerBot"}}`)
 	case "sendMessage", "editMessageText":
-		io.WriteString(w, `{"ok":true,"result":{"message_id":7,"date":1,"chat":{"id":1,"type":"private"}}}`)
+		fmt.Fprintf(w, `{"ok":true,"result":{"message_id":%d,"date":1,"chat":{"id":1,"type":"private"}}}`, newID)
 	default: // answerCallbackQuery, setMyCommands, ...
 		io.WriteString(w, `{"ok":true,"result":true}`)
 	}
@@ -91,6 +103,16 @@ func (f *fakeTelegram) callsOf(method string) []call {
 	return out
 }
 
+// keyboardMsg is the message a user would press a button on: the last one with buttons.
+func (f *fakeTelegram) keyboardMsg() int {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.kbMsg == 0 {
+		return 7
+	}
+	return f.kbMsg
+}
+
 func (f *fakeTelegram) setFail(method string, fail bool) {
 	f.mu.Lock()
 	f.fail[method] = fail
@@ -106,7 +128,10 @@ type rig struct {
 	logs *bytes.Buffer
 }
 
-func newRig(t *testing.T) *rig {
+func newRig(t *testing.T) *rig { return newRigOpts(t, nil) }
+
+// newRigOpts is newRig with a chance to add options (the wizard tests add fakes).
+func newRigOpts(t *testing.T, tweak func(*Options)) *rig {
 	t.Helper()
 	st, err := store.Open(context.Background(), filepath.Join(t.TempDir(), "test.db"))
 	if err != nil {
@@ -118,7 +143,11 @@ func newRig(t *testing.T) *rig {
 	log := health.NewLogger(logs, slog.LevelDebug, health.NewRing(10), testToken)
 	hl := health.New(time.Now)
 	ft := newFakeTelegram(t)
-	b, err := New(testToken, st, hl, log, "Europe/Berlin", Options{ServerURL: ft.srv.URL, Synchronous: true})
+	opts := Options{ServerURL: ft.srv.URL, Synchronous: true}
+	if tweak != nil {
+		tweak(&opts)
+	}
+	b, err := New(testToken, st, hl, log, "Europe/Berlin", opts)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -150,7 +179,7 @@ func (r *rig) press(t *testing.T, chatID int64, chatType models.ChatType, data s
 		ID: "cb1", Data: data, From: models.User{ID: 99},
 		Message: models.MaybeInaccessibleMessage{
 			Type:    models.MaybeInaccessibleMessageTypeMessage,
-			Message: &models.Message{ID: 7, Chat: models.Chat{ID: chatID, Type: chatType}},
+			Message: &models.Message{ID: r.tg.keyboardMsg(), Chat: models.Chat{ID: chatID, Type: chatType}},
 		},
 	}})
 }
@@ -234,7 +263,7 @@ func TestLanguageButtonEditsTheMessage(t *testing.T) {
 	if len(edits) != 1 {
 		t.Fatalf("expected one message edit, got %d", len(edits))
 	}
-	if !strings.Contains(edits[0].form["text"], "Hallo") || edits[0].form["message_id"] != "7" || edits[0].form["chat_id"] != "1" {
+	if !strings.Contains(edits[0].form["text"], "Hallo") || edits[0].form["message_id"] != fmt.Sprint(r.tg.keyboardMsg()) || edits[0].form["chat_id"] != "1" {
 		t.Errorf("edit = %+v", edits[0].form)
 	}
 	// The keyboard now offers the way back to English.
@@ -314,26 +343,58 @@ func TestCommandMenuIsRegisteredOnceAfterTelegramWorks(t *testing.T) {
 	// Telegram comes back: the menu is registered for de, en and "everybody else".
 	r.tg.setFail("getMe", false)
 	r.bot.checkConnection(ctx)
+	// For each of de, en and "everybody else": one menu for private chats and one for groups.
 	cmds := r.tg.callsOf("setMyCommands")
-	if len(cmds) != 3 {
-		t.Fatalf("setMyCommands called %d times, want 3", len(cmds))
+	if len(cmds) != 6 {
+		t.Fatalf("setMyCommands called %d times, want 6", len(cmds))
 	}
-	langs := []string{cmds[0].form["language_code"], cmds[1].form["language_code"], cmds[2].form["language_code"]}
+	var langs []string
+	for i := 0; i < len(cmds); i += 2 {
+		langs = append(langs, cmds[i].form["language_code"])
+		if !strings.Contains(cmds[i].form["scope"], "all_private_chats") || !strings.Contains(cmds[i+1].form["scope"], "all_group_chats") {
+			t.Errorf("scopes = %q / %q", cmds[i].form["scope"], cmds[i+1].form["scope"])
+		}
+	}
 	if strings.Join(langs, ",") != "de,en," {
 		t.Errorf("languages = %v, want de, en and none", langs)
 	}
-	if !strings.Contains(cmds[0].form["commands"], "Hilfe anzeigen") || !strings.Contains(cmds[1].form["commands"], "Show help") {
-		t.Errorf("menu texts are not translated: %q / %q", cmds[0].form["commands"], cmds[1].form["commands"])
+	if !strings.Contains(cmds[0].form["commands"], "Hilfe anzeigen") || !strings.Contains(cmds[2].form["commands"], "Show help") {
+		t.Errorf("menu texts are not translated: %q / %q", cmds[0].form["commands"], cmds[2].form["commands"])
 	}
-	for _, c := range cmds {
-		if !strings.Contains(c.form["commands"], `"command":"start"`) || !strings.Contains(c.form["commands"], `"command":"help"`) {
-			t.Errorf("M0 registers /start and /help: %q", c.form["commands"])
+	// The German menu (calls 0 and 1) shows German names, everybody else the English ones.
+	private := map[string][]string{
+		"de": {"start", "menue", "naechste", "woche", "erinnerungen", "tonnen", "pause", "fortsetzen", "einstellungen", "adresse", "hilfe"},
+		"en": {"start", "menu", "next", "week", "reminders", "bins", "pause", "resume", "settings", "address", "help"},
+	}
+	groups := map[string][]string{
+		"de": {"menue", "naechste", "woche", "hilfe"},
+		"en": {"menu", "next", "week", "help"},
+	}
+	for i, c := range cmds {
+		lang := "en"
+		if i < 2 {
+			lang = "de"
 		}
+		want := private[lang]
+		if i%2 == 1 {
+			want = groups[lang] // groups: only what works there
+		}
+		for _, w := range want {
+			if !strings.Contains(c.form["commands"], `"command":"`+w+`"`) {
+				t.Errorf("menu %d lacks /%s: %q", i, w, c.form["commands"])
+			}
+		}
+	}
+	if n := len(r.tg.callsOf("setMyDescription")); n != 3 {
+		t.Errorf("setMyDescription called %d times, want 3", n)
+	}
+	if n := len(r.tg.callsOf("setMyShortDescription")); n != 3 {
+		t.Errorf("setMyShortDescription called %d times, want 3", n)
 	}
 
 	// Registered once is enough.
 	r.bot.checkConnection(ctx)
-	if n := len(r.tg.callsOf("setMyCommands")); n != 3 {
+	if n := len(r.tg.callsOf("setMyCommands")); n != 6 {
 		t.Errorf("menu registered again: %d calls", n)
 	}
 }
