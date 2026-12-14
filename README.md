@@ -1,8 +1,20 @@
-# Tonnen-Ticker
+# Tonnen-Ticker: Telegram bot for trash pickup reminders (Müllabfuhr-Erinnerung)
 
-A public Telegram bot that reminds people (and groups) to take out their trash. It looks up the official pickup dates for your address and messages you at a time you choose, in German or English.
+**[👉 Open the bot in Telegram: @TonnenTickerBot](https://t.me/TonnenTickerBot)** · free · German and English · no sign-up
 
-> **Status:** feature-complete, in the final live test. Milestones **M0** (skeleton), **M1** (address setup for Hannover and Region Hannover, menu, pickup dates, city requests) **M2** (reminders in time windows, pause, settings, planned refresh of pickup dates, nightly backup) **M3** ("Rausgestellt" button, snooze, follow-up reminders) **M4** (groups with admin-only settings, duty rotation, copying settings from a private chat into a group) **M5** (Hamburg, Braunschweig, choosing between several waste services) and **M6** (the full status web page with city requests and JSON) and **M7** (privacy text, delete command, limits against misuse, alerts to the owner, group moves to a supergroup) are built. The full plan is in [PLAN.md](PLAN.md).
+Tonnen-Ticker is a free Telegram bot that reminds you (or your family group) in time which bin has to go to the curb: **Restmüll, Biotonne, Papiertonne, Gelbe Tonne / Gelber Sack**. It looks up the official collection dates for your address and messages you in a one-hour window you choose, for example "the evening before, between 6 and 7 pm".
+
+**Deutsch:** Der Tonnen-Ticker ist ein kostenloser Telegram-Bot, der dich rechtzeitig an die **Müllabfuhr** erinnert: Restmüll, Biotonne, Papiertonne und Gelbe Tonne. Er kennt die Abfuhrtermine (Abfuhrkalender) für **Hannover und die Region Hannover (aha)**, **Hamburg (Stadtreinigung)** und **Braunschweig (ALBA, Cederbaum)**. Du gibst nur Straße und Hausnummer ein, den Rest erledigen Tasten im Chat. Auch für Familien- und WG-Gruppen mit wechselndem Tonnendienst. Starten: [t.me/TonnenTickerBot](https://t.me/TonnenTickerBot).
+
+## Supported cities
+
+| City / area | Waste service |
+|---|---|
+| Hannover and 20 towns in the Region Hannover | aha, Remondis (yellow bin) |
+| Hamburg | Stadtreinigung Hamburg |
+| Braunschweig | ALBA, Cederbaum |
+
+Your city is missing? Tap **"Meine Stadt fehlt" / "Request my city"** in the bot. Requests decide what is built next.
 
 ## What it does
 
@@ -13,7 +25,7 @@ A public Telegram bot that reminds people (and groups) to take out their trash. 
 - Spelling-tolerant street input ("Did you mean …?")
 - A **status page** for the home network: number of users, cities, and whether everything works
 
-## How it is built
+## How it is built (and how to host your own)
 
 - **Go**, one static program, running as a Docker container on TrueNAS (deployed with Portainer)
 - **SQLite** database in a single file (plenty for tens of thousands of chats)
