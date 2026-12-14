@@ -1,0 +1,19 @@
+# Secrets: the bot token lives only in .env (locally) or in Portainer
+.env
+.env.*
+!.env.example
+
+# Local data: SQLite database, WAL files, backups
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Build output
+bin/
+dist/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
