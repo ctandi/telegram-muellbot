@@ -4,7 +4,7 @@
 !.env.example
 
 # Local data: SQLite database, WAL files, backups
-data/
+/data/
 *.db
 *.db-wal
 *.db-shm
