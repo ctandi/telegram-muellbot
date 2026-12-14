@@ -73,3 +73,28 @@ td:last-child, th + td { text-align: right; font-variant-numeric: tabular-nums; 
 .indent { padding-left: 20px; color: var(--muted); }
 
 footer { margin-top: 24px; font-size: 0.85rem; text-align: center; }
+
+/* Dashboard additions (M6) */
+main { max-width: 860px; }
+h3 { font-size: 0.95rem; margin: 16px 0 6px; }
+nav { margin: -8px 0 16px; font-size: 0.9rem; }
+a { color: inherit; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85rem; }
+.facts li { padding: 2px 0; }
+.provider { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 8px; }
+.provider:first-of-type { border-top: 0; margin-top: 0; }
+table.stats th:not(:first-child), table.stats td:not(:first-child) { text-align: right; width: 5.5em; }
+table.stats td:last-child, table.stats th + td { text-align: right; }
+table.bars td.meter { width: 45%; padding: 0 12px; text-align: left; }
+table.bars td:last-child { width: 3em; }
+progress { width: 100%; height: 10px; accent-color: var(--ok); }
+svg.chart { width: 100%; height: 90px; display: block; }
+svg.chart .axis { stroke: var(--line); stroke-width: 1; }
+svg.chart .bar { fill: var(--ok); }
+svg.chart .bar:hover { opacity: 0.7; }
+svg.chart .tick { fill: var(--muted); font-size: 9px; }
+table.requests td, table.requests th { text-align: left; }
+table.requests td.actions { text-align: right; }
+button { font: inherit; font-size: 0.8rem; padding: 2px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--text); cursor: pointer; }
+button:hover { border-color: var(--muted); }
+details summary { cursor: pointer; }

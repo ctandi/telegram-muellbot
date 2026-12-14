@@ -120,6 +120,11 @@ func dayStart(day string, loc *time.Location) time.Time {
 	return d
 }
 
+// countToday is count for "today" in the bot's time zone, for places that have no chat at hand.
+func (b *Bot) countToday(ctx context.Context, key string) {
+	b.count(ctx, b.today(b.defaultTZ), key)
+}
+
 // count adds one to a daily counter; a failure is only logged (counters are not critical).
 func (b *Bot) count(ctx context.Context, day, key string) {
 	if err := b.store.AddStat(ctx, day, key, 1); err != nil {

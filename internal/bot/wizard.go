@@ -283,9 +283,11 @@ func (b *Bot) afterAddressText(ctx context.Context, s src, msgID int, st *wizSta
 	st.Number, st.Suffix = res.Number, strings.ToLower(res.Suffix)
 	switch res.Kind {
 	case streets.Exact:
+		b.countToday(ctx, "street_exact")
 		c := res.Candidates[0]
 		b.confirmStreet(ctx, s, msgID, st, c.Name, c.ZIP, c.Municipality)
 	case streets.Suggest:
+		b.countToday(ctx, "street_suggest")
 		st.Sugs = st.Sugs[:0]
 		labels := make([]string, 0, len(res.Candidates))
 		for _, c := range res.Candidates {
@@ -295,6 +297,7 @@ func (b *Bot) afterAddressText(ctx context.Context, s src, msgID int, st *wizSta
 		b.save(ctx, s, msgID, flowSetup, stepSuggest, st)
 		b.edit(ctx, s.chatID, msgID, screens.Suggest(s.lang, labels, false))
 	default:
+		b.countToday(ctx, "street_none")
 		b.save(ctx, s, msgID, flowSetup, stepSuggest, st)
 		b.edit(ctx, s.chatID, msgID, screens.StreetNotFound(s.lang, st.ZIP))
 	}
@@ -510,6 +513,7 @@ func (b *Bot) providerStreetFallback(cctx, ctx context.Context, s src, msgID int
 		b.edit(ctx, s.chatID, msgID, screens.AddressNotFound(s.lang))
 		return
 	}
+	b.countToday(ctx, "street_provider")
 	st.PSugs = st.PSugs[:0]
 	for _, c := range res.Candidates {
 		st.PSugs = append(st.PSugs, c.Name)

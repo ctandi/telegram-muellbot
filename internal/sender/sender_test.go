@@ -689,3 +689,19 @@ func TestMaxPerMinuteTracksBusiestMinute(t *testing.T) {
 		t.Fatalf("stats = %+v", st)
 	}
 }
+
+func TestQueueDepthCountsWaitingMessages(t *testing.T) {
+	r := newRig(t, Options{})
+	if n, oldest := r.s.QueueDepth(); n != 0 || oldest != 0 {
+		t.Fatalf("empty queue = %d, %v", n, oldest)
+	}
+	// Not running yet: everything stays queued.
+	r.s.Enqueue(r.msg(1, "a", Bulk))
+	r.clock.Advance(3 * time.Minute)
+	r.s.Enqueue(r.msg(2, "b", Bulk))
+	r.s.Enqueue(r.msg(3, "c", Interactive))
+	n, oldest := r.s.QueueDepth()
+	if n != 3 || oldest != 3*time.Minute {
+		t.Errorf("queue depth = %d, oldest %v, want 3 and 3m", n, oldest)
+	}
+}

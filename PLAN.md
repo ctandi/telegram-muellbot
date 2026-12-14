@@ -1143,7 +1143,7 @@ The file has **no `${...}` variables** (Portainer doesn't read `.env` files). Ev
 | M3 | ✅ done (live test pending, see §11.9) | Done, snooze, follow-ups | Reminder message with buttons, message edit, snooze, follow-ups, only the newest message active, skip-after-done |
 | M4 | ✅ done (live test pending, see §11.11) | Groups + rotation | Group setup, admin checks, copy settings into a group (deep link), rotation panel, mentions, rotation per pickup date |
 | M5 | ✅ done (live test pending, see §11.13) | More cities + several services | **Hamburg** (SRH), **Braunschweig** (ALBA + **Cederbaum** as a bulk provider), the service choice and "Weiß nicht" flow with `Resolve` (§3.6), merged lines for two sources, nightly live tests including the coverage check (§3.8) |
-| M6 | ⬜ open | Full status web interface | All dashboard sections from §8.1 (users, cities, activity, provider health, coverage, SVG charts, recent problems), `/requests` with status buttons, `/api/status.json`, `stats_daily` counters |
+| M6 | ✅ done | Full status web interface | All dashboard sections from §8.1 (users, cities, activity, provider health, coverage, SVG charts, recent problems), `/requests` with status buttons, `/api/status.json`, `stats_daily` counters |
 | M7 | ⬜ open | Public launch | Privacy/delete, abuse limits, optional Telegram alerts, README, final bot description and profile picture |
 
 Each milestone can be deployed and tested on TrueNAS on its own.
@@ -1489,6 +1489,41 @@ Parts:
 **Service choice:** details are in §3.6 and §11.12. One bug found by the scripted tests: the empty `Svc` map disappears when the wizard session is stored as JSON, so it is nil after loading (fixed in `onServiceChoice`).
 
 **Live check for the next owner round** (nothing else about M5 can be tested offline): set up a Hamburg address (any public one, e.g. Rathausmarkt 5, 20095) and a Braunschweig address (e.g. Altstadtmarkt 7, 38100) with the test bot, once with "ALBA", once with "Weiß nicht".
+
+### 11.14 M6 task list (full status web interface)
+
+Decided while planning M6 (2026-12-14):
+- **One snapshot, built at most once a minute.** All numbers of §8.1 come from `store.Dashboard` (plain SQL, no new tables) plus a few in-memory values (send queue, uptime). The result is cached for 60 s, so reloading the page or a monitoring tool polling `/api/status.json` never causes more than one round of queries a minute.
+- **Left out on purpose (not worth the code yet):** the "p95 delay against the planned slot" and "busiest minute" of §8.1 (the share of reminders sent outside their window, the number that matters, is shown); a per-operator count for services other than the Remondis yellow bin (the per-service table shows chats per data source plus the Remondis line). Both can be added later without a schema change.
+- **New counters** in `stats_daily`: `street_exact`, `street_suggest`, `street_none`, `street_provider` (street input, counts only). Nothing typed is stored.
+- **Charts** are inline SVG written by a small Go function (bars with a title tooltip), no JavaScript.
+- **City requests** get their own page `/requests` with status buttons (plain HTML forms, POST accepted only if `Origin` matches `Host`).
+- **Privacy:** the page and the JSON contain only totals, area names, provider names and raw waste labels from the cities' own websites. A test fills the database with recognisable fake data and checks that none of it appears in any page.
+
+Parts:
+1. Store: `Dashboard` queries (chats, by area, by service, activity, charts, provider rows with planned fetches, coverage gaps, unknown labels, table sizes), `StatSeries`, `SetCityRequestStatus`.
+2. Counters: street input; sender queue depth.
+3. Web: `/` dashboard sections and SVG charts, `/requests`, `/api/status.json`, CSRF check, health lights per provider.
+4. Tests: queries with seeded data (fake clock), page golden-ish checks (every section present), CSRF, privacy test, `EXPLAIN QUERY PLAN` for the queries that scan pickups.
+5. Docs: README mention; `docs/` guide for the owner is not needed (the page is already reachable at the same port).
+
+**Done when:** `make test` and `make lint` pass; the dashboard renders every section of §8.1 (with seeded data in a test); `/requests` changes a status; `/api/status.json` returns the same data; no personal data on any page (test); the image builds.
+
+### 11.15 M6 result and notes (2026-12-14)
+
+**What was built:** the full dashboard on `/` (checks, users incl. paused and new 7/30 days, by city, by service incl. the Remondis line, "Weiß nicht" count, data coverage with the §3.8 check as a traffic light, unknown waste labels, activity today/7 days, done rate, rotation, street-input counters, three SVG charts, system lines, one card per data source with its planned fetches for the next 14 days), `/requests` with status buttons, `/api/status.json`. Code: `internal/store/dashboard.go`, `internal/web/{snapshot.go,svg.go,requests.go,templates/}`.
+
+**Choices and differences from §8.1:**
+- The numbers are cached for 60 s (one round of queries a minute at most). With 10,000 seeded chats the queries take about 0.2 s (test `TestDashboardStaysFastWith10000Chats`).
+- Not built (noted in §11.14): p95 delay against the planned slot and busiest minute. The share of reminders outside their window is shown instead (yellow above 0, red above 1 %).
+- Per-operator counts exist only for the Remondis yellow bin (chats that want that bin in Remondis towns); other services are counted per data source.
+- **CSRF:** the status buttons are accepted only with an `Origin` header that equals `Host`; no header means refused. The Content-Security-Policy now allows forms to `'self'`.
+- **Coverage check (§3.8)** on the page: red if a schedule followed in a Remondis town has no yellow-bin dates. The live check against aha's real calendar is the nightly CI test.
+- A traffic light per data source: yellow after a failed attempt, red after three failures in a row or while paused. The age of the last success is shown but does not colour the light (fetches can be days apart by design).
+- Test `TestNoPersonalDataOnAnyPage` seeds recognisable fake chat IDs, addresses, names and postcodes and checks that none appears on `/`, `/requests`, `/api/status.json` or `/healthz`.
+- New counters: `street_exact`, `street_suggest`, `street_none`, `street_provider`. `Sender.QueueDepth()` feeds the queue line.
+
+**For the owner (nothing to click):** open `http://<truenas-ip>:8095` after the next update. `docker-compose.yml` is unchanged.
 
 ## 12. Open questions
 

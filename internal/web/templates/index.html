@@ -1,17 +1,8 @@
-<!doctype html>
-<html lang="de">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="refresh" content="60">
-  <title>Tonnen-Ticker – Status</title>
-  <link rel="stylesheet" href="/static/style.css">
-</head>
-<body>
-<main>
+{{template "head"}}
   <h1>🗑️ Tonnen-Ticker
     {{if .Healthy}}<span class="badge ok">Alles in Ordnung</span>{{else}}<span class="badge bad">Achtung: Problem</span>{{end}}
   </h1>
+  {{template "nav"}}
 
   <section>
     <h2>Prüfungen</h2>
@@ -22,21 +13,78 @@
     </ul>
   </section>
 
+  {{if not .SnapOK}}
+  <section><p class="bad-text">Die Auswertung konnte nicht aus der Datenbank gelesen werden.</p></section>
+  {{else}}
+
   <section>
     <h2>Nutzer</h2>
-    {{if .ChatsOK}}
     <table>
-      <tr><th>Chats aktiv</th><td>{{.Chats.Active}}</td></tr>
-      <tr><td class="indent">davon private Chats</td><td>{{.Chats.Private}}</td></tr>
-      <tr><td class="indent">davon Gruppen</td><td>{{.Chats.Groups}}</td></tr>
-      <tr><th>Nicht mehr erreichbar</th><td>{{.Chats.Deactivated}}</td></tr>
-      <tr><th>Chats insgesamt</th><td>{{.Chats.Total}}</td></tr>
+      <tr><th>Chats aktiv</th><td>{{.Snap.Users.Active}}</td></tr>
+      <tr><td class="indent">davon private Chats</td><td>{{.Snap.Users.Private}}</td></tr>
+      <tr><td class="indent">davon Gruppen</td><td>{{.Snap.Users.Groups}}</td></tr>
+      <tr><th>Pausiert</th><td>{{.Snap.Users.Paused}}</td></tr>
+      <tr><th>Nicht mehr erreichbar</th><td>{{.Snap.Users.Deactivated}}</td></tr>
+      <tr><th>Neu in den letzten 7 Tagen</th><td>{{.Snap.Users.New7}}</td></tr>
+      <tr><th>Neu in den letzten 30 Tagen</th><td>{{.Snap.Users.New30}}</td></tr>
+      <tr><th>Chats insgesamt</th><td>{{.Snap.Users.Total}}</td></tr>
     </table>
-    <p class="muted">Weitere Statistiken (Städte, Aktivität, Anfragen) folgen in späteren Ausbaustufen.</p>
-    {{else}}
-    <p class="bad-text">Die Zahlen konnten nicht aus der Datenbank gelesen werden.</p>
-    {{end}}
+    <h3>Neue Chats pro Tag (30 Tage)</h3>
+    {{.Snap.NewChatsSVG}}
   </section>
+
+  <section>
+    <h2>Nach Stadt</h2>
+    {{if .Snap.Cities}}
+    <table class="bars">
+      {{range .Snap.Cities}}<tr><td>{{.Name}}</td><td class="meter"><progress max="100" value="{{.Pct}}"></progress></td><td>{{.Count}}</td></tr>
+      {{end}}
+    </table>
+    {{else}}<p class="muted">Noch niemand hat die Einrichtung abgeschlossen.</p>{{end}}
+  </section>
+
+  <section>
+    <h2>Nach Entsorger</h2>
+    {{if .Snap.Services}}
+    <table class="bars">
+      {{range .Snap.Services}}<tr><td>{{.Name}}</td><td class="meter"><progress max="100" value="{{.Pct}}"></progress></td><td>{{.Count}}</td></tr>
+      {{end}}
+    </table>
+    {{else}}<p class="muted">Noch keine Daten.</p>{{end}}
+    <p class="muted">Chats mit noch ungeklärtem Entsorger („Weiß nicht“): {{.Snap.UnsureChats}}</p>
+  </section>
+
+  <section>
+    <h2>Datenabdeckung</h2>
+    <ul class="checks">
+      {{range .Snap.Coverage}}<li>{{.Light.Emoji}} <strong>{{.Name}}</strong> <span class="muted">{{.Detail}}</span></li>
+      {{end}}
+    </ul>
+    {{if .Snap.UnknownLabels}}
+    <p>🟡 Unbekannte Müllarten der Entsorger (letzte 30 Tage):</p>
+    <ul>{{range .Snap.UnknownLabels}}<li class="mono">{{.}}</li>{{end}}</ul>
+    {{else}}<p class="muted">Keine unbekannten Müllarten.</p>{{end}}
+  </section>
+
+  <section>
+    <h2>Aktivität</h2>
+    <table class="stats">
+      <tr><th></th><th>heute</th><th>7 Tage</th></tr>
+      {{range .Snap.Activity}}<tr><td>{{.Label}}</td><td>{{.Today}}</td><td>{{.Week}}</td></tr>
+      {{end}}
+    </table>
+    <p class="muted">Erledigt-Quote („Rausgestellt“): {{.Snap.DoneRate}}<br>Reihenfolge in Gruppen: {{.Snap.Rotation}}</p>
+    <h3>Erinnerungen pro Tag (30 Tage, insgesamt {{.Snap.RemindersTotal}})</h3>
+    {{.Snap.RemindersSVG}}
+    <h3>Straßeneingabe</h3>
+    <table class="stats">
+      <tr><th></th><th>heute</th><th>7 Tage</th></tr>
+      {{range .Snap.Street}}<tr><td>{{.Label}}</td><td>{{.Today}}</td><td>{{.Week}}</td></tr>
+      {{end}}
+    </table>
+    <p class="muted">Es werden nur Zähler gespeichert, nie, was eingetippt wurde.</p>
+  </section>
+  {{end}}
 
   <section>
     <h2>Heute</h2>
@@ -47,6 +95,38 @@
     </table>
     {{end}}
   </section>
+
+  {{if .SnapOK}}
+  <section>
+    <h2>System</h2>
+    <ul class="checks">
+      {{range .Snap.System}}<li>{{.Light.Emoji}} <strong>{{.Name}}</strong> <span class="muted">{{.Detail}}</span></li>
+      {{end}}
+    </ul>
+    <h3>Beliebte Zeitfenster (Erinnerungen pro Stunde)</h3>
+    {{.Snap.WindowSVG}}
+  </section>
+
+  <section>
+    <h2>Datenquellen</h2>
+    {{range .Snap.Providers}}
+    <div class="provider">
+      <h3>{{.Light.Emoji}} {{.Name}} <span class="muted mono">{{.ID}}</span></h3>
+      <ul class="facts">
+        <li>{{.Addresses}} Adressen · Daten {{.DataUntil}}</li>
+        <li>Letzter erfolgreicher Abruf: {{.LastOK}}{{if .Fails}} · {{.Fails}} Fehler in Folge{{end}}{{if .LastError}} ({{.LastError}}){{end}}</li>
+        <li>Abrufe heute: {{.FetchesDay}} von {{.Budget}}{{if .Waiting}} · {{.Waiting}} warten auf neue Termine{{end}}</li>
+        {{if .Paused}}<li class="bad-text">{{.Paused}}</li>{{end}}
+        {{if .Published}}<li>{{.Published}}</li>{{end}}
+        {{if .LastProbe}}<li>{{.LastProbe}}</li>{{end}}
+        {{if .NextBulk}}<li>Nächster Abruf für alle Adressen: {{.NextBulk}}</li>{{end}}
+      </ul>
+      <p class="muted">Geplante Abrufe in den nächsten 14 Tagen:</p>
+      {{.PlannedSVG}}
+    </div>
+    {{else}}<p class="muted">Noch keine Datenquellen.</p>{{end}}
+  </section>
+  {{end}}
 
   <section>
     <h2>Städtewünsche</h2>
@@ -59,6 +139,7 @@
       <tr><td>{{.City}}</td><td>{{.ZIP}}</td><td>{{.Count}}</td><td>{{.Last}}</td><td>{{.Status}}</td></tr>
       {{end}}
     </table>
+    <p><a href="/requests">Status ändern →</a></p>
     {{else}}
     <p class="muted">Noch niemand hat sich eine Stadt gewünscht.</p>
     {{end}}

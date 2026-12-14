@@ -16,11 +16,12 @@ import (
 	"sync"
 	"time"
 
+	"github.com/ctandi/telegram-muellbot/internal/coverage"
 	"github.com/ctandi/telegram-muellbot/internal/health"
 	"github.com/ctandi/telegram-muellbot/internal/store"
 )
 
-//go:embed templates/index.html static/style.css
+//go:embed templates/*.html static/style.css
 var assets embed.FS
 
 // Deps are the things the status page reads from.
@@ -30,12 +31,20 @@ type Deps struct {
 	Ring     *health.Ring
 	Version  string
 	Location *time.Location // time zone for the times shown on the page
+
+	// Optional extras for the full dashboard (PLAN.md §8.1). Without them the page simply
+	// leaves the matching lines out, which is what the tests of the basic page rely on.
+	Areas       []coverage.Area                      // town names and who empties which bin
+	ProviderIDs []string                             // data sources to list even before anybody uses them
+	Queue       func() (n int, oldest time.Duration) // send queue depth
+	DBPath      string                               // for the file sizes
 }
 
 // Server is the status web server.
 type Server struct {
 	d     Deps
 	index *template.Template
+	reqs  *template.Template
 	css   []byte
 
 	// The numbers are cached for a minute, so reloading the page (or a
@@ -44,15 +53,22 @@ type Server struct {
 	cachedAt    time.Time
 	cachedChats store.ChatCounts
 	cachedErr   error
+	snap        Snapshot
+	snapAt      time.Time
+	snapErr     error
 }
 
 const countsCacheTTL = time.Minute
 
 // New prepares the templates. It fails at startup, not at the first page view, if they are broken.
 func New(d Deps) (*Server, error) {
-	tmpl, err := template.ParseFS(assets, "templates/index.html")
+	tmpl, err := template.ParseFS(assets, "templates/layout.html", "templates/index.html")
 	if err != nil {
 		return nil, fmt.Errorf("parse status page template: %w", err)
+	}
+	reqs, err := template.ParseFS(assets, "templates/layout.html", "templates/requests.html")
+	if err != nil {
+		return nil, fmt.Errorf("parse requests page template: %w", err)
 	}
 	css, err := assets.ReadFile("static/style.css")
 	if err != nil {
@@ -61,7 +77,7 @@ func New(d Deps) (*Server, error) {
 	if d.Location == nil {
 		d.Location = time.UTC
 	}
-	return &Server{d: d, index: tmpl, css: css}, nil
+	return &Server{d: d, index: tmpl, reqs: reqs, css: css}, nil
 }
 
 // Handler returns the HTTP routes.
@@ -69,6 +85,9 @@ func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", s.handleIndex)
 	mux.HandleFunc("GET /healthz", s.handleHealthz)
+	mux.HandleFunc("GET /requests", s.handleRequests)
+	mux.HandleFunc("POST /requests/status", s.handleRequestStatus)
+	mux.HandleFunc("GET /api/status.json", s.handleJSON)
 	mux.HandleFunc("GET /static/style.css", s.handleCSS)
 	return securityHeaders(mux)
 }
@@ -78,7 +97,7 @@ func (s *Server) Handler() http.Handler {
 func securityHeaders(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
-		h.Set("Content-Security-Policy", "default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'")
+		h.Set("Content-Security-Policy", "default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'self'")
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Referrer-Policy", "no-referrer")
 		next.ServeHTTP(w, r)
@@ -113,6 +132,8 @@ func (s *Server) Run(ctx context.Context, addr string) error {
 		return nil
 	}
 }
+
+func healthy(c []health.Check) bool { return health.Healthy(c) }
 
 func (s *Server) checks(ctx context.Context) []health.Check {
 	ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
@@ -185,6 +206,8 @@ type indexView struct {
 	ChatsOK    bool
 	Problems   []problemView
 	Today      []statView // today's counters: totals only, never anything about single chats
+	Snap       Snapshot
+	SnapOK     bool
 }
 
 type statView struct {
@@ -227,6 +250,9 @@ func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 			})
 		}
 	}
+	if snap, err := s.snapshot(r.Context()); err == nil {
+		view.Snap, view.SnapOK = snap, true
+	}
 	today := time.Now().In(s.d.Location).Format("2006-01-02")
 	for _, st := range todayStats {
 		n, err := s.d.Store.Stat(r.Context(), today, st.Key)
@@ -245,7 +271,7 @@ func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
-	if err := s.index.Execute(w, view); err != nil {
+	if err := s.index.ExecuteTemplate(w, "index.html", view); err != nil {
 		// Headers are already sent, so all that is left is to note it.
 		http.Error(w, "template error", http.StatusInternalServerError)
 	}

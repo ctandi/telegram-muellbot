@@ -1,0 +1,47 @@
+{{template "head"}}
+  <h1>🏙️ Städtewünsche</h1>
+  {{template "nav"}}
+  {{if .Err}}<section><p class="bad-text">Die Wünsche konnten nicht aus der Datenbank gelesen werden.</p></section>{{end}}
+  <section>
+    <h2>Offen und geplant</h2>
+    {{if .Open}}
+    <table class="requests">
+      <tr><th>Stadt</th><th>PLZ</th><th>Wünsche</th><th>Zuletzt</th><th>Status</th><th></th></tr>
+      {{range .Open}}
+      <tr>
+        <td>{{.City}}</td><td>{{.ZIP}}</td><td>{{.Count}}</td><td>{{.Last}}</td><td>{{.Label}}</td>
+        <td class="actions">
+          <form method="post" action="/requests/status">
+            <input type="hidden" name="city" value="{{.Norm}}">
+            {{$cur := .Status}}{{range $.Statuses}}{{if ne .Value $cur}}<button name="status" value="{{.Value}}">{{.Label}}</button> {{end}}{{end}}
+          </form>
+        </td>
+      </tr>
+      {{end}}
+    </table>
+    {{else}}
+    <p class="muted">Keine offenen Wünsche.</p>
+    {{end}}
+  </section>
+  {{if .Closed}}
+  <section>
+    <details>
+      <summary>Erledigt und abgelehnt ({{len .Closed}})</summary>
+      <table class="requests">
+        <tr><th>Stadt</th><th>PLZ</th><th>Wünsche</th><th>Zuletzt</th><th>Status</th><th></th></tr>
+        {{range .Closed}}
+        <tr>
+          <td>{{.City}}</td><td>{{.ZIP}}</td><td>{{.Count}}</td><td>{{.Last}}</td><td>{{.Label}}</td>
+          <td class="actions">
+            <form method="post" action="/requests/status">
+              <input type="hidden" name="city" value="{{.Norm}}">
+              <button name="status" value="open">wieder öffnen</button>
+            </form>
+          </td>
+        </tr>
+        {{end}}
+      </table>
+    </details>
+  </section>
+  {{end}}
+{{template "foot" .}}

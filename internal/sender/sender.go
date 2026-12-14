@@ -164,6 +164,32 @@ type lane struct {
 
 func (l *lane) len() int { return len(l.ready) + len(l.delayed) }
 
+// QueueDepth is how many messages wait and how long the oldest has waited (for the status page).
+func (s *Sender) QueueDepth() (n int, oldest time.Duration) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	now := s.o.Now()
+	var first time.Time
+	note := func(it *item) {
+		if first.IsZero() || it.enqueuedAt.Before(first) {
+			first = it.enqueuedAt
+		}
+	}
+	for i := range s.lanes {
+		n += s.lanes[i].len()
+		for _, it := range s.lanes[i].ready {
+			note(it)
+		}
+		for _, it := range s.lanes[i].delayed {
+			note(it)
+		}
+	}
+	if !first.IsZero() {
+		oldest = now.Sub(first)
+	}
+	return n, oldest
+}
+
 // Sender is the queue. Create it with New and start it with Run.
 type Sender struct {
 	api      API

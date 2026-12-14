@@ -1,0 +1,19 @@
+{{define "head"}}<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="60">
+  <title>Tonnen-Ticker – Status</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>{{end}}
+
+{{define "nav"}}<nav><a href="/">Übersicht</a> · <a href="/requests">Städtewünsche</a> · <a href="/api/status.json">JSON</a> · <a href="/healthz">healthz</a></nav>{{end}}
+
+{{define "foot"}}
+  <footer class="muted">Version {{.Version}} · Stand {{.Now}} · aktualisiert sich selbst alle 60 Sekunden<br>Straßendaten © OpenStreetMap-Mitwirkende, ODbL, via OpenPLZ</footer>
+</main>
+</body>
+</html>{{end}}

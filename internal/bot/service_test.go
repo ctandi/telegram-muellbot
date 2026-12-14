@@ -343,3 +343,37 @@ func TestHamburgSetupHasNoServiceQuestion(t *testing.T) {
 		t.Errorf("/next:\n%s", got)
 	}
 }
+
+// The status page counts how street input was resolved. Only counters: nothing typed is stored.
+func TestStreetInputIsCountedWithoutStoringTheText(t *testing.T) {
+	r, _ := newWizardRig(t)
+	r.say(t, 1, priv, "de", "/start")
+	r.press(t, 1, priv, "wiz:start")
+	r.say(t, 1, priv, "de", "30159")
+	r.press(t, 1, priv, "wiz:binsdone")
+	r.say(t, 1, priv, "de", "Trampplatz 2") // typo: suggestions
+	r.press(t, 1, priv, "wiz:retype")
+	r.say(t, 1, priv, "de", "Nirgendwo 1") // not in the index
+	r.press(t, 1, priv, "wiz:search")      // provider list fallback
+	r.press(t, 1, priv, "wiz:retype")
+	r.say(t, 1, priv, "de", "Trammplatz 2") // exact
+
+	ctx := context.Background()
+	for key, want := range map[string]int{"street_suggest": 1, "street_none": 1, "street_provider": 1, "street_exact": 1} {
+		if got, _ := r.st.Stat(ctx, "2030-01-14", key); got != want {
+			t.Errorf("%s = %d, want %d", key, got, want)
+		}
+	}
+	rows, err := r.st.R.Query("SELECT key FROM stats_daily")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var k string
+		rows.Scan(&k)
+		if strings.Contains(strings.ToLower(k), "tramm") || strings.Contains(strings.ToLower(k), "nirgend") {
+			t.Errorf("a counter key contains typed text: %q", k)
+		}
+	}
+}

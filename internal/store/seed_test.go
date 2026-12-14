@@ -77,3 +77,28 @@ func BenchmarkDueReminders10000(b *testing.B) {
 		}
 	}
 }
+
+// The status page asks for its numbers once a minute. With 10,000 chats that must still take well
+// under a second, or the page (and the database) would be busy for no reason.
+func TestDashboardStaysFastWith10000Chats(t *testing.T) {
+	ctx := context.Background()
+	s := openTemp(t)
+	loc, _ := time.LoadLocation("Europe/Berlin")
+	today := time.Date(2030, 1, 14, 0, 0, 0, 0, loc)
+	if err := s.Seed(ctx, 10000, today); err != nil {
+		t.Fatal(err)
+	}
+	start := time.Now()
+	d, err := s.Dashboard(ctx, today.Add(12*time.Hour), loc, 128)
+	took := time.Since(start)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if d.Users.Total != 10000 {
+		t.Errorf("total = %d", d.Users.Total)
+	}
+	if took > 2*time.Second {
+		t.Errorf("the dashboard queries took %v with 10,000 chats, want well under 2 s", took)
+	}
+	t.Logf("dashboard with 10,000 chats: %v", took)
+}

@@ -191,7 +191,15 @@ func serve(lookup config.Lookup, stdout, stderr io.Writer) int {
 	}()
 
 	if cfg.WebAddr != "" {
-		srv, err := web.New(web.Deps{Health: hl, Store: st, Ring: ring, Version: version, Location: loc})
+		var providerIDs []string
+		for id := range providers {
+			providerIDs = append(providerIDs, id)
+		}
+		srv, err := web.New(web.Deps{
+			Health: hl, Store: st, Ring: ring, Version: version, Location: loc,
+			// For the full dashboard (PLAN.md §8.1): town names, data sources, send queue, file sizes.
+			Areas: cov.Areas(), ProviderIDs: providerIDs, Queue: snd.QueueDepth, DBPath: cfg.DBPath,
+		})
 		if err != nil {
 			log.Error("cannot prepare the status page", "err", err)
 			return 1
