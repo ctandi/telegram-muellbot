@@ -53,6 +53,16 @@ Quick start for development: `cp .env.example .env`, put your **test** bot token
 
 Addresses are personal data. The bot stores only what it needs, never logs addresses, names or typed text, and `/delete` (`/loeschen`) erases everything about a chat at any time. `/privacy` (`/datenschutz`) tells users exactly what is stored. Chats that block the bot are erased after about six months. Per chat there are limits against misuse (setups, typed addresses, requests to a city website). The status page shows totals only. Street input is checked on the bot's own server and never sent to a third party.
 
+## License
+
+This project (code, texts and docs) is licensed under **[Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)](LICENSE)**. In plain words:
+
+- ✅ You may use it, run your own copy, study it and change it **for non-commercial purposes** (private use, families, neighbourhoods, clubs, schools, hobby projects).
+- ✅ If you share your changed version, you must **publish it under the same license** and say where it comes from (credit: [ctandi/telegram-muellbot](https://github.com/ctandi/telegram-muellbot)).
+- ❌ You may **not** use it commercially (selling it, offering it as a paid service, using it in a business product) without asking first.
+
+This is a source-available license, not an "open source" license in the strict sense, because of the non-commercial part. The street data in `internal/streets/data/` is not covered by it: it comes from OpenStreetMap and stays under its own license (see Credits).
+
 ## Credits
 
 - The research on how the waste companies publish their dates builds on the MIT-licensed [hacs_waste_collection_schedule](https://github.com/mampfes/hacs_waste_collection_schedule). This project is an independent implementation.
