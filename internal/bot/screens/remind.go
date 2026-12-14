@@ -235,6 +235,7 @@ func Settings(lang string, s SettingsView) Screen {
 	if s.Private {
 		rows = append(rows, row(btn(t(lang, "btn_copy_group"), CbGroupCopy)))
 	}
+	rows = append(rows, row(btn(t(lang, "btn_privacy"), CbPrivacy), btn(t(lang, "btn_delete"), CbDelete)))
 	rows = append(rows, row(btn(t(lang, "btn_back"), CbHome)))
 	return Screen{
 		Text: t(lang, "settings_title") + "\n\n" + t(lang, "settings_lang") + "\n\n" + t(lang, "settings_nag") + "\n" +

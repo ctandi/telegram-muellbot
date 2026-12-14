@@ -2,6 +2,7 @@ package bot
 
 import (
 	"context"
+	"errors"
 
 	"github.com/ctandi/telegram-muellbot/internal/bot/screens"
 	"github.com/ctandi/telegram-muellbot/internal/store"
@@ -54,6 +55,9 @@ func (b *Bot) onRotationCallback(ctx context.Context, s src, chat store.Chat, da
 		edit(b.rotationScreen(ctx, chat))
 	case data == screens.CbRotJoin:
 		added, err := b.store.RotationJoin(ctx, s.chatID, s.userID, s.display)
+		if errors.Is(err, store.ErrRotationFull) {
+			return b.t("toast_rotation_full", s.lang)
+		}
 		if err != nil {
 			b.log.Error("cannot join the rotation", "err", err)
 			return ""
@@ -106,7 +110,9 @@ func (b *Bot) onRotationCommand(ctx context.Context, which string, chat store.Ch
 	switch which {
 	case "join":
 		if _, err := b.store.RotationJoin(ctx, chat.ID, userID, name); err != nil {
-			b.log.Error("cannot join the rotation", "err", err)
+			if !b.rotationFull(ctx, chat.ID, chat.Lang, err) {
+				b.log.Error("cannot join the rotation", "err", err)
+			}
 			return
 		}
 	case "leave":

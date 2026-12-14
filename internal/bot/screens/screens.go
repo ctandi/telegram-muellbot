@@ -39,7 +39,7 @@ func Welcome(lang string, private bool) Screen {
 // Help is the text for /help, with a button to request a missing city.
 // withMenu adds a way back to the menu (for chats that finished the setup).
 func Help(lang string, withMenu bool) Screen {
-	rows := [][]models.InlineKeyboardButton{row(btn(t(lang, "btn_wish_city"), CbCityBegin))}
+	rows := [][]models.InlineKeyboardButton{row(btn(t(lang, "btn_wish_city"), CbCityBegin)), row(btn(t(lang, "btn_privacy"), CbPrivacy))}
 	if withMenu {
 		rows = append(rows, row(btn(t(lang, "btn_menu"), CbHome)))
 	}

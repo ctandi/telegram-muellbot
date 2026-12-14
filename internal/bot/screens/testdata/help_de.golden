@@ -1,11 +1,17 @@
 {
-  "Text": "🗑️ Tonnen-Ticker\n\nIch erinnere dich an die Müllabfuhr.\n\nBefehle:\n/start – Einrichtung oder Menü\n/menue – Menü\n/naechste – nächste Abholungen\n/woche – die nächsten 7 Tage\n/erinnerungen – Erinnerungen verwalten\n/tonnen – Tonnen auswählen\n/pause – Erinnerungen pausieren\n/fortsetzen – Pause beenden\n/einstellungen – Einstellungen\n/adresse – Adresse ändern\n/dabei – in der Gruppe bei der Rotation mitmachen\n/aussteigen – aus der Rotation aussteigen\n/rotation – wer ist dran?\n/hilfe – diese Hilfe\n\nDie englischen Namen (z. B. /help) funktionieren auch.\n\nDeine Stadt fehlt? Tippe auf „Stadt wünschen“.\n\nStraßendaten © OpenStreetMap-Mitwirkende, ODbL, via OpenPLZ.",
+  "Text": "🗑️ Tonnen-Ticker\n\nIch erinnere dich an die Müllabfuhr.\n\nBefehle:\n/start – Einrichtung oder Menü\n/menue – Menü\n/naechste – nächste Abholungen\n/woche – die nächsten 7 Tage\n/erinnerungen – Erinnerungen verwalten\n/tonnen – Tonnen auswählen\n/pause – Erinnerungen pausieren\n/fortsetzen – Pause beenden\n/einstellungen – Einstellungen\n/adresse – Adresse ändern\n/dabei – in der Gruppe bei der Rotation mitmachen\n/aussteigen – aus der Rotation aussteigen\n/rotation – wer ist dran?\n/datenschutz – was ich speichere\n/loeschen – alle meine Daten löschen\n/hilfe – diese Hilfe\n\nDie englischen Namen (z. B. /help) funktionieren auch.\n\nDeine Stadt fehlt? Tippe auf „Stadt wünschen“.\n\nStraßendaten © OpenStreetMap-Mitwirkende, ODbL, via OpenPLZ.",
   "Keyboard": {
     "inline_keyboard": [
       [
         {
           "text": "🏙️ Stadt wünschen",
           "callback_data": "cr:begin"
+        }
+      ],
+      [
+        {
+          "text": "🔒 Datenschutz",
+          "callback_data": "m:privacy"
         }
       ]
     ]

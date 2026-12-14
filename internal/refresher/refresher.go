@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"math/rand/v2"
 	"net"
@@ -95,6 +96,8 @@ type Deps struct {
 	// Tests replace it with a function that advances their fake clock.
 	Sleep  func(ctx context.Context, d time.Duration) error
 	Config Config
+	// Alert pushes a short message to the owner (ADMIN_CHAT_IDS). May be nil. Texts never contain personal data.
+	Alert func(text string)
 }
 
 // Refresher runs the refresh loop.
@@ -220,6 +223,7 @@ func (r *Refresher) tickProvider(ctx context.Context, rt *runtime) {
 	defer func() {
 		if p := recover(); p != nil {
 			r.log.Error("refresher: panic", "provider", rt.id)
+			r.alert("🚨 Abruf von " + displayName(rt.id) + ": interner Fehler (Panic). Bitte die Logs ansehen.")
 		}
 	}()
 	st, err := r.d.Store.GetProviderState(ctx, rt.id)
@@ -475,6 +479,7 @@ func (r *Refresher) failed(ctx context.Context, rt *runtime, d store.DueAddress,
 		rt.pausedUntil = until
 		rt.failed = map[string]struct{}{}
 		r.log.Warn("refresher: provider paused", "provider", rt.id, "failures", n, "hours", r.cfg.BreakerPause.Hours())
+		r.alert(pausedText(rt.id, r.cfg.BreakerPause))
 	}
 	if err := r.d.Store.SetProviderBreaker(ctx, rt.id, n, until); err != nil {
 		r.log.Warn("refresher: cannot save breaker", "provider", rt.id, "class", "database")
@@ -566,6 +571,7 @@ func (r *Refresher) warnUnknownLabel(providerID, label string) {
 	r.warnedMu.Unlock()
 	if !seen {
 		r.log.Warn("unknown waste label", "provider", providerID, "label", label)
+		r.alert("ℹ️ Unbekannte Müllart bei " + displayName(providerID) + ": „" + label + "“ (wird als „Sonstiges“ angezeigt).")
 	}
 }
 
@@ -581,4 +587,27 @@ func errClass(err error) string {
 	default:
 		return "error"
 	}
+}
+
+// alert sends a push message to the owner, if alerts are set up.
+func (r *Refresher) alert(text string) {
+	if r.d.Alert != nil {
+		r.d.Alert(text)
+	}
+}
+
+func displayName(providerID string) string {
+	switch providerID {
+	case "srh":
+		return "Stadtreinigung Hamburg (srh)"
+	case "alba_bs":
+		return "ALBA Braunschweig (alba_bs)"
+	case "cederbaum_bs":
+		return "Cederbaum (cederbaum_bs)"
+	}
+	return providerID
+}
+
+func pausedText(providerID string, pause time.Duration) string {
+	return fmt.Sprintf("⚠️ %s: mehrere Abrufe hintereinander fehlgeschlagen. Ich pausiere ihn für %.0f Stunden. Details stehen auf der Statusseite.", displayName(providerID), pause.Hours())
 }

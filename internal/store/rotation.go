@@ -73,6 +73,14 @@ func (s *Store) RotationJoin(ctx context.Context, chatID, userID int64, name str
 		return false, err
 	}
 	defer tx.Rollback()
+	// A person who is in already only gets a new name; the limit is for new people.
+	var already, count int
+	if err := tx.QueryRowContext(ctx, `SELECT COALESCE(SUM(user_id = ?2), 0), COUNT(*) FROM rotation_members WHERE chat_id = ?1`, chatID, userID).Scan(&already, &count); err != nil {
+		return false, err
+	}
+	if already == 0 && count >= MaxRotationMembers {
+		return false, ErrRotationFull
+	}
 	res, err := tx.ExecContext(ctx, `
 		INSERT INTO rotation_members (chat_id, user_id, display_name, position)
 		VALUES (?1, ?2, ?3, (SELECT COALESCE(MAX(position), 0) + 1 FROM rotation_members WHERE chat_id = ?1))

@@ -1144,7 +1144,7 @@ The file has **no `${...}` variables** (Portainer doesn't read `.env` files). Ev
 | M4 | ✅ done (live test pending, see §11.11) | Groups + rotation | Group setup, admin checks, copy settings into a group (deep link), rotation panel, mentions, rotation per pickup date |
 | M5 | ✅ done (live test pending, see §11.13) | More cities + several services | **Hamburg** (SRH), **Braunschweig** (ALBA + **Cederbaum** as a bulk provider), the service choice and "Weiß nicht" flow with `Resolve` (§3.6), merged lines for two sources, nightly live tests including the coverage check (§3.8) |
 | M6 | ✅ done | Full status web interface | All dashboard sections from §8.1 (users, cities, activity, provider health, coverage, SVG charts, recent problems), `/requests` with status buttons, `/api/status.json`, `stats_daily` counters |
-| M7 | ⬜ open | Public launch | Privacy/delete, abuse limits, optional Telegram alerts, README, final bot description and profile picture |
+| M7 | ✅ done (live test pending, see `docs/07-live-test.md`) | Public launch | Privacy/delete, abuse limits, optional Telegram alerts, README, final bot description and profile picture |
 
 Each milestone can be deployed and tested on TrueNAS on its own.
 
@@ -1525,8 +1525,38 @@ Parts:
 
 **For the owner (nothing to click):** open `http://<truenas-ip>:8095` after the next update. `docker-compose.yml` is unchanged.
 
+### 11.16 M7 task list (public launch)
+
+Decided while planning M7 (2026-12-14):
+- **`/privacy` (`/datenschutz`) and `/delete` (`/loeschen`)**, both reachable by buttons: Help → 🔒 Datenschutz, Settings → 🗑️ Meine Daten löschen. Deleting asks once ("Ja, alles löschen"), removes the chat and everything that belongs to it (cascade, incl. its city requests), marks schedules nobody follows any more as unused, and says so. In groups only admins may delete.
+- **Abuse limits (§8.3)** in memory per chat (reset on restart is fine): 5 completed setups per day, 30 typed addresses per hour, 20 provider lookups per hour; city requests were limited to 3 per day already. A hit shows "Bitte versuch es später noch einmal."
+- **Admin alerts (§8.4)** with `ADMIN_CHAT_IDS`: provider paused after 3 failures, unknown waste label (once per label and process), panic in a background loop. At most one identical alert per hour. No personal data in alert texts.
+- **Supergroup migration:** on `migrate_to_chat_id` all settings, reminders, rotation, notices and city requests move from the old chat ID to the new one in one transaction (an unconfigured placeholder for the new ID is replaced; a configured one is never overwritten).
+- **Rotation size:** at most 50 people per group.
+- **Group privacy sentence:** the address question in groups says that everyone in the group can read what is typed.
+- **Launch material:** README for the public repo-reader, `docs/06-launch.md` (final BotFather profile: name, about text, picture, commands, privacy), `docs/07-live-test.md` (the ONE batched test round for M3 to M7).
+
+Parts: 1 store (`DeleteChat`, `MigrateChat`, rotation cap); 2 privacy/delete screens, commands, buttons; 3 limits; 4 alerts; 5 migration handler; 6 texts (privacy, group sentence); 7 docs; 8 tests incl. the reachability test for the two new commands.
+
+**Done when:** `make test` and `make lint` pass; the new commands are reachable by buttons (test); deleting a chat leaves no row that belongs to it (test over every table); migration keeps everything (test); limits and alerts are tested with a fake clock; the image builds. The live test round (`docs/07-live-test.md`) is then the one thing the owner has to do.
+
+### 11.17 M7 result and notes (2026-12-14)
+
+**What was built:** `/privacy` (`/datenschutz`) and `/delete` (`/loeschen`) with buttons (Help → Datenschutz, Settings → Datenschutz / Meine Daten löschen, privacy screen → delete) and one confirmation; in groups delete is admin-only, privacy is for everybody. `store.DeleteChat` removes the chat and everything that belongs to it and marks schedules nobody follows any more as unused. In-memory limits per chat (`internal/bot/limits.go`): 5 finished setups per day, 30 typed addresses per hour, 20 provider lookups per hour (a hit shows "Bitte versuch es später noch einmal"). Alerts to `ADMIN_CHAT_IDS` (`internal/alert`, one identical text per hour) for a provider that was paused after three failures, an unknown waste label (once per label and process) and a panic in a background loop. Supergroup migration (`store.MigrateChat`, `internal/bot/migrate.go`). Rotation cap of 50 people. A privacy sentence on the address question in groups. Docs: `docs/06-launch.md`, `docs/07-live-test.md`, README, ADMIN_CHAT_IDS explained in `docs/03`.
+
+**Choices and differences from the plan:**
+- The limits are kept in memory, so a restart gives everybody a fresh start. For a hobby bot that is enough; the numbers are the ones of §8.3. They are checked in `internal/bot/privacy_test.go` with small values.
+- Alerts carry no chat IDs, addresses or names: only provider names (public) and the raw waste label from a city's website.
+- `docker-compose.yml` did not change (`ADMIN_CHAT_IDS: ""` was already there). The owner enters the ID in the Portainer editor only.
+- Delete in a group deletes the whole group's settings; the private chat the settings were copied from is not touched (test).
+- No data migration of the database was needed in any milestone; the schema is still the one of §5.3.
+
+**Verified automatically:** `make test`, `make lint`, the race detector on bot, store (without the 10,000-chat speed tests, which are slower than their limit under the detector by design), refresher, alert and cmd; the image builds (19.6 MB) and starts with a fake token and `ADMIN_CHAT_IDS`; the token never appears in the logs.
+
+**Not verified (needs the real services):** everything in `docs/07-live-test.md`: reminders, follow-ups and groups on real Telegram, Hamburg and Braunschweig on the real websites, the status page in a browser, the real Portainer and TrueNAS setup, and the GitHub image pull.
+
 ## 12. Open questions
 
 1. Confirm the bot's exact username (presumably `@TonnenTickerBot`).
-2. **For M7: supergroup migration.** When a group becomes a supergroup, Telegram sends a service message with `migrate_to_chat_id` and the group gets a *new* chat ID. M4 does not handle it: the new ID is simply a new, unconfigured chat (and the old one stays active until sending fails). M7 should move the settings, rotation and sessions from the old ID to the new one when `migrate_to_chat_id` arrives.
+2. (done in M7) **Supergroup migration.** When a group becomes a supergroup, Telegram sends a service message with `migrate_to_chat_id` and the group gets a *new* chat ID. M7 moves everything from the old ID to the new one (`store.MigrateChat`, handler in `internal/bot/migrate.go`).
 3. (done in M1) Before M1: save real aha responses (HTML and ICS for one test address) as fixtures. The owner can supply their own address for live testing. **Never commit their real address.** Use a public address, e.g. a town hall, for the fixtures.

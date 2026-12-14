@@ -70,7 +70,7 @@ func (b *Bot) isAdminMsg(ctx context.Context, m *models.Message) bool {
 // (dates, help, the rotation panel, join/leave, "Rausgestellt", "nochmal") is open to every member.
 var adminButtons = []string{
 	"wiz:", "rem:", "pause:", "s:",
-	"m:bins", "m:bin:", "m:addr", "m:rem", "m:pause", "m:settings", "m:lang",
+	"m:bins", "m:bin:", "m:addr", "m:rem", "m:pause", "m:settings", "m:lang", "m:delete",
 	"rot:skip", "rot:ord", "rot:sel:", "rot:up:", "rot:dn:",
 }
 
@@ -85,4 +85,4 @@ func needsAdmin(data string) bool {
 }
 
 // adminCommands are the commands that change group settings.
-var adminCommands = map[string]bool{"reminders": true, "bins": true, "pause": true, "resume": true, "settings": true}
+var adminCommands = map[string]bool{"reminders": true, "bins": true, "pause": true, "resume": true, "settings": true, "delete": true}

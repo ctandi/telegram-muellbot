@@ -66,11 +66,14 @@ const (
 	CbRotDnPfx  = "rot:dn:"  // + user id
 
 	CbHome      = "m:home"
-	CbDonePfx   = "d:ok:"  // + pickup day as YYYYMMDD: "Rausgestellt"
-	CbSnoozePfx = "d:snz:" // + pickup day as YYYYMMDD: "In 1 Std. nochmal"
-	CbHelp      = "m:help" // the /help screen, reachable from the menu
-	CbNext      = "m:next" // /next: first pickup of every bin
-	CbWeek      = "m:week" // /week: the next 7 days
+	CbDonePfx   = "d:ok:"        // + pickup day as YYYYMMDD: "Rausgestellt"
+	CbSnoozePfx = "d:snz:"       // + pickup day as YYYYMMDD: "In 1 Std. nochmal"
+	CbPrivacy   = "m:privacy"    // what is stored
+	CbDelete    = "m:delete"     // ask before deleting everything
+	CbDeleteYes = "m:delete:yes" // really delete
+	CbHelp      = "m:help"       // the /help screen, reachable from the menu
+	CbNext      = "m:next"       // /next: first pickup of every bin
+	CbWeek      = "m:week"       // /week: the next 7 days
 	CbDatesDate = "m:dates:date"
 	CbDatesBin  = "m:dates:bin"
 	CbBins      = "m:bins"

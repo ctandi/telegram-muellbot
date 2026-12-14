@@ -128,6 +128,7 @@ func (r *Refresher) bulkFailed(ctx context.Context, rt *runtime, class string, n
 		rt.pausedUntil = until
 		rt.bulkFails = 0
 		r.log.Warn("refresher: provider paused", "provider", rt.id, "failures", r.cfg.BreakerFails, "hours", r.cfg.BreakerPause.Hours())
+		r.alert(pausedText(rt.id, r.cfg.BreakerPause))
 	}
 	if err := r.d.Store.SetProviderBreaker(ctx, rt.id, rt.bulkFails, until); err != nil {
 		r.log.Warn("refresher: cannot save breaker", "provider", rt.id, "class", "database")

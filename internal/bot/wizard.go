@@ -123,6 +123,14 @@ type wizState struct {
 
 // startSetup begins (or restarts) the wizard in message msgID. If msgID is 0, a new message is sent.
 func (b *Bot) startSetup(ctx context.Context, s src, msgID int) {
+	if !b.setupAllowed(s.chatID) {
+		if msgID == 0 {
+			b.sendScreen(ctx, s.chatID, screens.RateLimited(s.lang))
+		} else {
+			b.edit(ctx, s.chatID, msgID, screens.RateLimited(s.lang))
+		}
+		return
+	}
 	scr := screens.AskZIP(s.lang, false)
 	if msgID == 0 {
 		msgID = b.sendScreen(ctx, s.chatID, scr)
@@ -268,7 +276,11 @@ func (b *Bot) askAddress(ctx context.Context, s src, msgID int, st *wizState) {
 	}
 	st.PromptMsg = b.sendPrompt(ctx, s, "address")
 	b.save(ctx, s, msgID, flowSetup, stepAddr, st)
-	b.edit(ctx, s.chatID, msgID, screens.AskAddress(s.lang, area.Name, st.ZIP))
+	scr := screens.AskAddress(s.lang, area.Name, st.ZIP)
+	if !s.private {
+		scr = screens.WithGroupNote(s.lang, scr) // everybody in a group can read the address
+	}
+	b.edit(ctx, s.chatID, msgID, scr)
 }
 
 // afterAddressText checks what the user typed against the street index (PLAN.md §3.9).
@@ -276,6 +288,10 @@ func (b *Bot) askAddress(ctx context.Context, s src, msgID int, st *wizState) {
 func (b *Bot) afterAddressText(ctx context.Context, s src, msgID int, st *wizState, text string) {
 	area, ok := b.area(st)
 	if !ok {
+		return
+	}
+	if !b.allowAddress(s.chatID) {
+		b.edit(ctx, s.chatID, msgID, screens.RateLimited(s.lang))
 		return
 	}
 	res := b.streets.Match(st.ZIP, area.RegionalKeys, text)
@@ -463,6 +479,10 @@ func (b *Bot) resolveSource(ctx context.Context, s src, msgID int, st *wizState)
 		b.fail(ctx, s, msgID, st, fmt.Errorf("provider %q is not available", src.Provider))
 		return
 	}
+	if !b.allowLookup(s.chatID) {
+		b.edit(ctx, s.chatID, msgID, screens.RateLimited(s.lang))
+		return
+	}
 	b.edit(ctx, s.chatID, msgID, screens.Resolving(s.lang))
 	cctx, cancel := context.WithTimeout(ctx, providerTimeout)
 	defer cancel()
@@ -637,6 +657,7 @@ func (b *Bot) finishSetup(ctx context.Context, s src, msgID int, st *wizState, o
 			}
 		}
 	}
+	b.noteSetupDone(s.chatID)
 	if err := b.store.DeleteSession(ctx, s.chatID, int64(msgID)); err != nil {
 		b.log.Warn("cannot delete session", "err", err)
 	}

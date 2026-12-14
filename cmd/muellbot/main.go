@@ -21,6 +21,9 @@ import (
 	"syscall"
 	"time"
 
+	tg "github.com/go-telegram/bot"
+
+	"github.com/ctandi/telegram-muellbot/internal/alert"
 	"github.com/ctandi/telegram-muellbot/internal/bot"
 	"github.com/ctandi/telegram-muellbot/internal/config"
 	"github.com/ctandi/telegram-muellbot/internal/coverage"
@@ -144,7 +147,12 @@ func serve(lookup config.Lookup, stdout, stderr io.Writer) int {
 	// name the service only where it helps (PLAN.md §3.6).
 	sched := scheduler.New(scheduler.Deps{Store: st, Out: snd, Log: log, Loc: loc, Beat: hl.Tick, StripKeyboard: b.StripKeyboard, ChoiceBins: bot.ChoiceMask(cov)})
 	// Keeps the stored pickup dates fresh, spread out over days so the city websites are never hammered.
-	ref = refresher.New(refresher.Deps{Store: st, Providers: providers, Log: log, Loc: loc})
+	// Alerts to the owner's chat (ADMIN_CHAT_IDS, optional): a provider that is paused, an unknown
+	// waste label, a panic. The same text is sent at most once an hour (PLAN.md §8.4).
+	alerter := alert.New(cfg.AdminChatIDs, func(chatID int64, text string) {
+		snd.Enqueue(sender.Message{Params: &tg.SendMessageParams{ChatID: chatID, Text: text}, Prio: sender.Interactive})
+	}, nil)
+	ref = refresher.New(refresher.Deps{Store: st, Providers: providers, Log: log, Loc: loc, Alert: alerter.Notify})
 	housekeepingDeps := housekeeping.Deps{
 		Store: st, Log: log, Loc: loc, Keep: 7,
 		// Backups sit next to the database, so they live in the same dataset (and its ZFS snapshots).

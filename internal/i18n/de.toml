@@ -25,6 +25,8 @@ Befehle:
 /dabei – in der Gruppe bei der Rotation mitmachen
 /aussteigen – aus der Rotation aussteigen
 /rotation – wer ist dran?
+/datenschutz – was ich speichere
+/loeschen – alle meine Daten löschen
 /hilfe – diese Hilfe
 
 Die englischen Namen (z. B. /help) funktionieren auch.
@@ -330,3 +332,39 @@ note_unsure = "ℹ️ {emoji} {bin}: ich erinnere dich für beide Entsorger und 
 note_both = "ℹ️ {emoji} {bin}: ich erinnere dich für beide Entsorger und nenne ihn in der Erinnerung."
 bins_unclear_line = "❓ {emoji} {name}: Entsorger unklar. Mit /adresse kannst du ihn später wählen."
 toast_bin_needs_setup = "Dafür muss ich deine Adresse noch einmal einrichten"
+
+# ---- M7: Datenschutz, Löschen, Limits ------------------------------------------
+cmd_privacy = "Datenschutz"
+cmd_delete = "Meine Daten löschen"
+cmdname_privacy = "datenschutz"
+cmdname_delete = "loeschen"
+btn_privacy = "🔒 Datenschutz"
+btn_delete = "🗑️ Meine Daten löschen"
+btn_delete_yes = "Ja, alles löschen"
+privacy_text = """🔒 Datenschutz
+
+Was ich speichere:
+• deine Adresse (Straße, Hausnummer, Postleitzahl) und die Tonnen, die du ausgewählt hast
+• deine Erinnerungszeiten und Einstellungen
+• in Gruppen: die Namen derer, die bei der Rotation mitmachen
+• die Telegram-Chat-ID, damit ich dir schreiben kann
+
+Was ich nicht tue:
+• Ich speichere keine Nachrichten aus Gruppen und nichts, was du mir schreibst, außer deiner Antwort auf meine Fragen bei der Einrichtung.
+• Was du als Straße eintippst, geht nie an Dritte. Die Webseite deiner Stadt bekommt nur die bestätigte Straße mit Hausnummer.
+• Ich gebe nichts weiter und zeige nichts öffentlich. Die Statusseite des Betreibers zeigt nur Gesamtzahlen.
+
+Blockierst du mich oder wirst du aus einer Gruppe entfernt, lösche ich die Daten nach etwa 6 Monaten. Sofort geht es jederzeit mit /loeschen.
+
+Straßendaten © OpenStreetMap-Mitwirkende, ODbL, via OpenPLZ."""
+delete_confirm = """🗑️ Alles löschen?
+
+Dann vergesse ich deine Adresse, deine Erinnerungen und deine Einstellungen. Das lässt sich nicht rückgängig machen. Du kannst mich danach mit /start neu einrichten."""
+delete_confirm_group = """🗑️ Alles von dieser Gruppe löschen?
+
+Dann vergesse ich die Adresse, die Erinnerungen, die Rotation und die Einstellungen dieser Gruppe. Das lässt sich nicht rückgängig machen. Mit /start kann ein Admin neu einrichten."""
+deleted_text = "✅ Gelöscht. Ich habe alles vergessen, was zu diesem Chat gehört. Mit /start fängst du neu an."
+rate_limited_text = "⏳ Das ging gerade etwas oft. Bitte versuch es später noch einmal."
+rotation_full_text = "Die Rotation ist voll: Es sind höchstens {max} Personen möglich."
+group_address_note = "👀 Hinweis: In einer Gruppe können alle Mitglieder lesen, was hier geschrieben wird, auch die Adresse. Schreib sie lieber nur, wenn das für alle okay ist."
+toast_rotation_full = "Die Rotation ist voll."

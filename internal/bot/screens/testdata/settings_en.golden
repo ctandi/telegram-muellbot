@@ -54,6 +54,16 @@
       ],
       [
         {
+          "text": "🔒 Privacy",
+          "callback_data": "m:privacy"
+        },
+        {
+          "text": "🗑️ Delete my data",
+          "callback_data": "m:delete"
+        }
+      ],
+      [
+        {
           "text": "« Back",
           "callback_data": "m:home"
         }

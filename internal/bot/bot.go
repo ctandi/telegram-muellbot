@@ -59,6 +59,8 @@ type Bot struct {
 	providers     map[string]provider.Provider
 	clock         func() time.Time // nil = real time; tests set it
 	onNewSchedule func(ctx context.Context, addressKey string)
+	limits        Limits   // per-chat limits against misuse (PLAN.md §8.3)
+	limiter       *counter // their counters
 
 	mu            sync.Mutex
 	lastPollLog   time.Time
@@ -86,6 +88,8 @@ type Options struct {
 	// OnNewSchedule is called after the wizard stored a freshly fetched schedule, so the refresh
 	// planner can plan its next fetch (the wizard itself only knows "28–42 days"). May be nil.
 	OnNewSchedule func(ctx context.Context, addressKey string)
+	// Limits are the per-chat limits against misuse; zero values mean the defaults of PLAN.md §8.3.
+	Limits Limits
 }
 
 // New creates the bot. It does not contact Telegram yet: if Telegram is
@@ -93,7 +97,7 @@ type Options struct {
 func New(token string, st *store.Store, hl *health.Health, log *slog.Logger, defaultTZ string, opts Options) (*Bot, error) {
 	b := &Bot{store: st, health: hl, log: log, defaultTZ: defaultTZ,
 		cov: opts.Coverage, streets: opts.Streets, providers: opts.Providers, clock: opts.Clock, onNewSchedule: opts.OnNewSchedule,
-		admins: map[adminKey]adminEntry{}}
+		admins: map[adminKey]adminEntry{}, limits: opts.Limits.withDefaults(), limiter: newCounter()}
 
 	tgOpts := []tg.Option{
 		// Without this, New() would call getMe itself and fail when Telegram is down.
@@ -132,6 +136,8 @@ func New(token string, st *store.Store, hl *health.Health, log *slog.Logger, def
 			api.RegisterHandler(tg.HandlerTypeMessageText, name, tg.MatchTypeCommandStartOnly, h)
 		}
 	}
+	// A group became a supergroup: Telegram gives it a new chat ID (PLAN.md §12).
+	api.RegisterHandlerMatchFunc(func(u *models.Update) bool { return u.Message != nil && u.Message.MigrateToChatID != 0 }, b.onMigrate)
 	// The bot was added to or removed from a chat.
 	api.RegisterHandlerMatchFunc(func(u *models.Update) bool { return u.MyChatMember != nil }, b.onMyChatMember)
 	// One router for all buttons: the part before the first ":" says which area handles it.
@@ -193,7 +199,7 @@ func (b *Bot) checkConnection(ctx context.Context) {
 
 // commandKeys are all commands, by their English name. The names shown in Telegram's menu come from
 // the texts (cmdname_<key>), so the German menu can show /hilfe while /help keeps working.
-var commandKeys = []string{"start", "menu", "next", "week", "reminders", "bins", "pause", "resume", "settings", "address", "join", "leave", "rotation", "help"}
+var commandKeys = []string{"start", "menu", "next", "week", "reminders", "bins", "pause", "resume", "settings", "address", "join", "leave", "rotation", "privacy", "delete", "help"}
 
 // commandNames are the names a command answers to (English and German, without duplicates).
 func commandNames(key string) []string {
@@ -224,11 +230,11 @@ func (b *Bot) registerCommands(ctx context.Context) {
 		// may use; group admins see the settings commands on top (PLAN.md §4.1, §4.7).
 		calls := []error{
 			b.setCommands(ctx, c.telegramLang, &models.BotCommandScopeAllPrivateChats{},
-				cmd(c.textLang, "start", "menu", "next", "week", "reminders", "bins", "pause", "resume", "settings", "address", "help")),
+				cmd(c.textLang, "start", "menu", "next", "week", "reminders", "bins", "pause", "resume", "settings", "address", "privacy", "delete", "help")),
 			b.setCommands(ctx, c.telegramLang, &models.BotCommandScopeAllGroupChats{},
-				cmd(c.textLang, "menu", "next", "week", "join", "leave", "rotation", "help")),
+				cmd(c.textLang, "menu", "next", "week", "join", "leave", "rotation", "privacy", "help")),
 			b.setCommands(ctx, c.telegramLang, &models.BotCommandScopeAllChatAdministrators{},
-				cmd(c.textLang, "menu", "next", "week", "join", "leave", "rotation", "reminders", "bins", "pause", "resume", "settings", "address", "help")),
+				cmd(c.textLang, "menu", "next", "week", "join", "leave", "rotation", "reminders", "bins", "pause", "resume", "settings", "address", "privacy", "delete", "help")),
 		}
 		_, e1 := b.api.SetMyDescription(ctx, &tg.SetMyDescriptionParams{
 			Description: i18n.T(c.textLang, "bot_description"), LanguageCode: c.telegramLang})
@@ -374,6 +380,16 @@ func (b *Bot) onCommand(which string) tg.HandlerFunc {
 			b.sendScreen(ctx, m.Chat.ID, screens.AdminOnly(lang))
 			return
 		}
+		// Privacy and delete work in every chat, also one that is not set up (yet).
+		switch which {
+		case "privacy":
+			chat, found, _ := b.store.GetChat(ctx, m.Chat.ID)
+			b.sendScreen(ctx, m.Chat.ID, screens.Privacy(lang, found && chat.SetupDone))
+			return
+		case "delete":
+			b.sendScreen(ctx, m.Chat.ID, screens.DeleteConfirm(lang, !private))
+			return
+		}
 		b.onMenuCommand(ctx, m.Chat.ID, private, which)
 	}
 }
@@ -481,6 +497,8 @@ func (b *Bot) onCallback(ctx context.Context, _ *tg.Bot, u *models.Update) {
 		toast = b.onPauseCallback(ctx, s, data)
 	case strings.HasPrefix(data, "s:"):
 		toast = b.onSettingsCallback(ctx, s, data)
+	case data == screens.CbPrivacy || data == screens.CbDelete || data == screens.CbDeleteYes:
+		b.onPrivacyCallback(ctx, s, chat, data)
 	case data == screens.CbGroupCopy:
 		toast = b.onGroupCopyCallback(ctx, s, chat)
 	case data == screens.CbRotation || strings.HasPrefix(data, "rot:"):

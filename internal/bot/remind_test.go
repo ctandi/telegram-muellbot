@@ -308,7 +308,11 @@ func TestEveryCommandIsReachableFromTheMenu(t *testing.T) {
 	r.expectEdit(t, "week", "7 Tage")
 	r.press(t, 1, priv, "m:help")
 	r.expectEdit(t, "help", "Befehle")
-	has("help", "m:home")
+	has("help", "m:home", "m:privacy") // /datenschutz
+	r.press(t, 1, priv, "m:privacy")
+	has("privacy", "m:delete") // /loeschen
+	r.press(t, 1, priv, "m:settings")
+	has("settings", "m:privacy", "m:delete")
 
 	// Pause and resume: in the reminders list and in the home menu.
 	r.press(t, 1, priv, "m:rem")

@@ -63,7 +63,7 @@ GitHub's image registry doesn't support fine-grained tokens yet, so this one is 
    | `- /mnt/tank/apps/muellbot:/data` | only the part **before** the `:`: the path of your dataset ([02-truenas-dataset.md](02-truenas-dataset.md)), unless it already is `/mnt/tank/apps/muellbot` |
    | `- "8095:8080"` | only if the port 8095 is already used by something else: change the **first** number |
 
-   Optional: put your Telegram chat ID between the quotes of `ADMIN_CHAT_IDS` if you want alerts later.
+   Optional: put your Telegram chat ID between the quotes of `ADMIN_CHAT_IDS` if you want alerts when something needs attention. How to find the number is in [06-launch.md](06-launch.md), part D.
 6. Leave **Environment variables** empty. Everything is in the file.
 7. Click **Deploy the stack**.
 

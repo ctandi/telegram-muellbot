@@ -655,3 +655,41 @@ func TestLogsHoldNoAddressesAndUnknownLabelsWarnOnce(t *testing.T) {
 		}
 	}
 }
+
+// A paused provider and an unknown waste label reach the owner as alerts (PLAN.md §8.4).
+func TestAlertsForPausedProviderAndUnknownLabel(t *testing.T) {
+	start := local(t, "2030-01-11 02:00")
+	var alerts []string
+	e := newEnv(t, "srh", start, Config{}, nil)
+	e.r.d.Alert = func(text string) { alerts = append(alerts, text) }
+	e.p.fn = func(key string, now time.Time) ([]provider.Pickup, error) {
+		if key == "srh:odd" {
+			return []provider.Pickup{{Day: now.AddDate(0, 0, 3).Format("2006-01-02"), Type: waste.Other, RawLabel: "Grünschnitt"}}, nil
+		}
+		return nil, errors.New("boom")
+	}
+	due := start.Add(-time.Minute)
+	e.seed("srh:odd", "srh", "2030-03-01", "retry", &due, true)
+	e.r.Tick(e.ctx)
+	if len(alerts) != 1 || !strings.Contains(alerts[0], "Grünschnitt") || !strings.Contains(alerts[0], "Stadtreinigung Hamburg") {
+		t.Fatalf("alerts after the unknown label = %q", alerts)
+	}
+	for i := 0; i < 4; i++ {
+		e.seed(fmt.Sprintf("srh:%d", i), "srh", "2030-03-01", "retry", &due, true)
+	}
+	e.r.Tick(e.ctx)
+	if len(alerts) != 2 || !strings.Contains(alerts[1], "pausiere") || strings.Contains(alerts[1], "srh:") {
+		t.Fatalf("alerts after three failures = %q", alerts)
+	}
+	// The same unknown label is announced only once per process.
+	e.seed("srh:odd2", "srh", "2030-03-01", "retry", &due, true)
+	e.p.fn = func(key string, now time.Time) ([]provider.Pickup, error) {
+		return []provider.Pickup{{Day: now.AddDate(0, 0, 3).Format("2006-01-02"), Type: waste.Other, RawLabel: "Grünschnitt"}}, nil
+	}
+	e.run(7*time.Hour, 10*time.Minute)
+	for _, a := range alerts {
+		if strings.Count(a, "Grünschnitt") > 0 && a != alerts[0] {
+			t.Errorf("the unknown label was announced twice: %q", alerts)
+		}
+	}
+}

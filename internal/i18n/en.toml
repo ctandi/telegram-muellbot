@@ -25,6 +25,8 @@ Commands:
 /join – join the duty rotation in a group
 /leave – leave the duty rotation
 /rotation – whose turn is it?
+/privacy – what I store
+/delete – delete all my data
 /help – this help
 
 The German names (e.g. /hilfe) work too.
@@ -330,3 +332,39 @@ note_unsure = "ℹ️ {emoji} {bin}: I remind you for both services and name the
 note_both = "ℹ️ {emoji} {bin}: I remind you for both services and name the service in the reminder."
 bins_unclear_line = "❓ {emoji} {name}: service unclear. You can choose it later with /address."
 toast_bin_needs_setup = "For that I need to set up your address again"
+
+# ---- M7: privacy, delete, limits ------------------------------------------------
+cmd_privacy = "Privacy"
+cmd_delete = "Delete my data"
+cmdname_privacy = "privacy"
+cmdname_delete = "delete"
+btn_privacy = "🔒 Privacy"
+btn_delete = "🗑️ Delete my data"
+btn_delete_yes = "Yes, delete everything"
+privacy_text = """🔒 Privacy
+
+What I store:
+• your address (street, house number, postal code) and the bins you chose
+• your reminder times and settings
+• in groups: the names of the people who join the rotation
+• the Telegram chat ID, so I can write to you
+
+What I don't do:
+• I don't store messages from groups, or anything you write to me except your answers to my questions during setup.
+• What you type as a street never goes to third parties. Your city's website only gets the confirmed street with the house number.
+• I don't pass anything on and show nothing in public. The operator's status page shows totals only.
+
+If you block me or are removed from a group, I delete the data after about 6 months. You can do it right away at any time with /delete.
+
+Street data © OpenStreetMap contributors, ODbL, via OpenPLZ."""
+delete_confirm = """🗑️ Delete everything?
+
+I will forget your address, your reminders and your settings. This cannot be undone. You can set me up again with /start afterwards."""
+delete_confirm_group = """🗑️ Delete everything of this group?
+
+I will forget this group's address, reminders, rotation and settings. This cannot be undone. An admin can set me up again with /start."""
+deleted_text = "✅ Deleted. I forgot everything that belongs to this chat. Start again with /start."
+rate_limited_text = "⏳ That was a bit too often. Please try again later."
+rotation_full_text = "The rotation is full: at most {max} people are possible."
+group_address_note = "👀 Note: in a group everybody can read what is written here, including the address. Only write it if that is fine for everyone."
+toast_rotation_full = "The rotation is full."

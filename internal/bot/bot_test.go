@@ -392,17 +392,17 @@ func TestCommandMenuIsRegisteredOnceAfterTelegramWorks(t *testing.T) {
 	}
 	// The German menus (calls 0 to 2) show German names, everybody else the English ones.
 	private := map[string][]string{
-		"de": {"start", "menue", "naechste", "woche", "erinnerungen", "tonnen", "pause", "fortsetzen", "einstellungen", "adresse", "hilfe"},
-		"en": {"start", "menu", "next", "week", "reminders", "bins", "pause", "resume", "settings", "address", "help"},
+		"de": {"start", "menue", "naechste", "woche", "erinnerungen", "tonnen", "pause", "fortsetzen", "einstellungen", "adresse", "datenschutz", "loeschen", "hilfe"},
+		"en": {"start", "menu", "next", "week", "reminders", "bins", "pause", "resume", "settings", "address", "privacy", "delete", "help"},
 	}
 	groups := map[string][]string{
-		"de": {"menue", "naechste", "woche", "dabei", "aussteigen", "rotation", "hilfe"},
-		"en": {"menu", "next", "week", "join", "leave", "rotation", "help"},
+		"de": {"menue", "naechste", "woche", "dabei", "aussteigen", "rotation", "datenschutz", "hilfe"},
+		"en": {"menu", "next", "week", "join", "leave", "rotation", "privacy", "help"},
 	}
 	// Admins see the group menu plus the settings commands.
 	admins := map[string][]string{
-		"de": {"menue", "dabei", "rotation", "erinnerungen", "tonnen", "pause", "fortsetzen", "einstellungen", "adresse", "hilfe"},
-		"en": {"menu", "join", "rotation", "reminders", "bins", "pause", "resume", "settings", "address", "help"},
+		"de": {"menue", "dabei", "rotation", "erinnerungen", "tonnen", "pause", "fortsetzen", "einstellungen", "adresse", "datenschutz", "loeschen", "hilfe"},
+		"en": {"menu", "join", "rotation", "reminders", "bins", "pause", "resume", "settings", "address", "privacy", "delete", "help"},
 	}
 	for i, c := range cmds {
 		lang := "en"

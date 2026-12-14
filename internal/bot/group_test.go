@@ -394,6 +394,10 @@ func TestEveryGroupCommandIsReachableFromTheMenu(t *testing.T) {
 			t.Errorf("the group menu lacks %s:\n%s", b, home)
 		}
 	}
+	r.pressAs(t, g, group, 1, "Anna", "m:help")
+	has("the group help", "m:privacy") // /datenschutz
+	r.pressAs(t, g, group, 1, "Anna", "m:privacy")
+	has("the privacy screen", "m:delete") // /loeschen, admins only
 	r.pressAs(t, g, group, 1, "Anna", "m:rot")
 	has("the rotation panel", "rot:join", "rot:leave", "m:home")
 	r.sayAs(t, g, group, 11, "Anna", "/dabei", 0)

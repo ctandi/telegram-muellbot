@@ -54,6 +54,16 @@
       ],
       [
         {
+          "text": "🔒 Datenschutz",
+          "callback_data": "m:privacy"
+        },
+        {
+          "text": "🗑️ Meine Daten löschen",
+          "callback_data": "m:delete"
+        }
+      ],
+      [
+        {
           "text": "« Zurück",
           "callback_data": "m:home"
         }

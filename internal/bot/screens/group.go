@@ -80,11 +80,11 @@ func CopyDone(lang, address string) Screen {
 
 // HelpGroup is /help inside a group: requesting a city is a private-chat flow, so there is no such button.
 func HelpGroup(lang string, withMenu bool) Screen {
-	s := Screen{Text: t(lang, "help_text")}
+	rows := [][]models.InlineKeyboardButton{row(btn(t(lang, "btn_privacy"), CbPrivacy))}
 	if withMenu {
-		s.Keyboard = kb(row(btn(t(lang, "btn_menu"), CbHome)))
+		rows = append(rows, row(btn(t(lang, "btn_menu"), CbHome)))
 	}
-	return s
+	return Screen{Text: t(lang, "help_text"), Keyboard: kb(rows...)}
 }
 
 // Text screens without buttons.
