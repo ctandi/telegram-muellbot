@@ -137,7 +137,7 @@ func serve(lookup config.Lookup, stdout, stderr io.Writer) int {
 		},
 	})
 	b.UseSender(snd)
-	sched := scheduler.New(scheduler.Deps{Store: st, Out: snd, Log: log, Loc: loc, Beat: hl.Tick})
+	sched := scheduler.New(scheduler.Deps{Store: st, Out: snd, Log: log, Loc: loc, Beat: hl.Tick, StripKeyboard: b.StripKeyboard})
 	// Keeps the stored pickup dates fresh, spread out over days so the city websites are never hammered.
 	ref = refresher.New(refresher.Deps{Store: st, Providers: providers, Log: log, Loc: loc})
 	housekeepingDeps := housekeeping.Deps{

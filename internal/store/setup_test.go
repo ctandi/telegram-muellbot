@@ -171,6 +171,7 @@ func TestHotQueriesUseIndexes(t *testing.T) {
 		"session by msg":    {"SELECT 1 FROM wizard_sessions WHERE chat_id = ? AND message_id = ? AND expires_at > ?", []any{1, 2, 3}},
 		"city request cnt":  {"SELECT COUNT(*) FROM city_requests WHERE city_norm = ?", []any{"x"}},
 		"street cache":      {"SELECT data_json FROM street_cache WHERE provider = ? AND scope = ?", []any{"a", "b"}},
+		"due follow-ups":    {dueNagsSQL, []any{1, 100}},
 	}
 	for name, c := range cases {
 		rows, err := s.R.Query("EXPLAIN QUERY PLAN "+c.sql, c.args...)

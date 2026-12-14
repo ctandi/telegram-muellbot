@@ -1140,7 +1140,7 @@ The file has **no `${...}` variables** (Portainer doesn't read `.env` files). Ev
 | M0 | ✅ done | Skeleton | Go module, config, slog + ring buffer, SQLite + migrations, **minimal web server** (`/healthz` and a bare status page: version, uptime, health checks, number of chats), Dockerfile, compose, CI (test, vet, GHCR push) |
 | M1 | ✅ done (live test pending, see §11.5) | First provider + menu + setup | UI basics (callback router, screens, wizard sessions, paging, ForceReply), ICS parser, **coverage registry** with the Region Hannover areas and PLZ (§3.6), **street index + fuzzy matching + "Meintest du" screen** with the `make coverage-data` tool (§3.9), `chat_sources`, **Hannover (aha)** adapter with fixtures and street cache, including the HTML table for the year change, PLZ-first setup wizard (§4.2), home menu, Termine, `/next`, `/week`, **city requests** (bot flow + list on the status page), i18n de/en, bot descriptions and command menus |
 | M2 | ✅ done (live test pending, see §11.7) | Reminders | Scheduler, several reminders with **time windows and fixed slots**, bin selection, catch-up, sender queue with priorities and jitter, pause, settings screen, **refresh planner** (spreading, probe, budget, circuit breaker, §3.5), nightly housekeeping and backup (§5.6), `seed` command plus benchmarks and query-plan tests (§5.7) |
-| M3 | ⬜ open | Done, snooze, follow-ups | Reminder message with buttons, message edit, snooze, follow-ups, only the newest message active, skip-after-done |
+| M3 | ✅ done (live test pending, see §11.9) | Done, snooze, follow-ups | Reminder message with buttons, message edit, snooze, follow-ups, only the newest message active, skip-after-done |
 | M4 | ⬜ open | Groups + rotation | Group setup, admin checks, copy settings into a group (deep link), rotation panel, mentions, rotation per pickup date |
 | M5 | ⬜ open | More cities + several services | **Hamburg** (SRH), **Braunschweig** (ALBA + **Cederbaum** as a bulk provider), the service choice and "Weiß nicht" flow with `Resolve` (§3.6), merged lines for two sources, nightly live tests including the coverage check (§3.8) |
 | M6 | ⬜ open | Full status web interface | All dashboard sections from §8.1 (users, cities, activity, provider health, coverage, SVG charts, recent problems), `/requests` with status buttons, `/api/status.json`, `stats_daily` counters |
@@ -1361,6 +1361,51 @@ Built (2026-12-14): reminders in time windows with fixed slots, setup step 7 (pr
 4. Try `/pause` → "3 Tage", look at the menu line, then `/resume`.
 5. Open http://localhost:8095: the "Heute" block shows the reminder counters; the log must show no addresses or names.
 6. Stop with `Ctrl+C` and start again: no duplicate reminder.
+
+### 11.8 M3 task list (Rausgestellt, snooze, follow-ups)
+
+Decided while planning M3 (2026-12-14):
+- **Buttons on every reminder message:** `[✅ Rausgestellt] [⏰ In 1 Std. nochmal]`, also on the morning-of-pickup reminders. Callback data is `d:ok:<YYYYMMDD>` and `d:snz:<YYYYMMDD>` (the pickup day), so the press finds its `pickup_notices` row without a session.
+- **Who may press:** anyone in the chat. In private chats the "done" text has no name (`✅ Erledigt um 19:42`); in groups (M4) it says `✅ Erledigt von Anna um 19:42`. The name is stored in `done_by_name` but never logged.
+- **Follow-ups ("Nachfassen") apply only to messages sent on a day before the pickup.** The rule is "sent on a local day earlier than the pickup day". After each sent reminder or follow-up the next follow-up is planned at *sent time + interval*, if that is still on the same local day, not after `nag_until_min`, and `nag_interval_min > 0`. A follow-up lists *all* the chat's bins of that pickup day (the notice has no reminder id).
+- **Snooze** plans a message exactly 1 hour ahead (toast "Okay, ich melde mich um 20:42"), also after the cut-off, but never after 09:00 on the pickup day. Only the *newest* message can be snoozed; older ones answer "Das ist eine ältere Erinnerung" and lose their buttons.
+- **Only the newest message has live buttons.** When a new reminder or follow-up for the same (chat, pickup day) has been sent, the buttons of the previous one are removed (`editMessageReplyMarkup`, direct, not through the queue).
+- **Done** edits the message to the "erledigt" text without buttons, stops follow-ups, and removes the buttons of the active message too if it is a different one. With `skip_after_done` on (the default) later regular reminders for the same pickup day are not sent (they are filtered in the due query).
+- **No duplicate follow-ups, no lost ones:** like reminders, a follow-up is *claimed* (`next_nag_at` set to NULL where it still has the expected value) before it is queued; if the queue is stopped, the claim is undone. Pause, an inactive chat or a passed 09:00 deadline clear a pending follow-up.
+- **No new migration:** `pickup_notices` from §5.3 has every column needed.
+
+Parts:
+1. **Store (`internal/store/notices.go`):** `NoticeSent` (upsert, returns the previous active message), `GetNotice`, `MarkDone`, `Snooze`, `DueNags`, `ClaimNag`, `RestoreNag`, `ClearNag`; the due-reminders query skips pickup days that are done (when `skip_after_done`); `EXPLAIN` tests for the new queries.
+2. **Screens:** reminder message and follow-up message with the two buttons, the "erledigt" text, toasts; golden tests, both languages.
+3. **Scheduler:** the reminder message gets its buttons and a `pickup_notices` row when it was sent; a second step finds due follow-ups every 30 s, claims and queues them; stats `followups`, `snoozes`, `done_pressed`; the old message's buttons are removed after the new one went out.
+4. **Bot:** `d:` callback handler (Done, snooze, stale buttons), `StripKeyboard` for the scheduler.
+5. **Tests:** fake clock scenarios (reminder → follow-ups at the interval until the cut-off → Done stops them; snooze; restart safety; paused chat; deadline), bot tests for the buttons, the load test still passes.
+
+**Done when:** `make test` and `make lint` pass; a scripted scenario shows reminder, follow-ups, snooze and Done as described; the image builds. Live check in the next owner test round.
+
+### 11.9 M3 result and notes for the next milestones
+
+Built (2026-12-14): the two buttons under every reminder, "erledigt" edit, snooze, follow-ups, only the newest message with live buttons, skip-after-done. `make lint`, `make test` and the race detector pass; the image is 19 MB; the 10,000-chat load test is unchanged (p95 under 1 ms). **`docker-compose.yml` did not change.**
+
+**How it behaves (as built, see §11.8 for the reasoning):**
+- Every reminder and follow-up carries `[✅ Rausgestellt] [⏰ In 1 Std. nochmal]` (callback data `d:ok:YYYYMMDD` / `d:snz:YYYYMMDD`, 13 and 14 bytes).
+- After a message is sent, the scheduler writes the `pickup_notices` row (active message, next follow-up) and removes the buttons of the previous message of that pickup day.
+- Follow-ups: one interval after the last message, same local day, not after the cut-off, only for messages sent on a day before the pickup; the first reminder counts too. With the defaults (60 min, until 22:00) a reminder at 18:52 gets follow-ups at 19:52, 20:52 and 21:52. A follow-up lists all the chat's bins of that day.
+- Snooze: exactly 1 hour later, only on the newest message, not after 09:00 on the pickup day ("Dafür ist es zu spät"); it replaces the planned follow-up, and regular follow-ups continue one interval after the snoozed message.
+- Done: edits the message (`✅ Erledigt um 19:42`, with a name in groups), stops follow-ups, removes the buttons of the active message if it is another one, and suppresses later reminders of that pickup day while `skip_after_done` is on (filter in the due query, still a primary-key lookup).
+- Claim before send: a follow-up is claimed (`next_nag_at` → NULL) before it is queued and restored if the queue is stopped, so a restart neither loses nor repeats it. Pause, an unreachable chat or the 09:00 deadline clear a pending follow-up.
+- New counters in `stats_daily`: `followups`, `snoozes`, `done_pressed` (shown under "Heute" on the status page).
+
+**For M4 (groups):** the "Done" text already uses the name of the person who pressed (`src.name`, stored in `pickup_notices.done_by_name`, never logged). `duty_user_id` in `pickup_notices` is still unused. Press handling for `d:` is not limited to private chats. The settings screen (follow-up interval, cut-off, skip-after-done) is private-chat only until M4 adds group settings.
+
+**Not done / decisions to remember:** follow-ups do not look at the single reminder's bin selection (the notice has no reminder id); the text of the snoozed message is the follow-up text; there is no limit on the number of snoozes (each one needs the previous message to be the newest and the time to be before 09:00 on the pickup day).
+
+**Owner test round after M3 (bot + aha live, about 10 minutes):**
+1. Restart the test stack (`docker compose -f docker-compose.test.yml up --build`). In `/settings` choose "30 Min" and "23:00" so you don't wait long.
+2. In `/reminders` add a reminder for **"Am Vortag"** in the window of the **current hour** (it needs a pickup tomorrow; check `/next`). Wait for the message: it must show the two buttons.
+3. Don't press anything: after about 30 minutes a message "⏰ Nochmal zur Erinnerung …" arrives and the buttons of the first message disappear.
+4. Press **"⏰ In 1 Std. nochmal"** on the newest message: the toast names the time. Press **"✅ Rausgestellt"**: the message turns into "✅ Erledigt um …" without buttons, and no more follow-ups come.
+5. Check http://localhost:8095: "Heute" shows the follow-up, snooze and done counters.
 
 ## 12. Open questions
 

@@ -198,6 +198,9 @@ var todayStats = []struct{ Key, Label string }{
 	{"reminders_late", "davon außerhalb des Zeitfensters"},
 	{"reminders_dropped_late", "zu spät, nicht mehr gesendet"},
 	{"reminders_dropped_queue", "verworfen (Warteschlange voll)"},
+	{"followups", "Nachfass-Erinnerungen gesendet"},
+	{"snoozes", "„In 1 Std. nochmal“ gedrückt"},
+	{"done_pressed", "„Rausgestellt“ gedrückt"},
 	{"tg_429", "Telegram: „zu schnell“ (429)"},
 	{"tg_403", "Telegram: Chat nicht erreichbar (403)"},
 }

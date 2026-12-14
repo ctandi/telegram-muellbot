@@ -91,6 +91,10 @@ func allScreens() map[string]Screen {
 		add("reminder_message_tomorrow", ReminderMessage(lang, "2030-01-15", "2030-01-14", sampleDays[0].Items))
 		add("reminder_message_today", ReminderMessage(lang, "2030-01-15", "2030-01-15", sampleDays[1].Items))
 		add("reminder_message_later", ReminderMessage(lang, "2030-01-17", "2030-01-14", sampleDays[2].Items))
+		add("followup_tomorrow", FollowUpMessage(lang, "2030-01-15", "2030-01-14", sampleDays[0].Items))
+		add("followup_today", FollowUpMessage(lang, "2030-01-15", "2030-01-15", sampleDays[1].Items))
+		add("done_private", Done(lang, "", "19:42"))
+		add("done_by_name", Done(lang, "Anna", "19:42"))
 	}
 	return out
 }

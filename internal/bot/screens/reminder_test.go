@@ -1,0 +1,44 @@
+package screens
+
+import (
+	"strings"
+	"testing"
+)
+
+func TestDayTokenRoundTripAndStaysSmall(t *testing.T) {
+	tok := DayToken("2030-01-15")
+	if tok != "20300115" {
+		t.Fatalf("token = %q", tok)
+	}
+	if day, ok := ParseDayToken(tok); !ok || day != "2030-01-15" {
+		t.Errorf("ParseDayToken = %q, %v", day, ok)
+	}
+	for _, bad := range []string{"", "2030", "20301315", "2030-01-15", "abcdefgh", "203001155"} {
+		if _, ok := ParseDayToken(bad); ok {
+			t.Errorf("%q must not parse", bad)
+		}
+	}
+	// Telegram allows 64 bytes of callback data (PLAN.md §4.1).
+	for _, cb := range []string{CbDonePfx + tok, CbSnoozePfx + tok} {
+		if len(cb) > 64 {
+			t.Errorf("%q is %d bytes", cb, len(cb))
+		}
+	}
+}
+
+func TestReminderButtonsCarryThePickupDay(t *testing.T) {
+	kb := ReminderMessage("de", "2030-01-15", "2030-01-14", sampleDays[0].Items).Keyboard
+	if kb == nil || len(kb.InlineKeyboard) != 1 || len(kb.InlineKeyboard[0]) != 2 {
+		t.Fatalf("keyboard = %+v", kb)
+	}
+	b := kb.InlineKeyboard[0]
+	if b[0].CallbackData != "d:ok:20300115" || b[1].CallbackData != "d:snz:20300115" {
+		t.Errorf("callback data = %q, %q", b[0].CallbackData, b[1].CallbackData)
+	}
+	if !strings.Contains(b[0].Text, "Rausgestellt") || !strings.Contains(b[1].Text, "1 Std") {
+		t.Errorf("button texts = %q, %q", b[0].Text, b[1].Text)
+	}
+	if Done("de", "", "19:42").Keyboard != nil && len(Done("de", "", "19:42").Keyboard.InlineKeyboard) != 0 {
+		t.Error("the done message must have no buttons")
+	}
+}

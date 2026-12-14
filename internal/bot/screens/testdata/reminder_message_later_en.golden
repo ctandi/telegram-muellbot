@@ -1,4 +1,17 @@
 {
   "Text": "🗑️ Pickup on Thu, 17.01.:\n🔵 Paper\n🗑️ Sperrmüll",
-  "Keyboard": null
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "✅ Bins are out",
+          "callback_data": "d:ok:20300117"
+        },
+        {
+          "text": "⏰ Remind me in 1 h",
+          "callback_data": "d:snz:20300117"
+        }
+      ]
+    ]
+  }
 }

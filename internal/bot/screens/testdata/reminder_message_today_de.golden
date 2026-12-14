@@ -1,4 +1,17 @@
 {
   "Text": "🗑️ Heute ist Abholung (Di, 15.01.):\n🟤 Biotonne",
-  "Keyboard": null
+  "Keyboard": {
+    "inline_keyboard": [
+      [
+        {
+          "text": "✅ Rausgestellt",
+          "callback_data": "d:ok:20300115"
+        },
+        {
+          "text": "⏰ In 1 Std. nochmal",
+          "callback_data": "d:snz:20300115"
+        }
+      ]
+    ]
+  }
 }

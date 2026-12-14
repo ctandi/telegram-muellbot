@@ -407,11 +407,13 @@ func (b *Bot) onCallback(ctx context.Context, _ *tg.Bot, u *models.Update) {
 		return
 	}
 	lang := chat.Lang
-	s := src{chatID: msg.Chat.ID, userID: cq.From.ID, msgID: msg.ID, lang: lang, private: msg.Chat.Type == models.ChatTypePrivate}
+	s := src{chatID: msg.Chat.ID, userID: cq.From.ID, name: cq.From.FirstName, msgID: msg.ID, lang: lang, private: msg.Chat.Type == models.ChatTypePrivate}
 	data := cq.Data
 	switch {
 	case strings.HasPrefix(data, screens.CbLangPrefix):
 		toast = b.onLangButton(ctx, s, strings.TrimPrefix(data, screens.CbLangPrefix))
+	case strings.HasPrefix(data, "d:"): // Rausgestellt / nochmal: also in groups, anybody may press
+		toast = b.onDoneCallback(ctx, s, chat, data)
 	case strings.HasPrefix(data, "wiz:") && s.private:
 		toast = b.onWizardCallback(ctx, s, data)
 	case strings.HasPrefix(data, "cr:") && s.private:

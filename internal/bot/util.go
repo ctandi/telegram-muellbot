@@ -28,7 +28,8 @@ const (
 type src struct {
 	chatID  int64
 	userID  int64
-	msgID   int // the message whose buttons were pressed (0 for typed text)
+	name    string // first name of the person who pressed (shown in groups, never logged)
+	msgID   int    // the message whose buttons were pressed (0 for typed text)
 	lang    string
 	private bool
 }

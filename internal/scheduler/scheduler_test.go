@@ -2,6 +2,7 @@ package scheduler
 
 import (
 	"context"
+	"encoding/json"
 	"io"
 	"log/slog"
 	"path/filepath"
@@ -25,15 +26,31 @@ type outbox struct {
 	mu   sync.Mutex
 	sent []sender.Message
 	full bool
+	// auto makes the outbox behave like the real sender: every message is "sent" at once, gets
+	// a message ID and OnDone is called. The test clock is read through now.
+	auto   bool
+	now    *time.Time
+	nextID int
 }
 
 func (o *outbox) Enqueue(m sender.Message) bool {
 	o.mu.Lock()
-	defer o.mu.Unlock()
 	if o.full {
+		o.mu.Unlock()
 		return false
 	}
 	o.sent = append(o.sent, m)
+	auto := o.auto
+	o.nextID++
+	id := o.nextID
+	var at time.Time
+	if o.now != nil {
+		at = *o.now
+	}
+	o.mu.Unlock()
+	if auto && m.OnDone != nil {
+		m.OnDone(sender.Result{MessageID: id, SentAt: at})
+	}
 	return true
 }
 func (o *outbox) texts() []string {
@@ -47,12 +64,15 @@ func (o *outbox) texts() []string {
 }
 
 type env struct {
-	st  *store.Store
-	out *outbox
+	st       *store.Store
+	out      *outbox
+	stripped []int // messages whose buttons were removed
+	now      time.Time
 }
 
 func (e *env) scheduler() *Scheduler {
-	return New(Deps{Store: e.st, Out: e.out, Log: slog.New(slog.NewTextHandler(io.Discard, nil)), Loc: berlin})
+	return New(Deps{Store: e.st, Out: e.out, Log: slog.New(slog.NewTextHandler(io.Discard, nil)), Loc: berlin,
+		StripKeyboard: func(_ context.Context, _ int64, msgID int) { e.stripped = append(e.stripped, msgID) }})
 }
 
 // newEnv has chat 1 with residual waste on Tue 15.01. and a reminder the evening before (18–19 Uhr).
@@ -82,11 +102,14 @@ func newEnv(t *testing.T, offset, windowStartMin int) (*env, int) {
 	if _, err := st.AddReminder(ctx, store.Reminder{ChatID: 1, DayOffset: offset, WindowStartMin: windowStartMin}); err != nil {
 		t.Fatal(err)
 	}
-	return &env{st: st, out: &outbox{}}, store.Slot(1, offset, windowStartMin)
+	e := &env{st: st, out: &outbox{}}
+	e.out.now = &e.now
+	return e, store.Slot(1, offset, windowStartMin)
 }
 
 func (e *env) step(t *testing.T, s *Scheduler, now time.Time) {
 	t.Helper()
+	e.now = now
 	if err := s.Step(context.Background(), now); err != nil {
 		t.Fatal(err)
 	}
@@ -236,3 +259,10 @@ func TestReminderCancelledAtShutdownIsSentAfterRestart(t *testing.T) {
 		t.Fatalf("sent twice: %d", n)
 	}
 }
+
+func toJSON(v any) string {
+	b, _ := json.Marshal(v)
+	return string(b)
+}
+
+func sender_stopped() sender.Result { return sender.Result{Err: sender.ErrStopped} }

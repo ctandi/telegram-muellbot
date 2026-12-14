@@ -239,6 +239,9 @@ const dueRemindersSQL = `
 	  AND (p.type_bit & cs.types_mask & c.types_mask) != 0
 	  AND (r.types_mask = 0 OR (p.type_bit & r.types_mask) != 0)
 	  AND NOT EXISTS (SELECT 1 FROM reminder_log l WHERE l.reminder_id = r.id AND l.pickup_day = p.day)
+	  -- somebody already took the bins out: later reminders for that day are not needed (a setting)
+	  AND NOT (c.skip_after_done = 1 AND EXISTS (
+	        SELECT 1 FROM pickup_notices n WHERE n.chat_id = r.chat_id AND n.pickup_day = p.day AND n.done_at IS NOT NULL))
 	ORDER BY r.id, p.day, p.type_bit`
 
 // LogEntry says "this reminder was handled for this pickup day".

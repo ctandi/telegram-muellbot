@@ -54,6 +54,8 @@ const (
 	CbSetSkip   = "s:skip"
 
 	CbHome      = "m:home"
+	CbDonePfx   = "d:ok:"  // + pickup day as YYYYMMDD: "Rausgestellt"
+	CbSnoozePfx = "d:snz:" // + pickup day as YYYYMMDD: "In 1 Std. nochmal"
 	CbHelp      = "m:help" // the /help screen, reachable from the menu
 	CbNext      = "m:next" // /next: first pickup of every bin
 	CbWeek      = "m:week" // /week: the next 7 days
